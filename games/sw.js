@@ -1,5 +1,5 @@
 /* Offline support: precache the app shell, then stale-while-revalidate. Bump VERSION when you change files. */
-const VERSION = 'pip-v18';
+const VERSION = 'pip-v19';
 const FILES = ['./', 'index.html', 'audio/cd_a_bath.mp3', 'audio/cd_a_bedtime.mp3', 'audio/cd_a_breakfast.mp3', 'audio/cd_a_dinner.mp3',
   'audio/cd_a_lunch.mp3', 'audio/cd_a_park.mp3', 'audio/cd_a_wakeup.mp3', 'audio/cd_after_q.mp3', 'audio/cd_afternoon.mp3',
   'audio/cd_before_q.mp3', 'audio/cd_c_bath.mp3', 'audio/cd_c_bedtime.mp3', 'audio/cd_c_breakfast.mp3', 'audio/cd_c_cookies.mp3',

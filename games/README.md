@@ -40,6 +40,7 @@ Each game after Sound Hunt is a small file in `js/games/` that plugs into `js/ki
 - **Make Ten**: a frame with some counters; tap how many more fill it. Beginner makes 5 (five-frame), Kindergarten makes 10 (ten-frame).
 - **Number Line Race**: Pip races along a 0-10 number line to the flag. Beginner: "Hop to 6", tap the number. Kindergarten: "Hop two more", tap where Pip lands.
 - **Sight Word Hopscotch**: Pip says a sight word; hop on the square that shows it. Beginner words: I, a, the, see, go, me, my, up. Kindergarten: and, is, can, we, you, like, it, in, look, play, said, here. Word squares have no speaker buttons on purpose (reading is the skill).
+- **Clock Detective**: tap the clock that shows the time Pip says (the digital time is shown too). Beginner: o'clock times, 3 clocks. Kindergarten adds half past, 4 clocks.
 <!-- /kit-games -->
 
 ## After you change any file

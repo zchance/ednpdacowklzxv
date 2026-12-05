@@ -60,23 +60,28 @@
   function start(id, level) {
     const game = GAMES[id], p = S.current(); if (!game || !p) return;
     stop();
-    K = { id, game, level, idx: 0, total: game.total || 5, stars: 0, items: 0, hint: 0, hintReq: false, lock: false, item: null, recent: [], idleN: 0 };
+    K = { id, game, level, idx: 0, total: (typeof game.total === 'function' ? game.total(level, p) : game.total) || 5, stars: 0, items: 0, hint: 0, hintReq: false, lock: false, item: null, recent: [], idleN: 0 };
+    if (game.round) game.round(K, p);
     app().nav('mini');
     next();
   }
   function stop() { if (K) { clearIdle(); clearTimeout(K.nextT); clearTimeout(K.nextT2); } AU.stop(); }
   function next() {
     if (!live()) return;
-    if (K.idx >= K.total) return finish();
+    if (K.idx >= K.total || K.end) return finish();
     if (app().limitReached() && K.idx > 0) return finish();
     const p = S.current();
-    K.item = K.game.make(K.level, { idx: K.idx, recent: K.recent, p, shuffle, pick, rnd });
+    K.item = K.game.make(K.level, { idx: K.idx, recent: K.recent, p, shuffle, pick, rnd, round: K, history: items(p.id, K.id) });
     K.recent.push(K.item.key); if (K.recent.length > 6) K.recent.shift();
     K.hint = 0; K.hintReq = false; K.lock = false; K.wrongs = 0; K.idleN = 0; K.done = false;
     draw();
     setTimeout(() => { if (!live()) return; if (needsDemo()) demo(); else prompt(); }, 350);
   }
   function finish() {
+    if (K.game.outro && !K.outroDone) {   // e.g. Clock Detective closes the case before the celebration
+      K.outroDone = true; clearIdle();
+      return Promise.resolve(K.game.outro(api, K)).then(() => { if (live()) finish(); });
+    }
     const p = S.current(), g = gp(p, K.id); g.rounds++; S.save();
     const unlocked = checkUnlock(p, K.id);
     const res = { game: K.id, level: K.level, stars: K.stars, unlocked };
@@ -167,6 +172,7 @@
     const it = K.item;
     if (K.game.tap) return K.game.tap(id, api);
     const c = it.cards.find(x => String(x.id) === String(id)), e = el(id); if (!c || !e) return;
+    if (e.classList.contains('gone')) return;
     if (c.ok) right(e, it.right(c)); else wrong(e, it.wrong(c), { pic: String(id) });
   }
   function right(e, fb, extra) {
@@ -193,12 +199,15 @@
     setMood('think'); sfx('hint');
     const target = it.hintEl ? it.hintEl() : el(it.answer);
     let p;
-    if (K.hint === 1) { setCap(it.caption); pulse('.k-target'); p = say(it.prompt); }
+    if (K.hint === 1) { setCap(it.hint1Caption || it.caption); pulse('.k-target'); if (it.onHint) it.onHint(1, api); p = say(it.hint1 || it.prompt); }
     else if (K.hint === 2) {
       if (target) target.classList.add('glow');
+      if (it.hint2Drop && it.cards) { const w = it.cards.filter(c => !c.ok).map(c => el(c.id)).filter(x => x && !x.classList.contains('gone')); if (w.length > 1) w[0].classList.add('gone'); }
+      if (it.onHint) it.onHint(2, api);
       setCap(it.hint2Caption || 'Look at the one that wiggles!'); p = say(it.hint2Replace || [{ k: 'hint_one', t: 'Look at the one that wiggles.' }].concat(it.hint2 || []));
     } else {
       if (target) target.classList.add('glow', 'arrow');
+      if (it.onHint) it.onHint(3, api);
       setCap(it.hint3Caption || 'This one! Can you tap it?');
       p = say([{ k: 'hint3', t: 'This one.' }].concat(it.hint3 || [], [{ k: 'hint3b', t: 'Can you tap it?' }]));
     }

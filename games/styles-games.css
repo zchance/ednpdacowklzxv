@@ -119,3 +119,9 @@
 .k-ss .scene .sc-i svg { width: 100%; height: 100%; display: block; }
 .k-ss .scene .sc-ground { position: absolute; left: 4%; right: 4%; bottom: 6%; height: 3.5%; border-radius: 4px; background: #bfe5a2; }
 .k-ss.n4 .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); }
+/* ---- spec alignment (v1.0) ---- */
+.kit .card.gone { opacity: .18; pointer-events: none; filter: grayscale(1); transition: opacity .4s; }
+.kit .k-q .rt-two { display: flex; gap: 1vmin; }
+.kit .k-q .rt-two .qpic { width: min(15vmin, 18vh); height: min(15vmin, 18vh); }
+.kit .k-q .rt-odd-q { display: block; width: min(12vmin, 14vh); height: min(12vmin, 14vh); }
+.k-rt.rt-yn .card .pic { padding: 8%; }

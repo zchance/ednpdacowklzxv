@@ -29,7 +29,69 @@
       <path d="M60 60h30c4 0 6 6 0 8H58z" fill="#2f6fd6"/><circle cx="50" cy="24" r="4" fill="#ffd93d"/>`,
     thumbup: () => `<path d="M30 44h-14v40h14z" fill="#3fc46a"/><path d="M30 46l14-22c2-8 14-8 14 2l-2 14h20c6 0 10 6 8 12l-6 24c-2 6-6 8-12 8H30z" fill="#9be15d"/>`,
     thumbdown: () => `<g transform="rotate(180 50 54)"><path d="M30 44h-14v40h14z" fill="#ff9f43"/><path d="M30 46l14-22c2-8 14-8 14 2l-2 14h20c6 0 10 6 8 12l-6 24c-2 6-6 8-12 8H30z" fill="#ffd2a1"/></g>`,
+    bowl: () => `<path d="M10 46h80c0 22-18 38-40 38S10 68 10 46z" fill="#4d96ff"/><path d="M10 46h80" fill="none"/>
+      <circle class="ns" cx="30" cy="42" r="6" fill="#f2b45c"/><circle class="ns" cx="44" cy="40" r="6" fill="#e09a3a"/><circle class="ns" cx="58" cy="42" r="6" fill="#f2b45c"/><circle class="ns" cx="70" cy="40" r="5" fill="#e09a3a"/>
+      <path d="M62 40L84 10" fill="none" stroke-width="7"/><path d="M62 40L84 10" fill="none" stroke="#d8dcea" stroke-width="3.5" class="ns"/><ellipse cx="85" cy="9" rx="5" ry="7" fill="#d8dcea" transform="rotate(36 85 9)"/>`,
+    sandwich: () => `<path d="M10 60l40-30 40 30z" fill="#f7d79c"/><path d="M12 62q38-8 76 0" fill="none" stroke="#5fc85f" stroke-width="7"/><path d="M14 66q36 6 72 0" fill="none" stroke="#ff5a5f" stroke-width="6"/>
+      <path d="M10 70l40-6 40 6v8H10z" fill="#f7d79c"/><path d="M10 60l40-30 40 30" fill="none"/>`,
+    plate: () => `<ellipse cx="50" cy="62" rx="42" ry="22" fill="#fff"/><ellipse cx="50" cy="60" rx="28" ry="13" fill="#eef0f7"/>
+      <path class="ns" d="M30 58q6-8 12 0t12 0t12 0M32 64q6-6 12 0t12 0t10 0M36 54q6-6 12 0t12 0" fill="none" stroke="#f2c14e" stroke-width="3.5"/>
+      <circle cx="44" cy="56" r="4.5" fill="#c0392b"/><circle cx="58" cy="60" r="4.5" fill="#c0392b"/>
+      <path d="M88 20v22M84 20v10q4 4 8 0V20" fill="none" stroke-width="3"/>`,
+    tub: () => `<path d="M8 46h84v8c0 18-12 28-28 28H36C20 82 8 72 8 54z" fill="#fff"/><path d="M22 82l-4 10M78 82l4 10" fill="none" stroke-width="5"/>
+      <path d="M14 46V22c0-8 12-8 12 0" fill="none" stroke-width="4"/><circle cx="34" cy="40" r="10" fill="#d6efff"/><circle cx="50" cy="34" r="12" fill="#d6efff"/><circle cx="66" cy="40" r="10" fill="#d6efff"/>
+      <circle cx="62" cy="20" r="5" fill="#d6efff"/><circle cx="76" cy="28" r="4" fill="#d6efff"/><path class="ns" d="M44 30q4-4 8 0" fill="none" stroke="#fff" stroke-width="2.5"/>`,
+    sky_morning: () => `<rect x="4" y="8" width="92" height="84" rx="12" fill="#ffd9e8"/><path class="ns" d="M4 56h92" stroke="none"/><circle cx="50" cy="70" r="20" fill="#ffd93d"/>
+      <path d="M4 66q24-10 46-2t46-2v18c0 7-5 12-12 12H16C9 92 4 87 4 80z" fill="#9be15d"/><path d="M50 40v-10M30 50l-7-7M70 50l7-7" fill="none" stroke="#ffb800" stroke-width="4"/>`,
+    sky_afternoon: () => `<rect x="4" y="8" width="92" height="84" rx="12" fill="#bfe6ff"/><circle cx="50" cy="34" r="16" fill="#ffd93d"/>
+      <path d="M50 10v-0M50 12v-4M30 34h-6M76 34h-6M34 18l-4-4M66 18l4-4M34 50l-4 4M66 50l4 4" fill="none" stroke="#ffb800" stroke-width="4"/>
+      <path d="M4 70q24-8 46-2t46-2v14c0 7-5 12-12 12H16C9 92 4 87 4 80z" fill="#5fc85f"/>`,
+    sky_evening: () => `<rect x="4" y="8" width="92" height="84" rx="12" fill="#ffb37a"/><rect class="ns" x="4" y="8" width="92" height="30" rx="12" fill="#c78bd9" stroke="none"/>
+      <path d="M28 72a22 22 0 0 1 44 0z" fill="#ff7b3a"/><path d="M4 70q24-6 46 0t46 0v10c0 7-5 12-12 12H16C9 92 4 87 4 80z" fill="#3f8f5a"/>`,
+    sky_night: () => `<rect x="4" y="8" width="92" height="84" rx="12" fill="#2b2a5c"/><path d="M66 20a16 16 0 1 0 12 26a13 13 0 1 1-12-26z" fill="#ffe680"/>
+      <path class="ns" d="M22 26l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM40 50l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5zM80 64l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5z" fill="#fff" stroke="none"/>
+      <path d="M4 76q24-6 46 0t46 0v4c0 7-5 12-12 12H16C9 92 4 87 4 80z" fill="#1d4d3a"/>`,
   };
+
+  /* ---------- Shape Spy: solids, real objects, not-quite shapes, count shapes ---------- */
+  const shade = (c, k) => { const n = parseInt(c.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255; const f = x => Math.max(0, Math.min(255, Math.round(k > 0 ? x + (255 - x) * k : x * (1 + k)))); return '#' + [f(r), f(g), f(b)].map(x => x.toString(16).padStart(2, '0')).join(''); };
+  const SOLID = {
+    cube: c => `<path d="M18 40h46v46H18z" fill="${c}"/><path d="M18 40l18-18h46L64 40z" fill="${shade(c, .35)}"/><path d="M64 40l18-18v46L64 86z" fill="${shade(c, -.25)}"/>`,
+    cone: c => `<path d="M50 10L22 78a28 9 0 0 0 56 0z" fill="${c}"/><path class="ns" d="M50 10L60 82a28 9 0 0 0 18-4z" fill="#000" opacity=".14"/>`,
+    cylinder: c => `<path d="M24 24v54a26 9 0 0 0 52 0V24z" fill="${c}"/><path class="ns" d="M62 31v54a26 9 0 0 0 14-7V24z" fill="#000" opacity=".14"/><ellipse cx="50" cy="24" rx="26" ry="9" fill="${shade(c, .35)}"/>`,
+    sphere: c => `<circle cx="50" cy="52" r="36" fill="${c}"/><path class="ns" d="M50 16a36 36 0 0 1 0 72a24 36 0 0 0 0-72z" fill="#000" opacity=".15"/><ellipse class="ns" cx="38" cy="38" rx="9" ry="6" fill="#fff" opacity=".7" transform="rotate(-30 38 38)"/>`,
+  };
+  const OBJ = { cube: 'box', cylinder: 'can', sphere: 'ball', cone: 'partyhat' };
+  P.partyhat = () => `<path d="M50 8L20 84h60z" fill="#ff8fc7"/><path class="ns" d="M42 28l20 0M36 44h30M30 60h42M25 74h52" stroke="#ffd93d" stroke-width="5" fill="none"/><path d="M50 8L20 84h60z" fill="none"/><circle cx="50" cy="8" r="6" fill="#ffd93d"/><path d="M14 86h72" stroke-width="5" fill="none"/>`;
+  const solid = (name, color) => A.mk(SOLID[name](color));
+  /* Not-quite shapes (SPY-005): drawn as thick outlines so a gap shows; the real one is drawn the same way. */
+  const OUT = {
+    triangle: { real: 'M50 14L86 82H14Z', gap: 'M42 22L14 82H86L58 22', curvy: 'M50 14Q92 46 86 82H14Z' },
+    square: { real: 'M18 18H82V82H18Z', gap: 'M18 30V82H82V18H34', curvy: 'M18 18Q50 2 82 18V82H18Z' },
+  };
+  const outline = (name, kind, color, rot = 0) => A.mk(`<g transform="rotate(${rot} 50 50)"><path d="${OUT[name][kind]}" style="fill:${kind === 'gap' ? 'none' : shade(color, .55)};stroke:${color};stroke-width:9;stroke-linejoin:round;stroke-linecap:round"/></g>`);
+  /* Polygons for side/corner counting */
+  const POLY = {
+    triangle: [[50, 12], [88, 82], [12, 82]], square: [[18, 18], [82, 18], [82, 82], [18, 82]],
+    rectangle: [[6, 28], [94, 28], [94, 72], [6, 72]], hexagon: Array.from({ length: 6 }, (_, i) => [50 + 42 * Math.cos(Math.PI / 3 * i), 50 + 42 * Math.sin(Math.PI / 3 * i)]),
+  };
+  A.spy = { SOLID, OBJ, solid, outline, POLY, shade };
+  /* ---------- Clock Detective: big clock with tappable numbers and free hand angles (degrees) ---------- */
+  function face(o) {
+    o = Object.assign({ hour: null, minute: null, tap: false, rim: '#4d96ff' }, o);
+    let nums = '';
+    for (let i = 1; i <= 12; i++) {
+      const a = (i / 12) * Math.PI * 2 - Math.PI / 2, x = (50 + 33 * Math.cos(a)).toFixed(1), y = (50 + 33 * Math.sin(a)).toFixed(1);
+      nums += o.tap ? `<g class="cd-num" role="button" tabindex="0" data-act="k-card" data-id="h${i}" aria-label="${i}"><circle class="hit ns" cx="${x}" cy="${y}" r="8.5"/><text class="ns" x="${x}" y="${(+y + 4.6).toFixed(1)}" font-size="13" font-weight="700" text-anchor="middle" fill="${INK}" font-family="Kid Reader,sans-serif">${i}</text></g>`
+        : `<text class="ns" x="${x}" y="${(+y + 4.6).toFixed(1)}" font-size="13" font-weight="700" text-anchor="middle" fill="${INK}" font-family="Kid Reader,sans-serif">${i}</text>`;
+    }
+    const hand = (deg, cls, d, col, w) => `<g class="cd-hand ${cls}" style="transform:rotate(${deg}deg)"><path d="${d}" stroke="${col}" stroke-width="${w}" fill="none" stroke-linecap="round"/></g>`;
+    return A.mk(`<circle cx="50" cy="50" r="46" fill="${o.rim}"/><circle cx="50" cy="50" r="40" fill="#fff"/>${nums}
+      ${o.minute == null ? '' : hand(o.minute, 'min', 'M50 50V16', '#4d96ff', 4.5)}${o.hour == null ? '' : hand(o.hour, 'hr', 'M50 50V28', '#ff5a5f', 7)}
+      <circle class="ns" cx="50" cy="50" r="4.5" fill="${INK}"/>`, '0 0 100 100', 'art cd-face');
+  }
+  A.cd = { face };
+
   const base = A.pic;
   A.pic = id => (P[id] ? A.mk(P[id]()) : base(id));
   A.spec = { P };

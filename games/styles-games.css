@@ -125,3 +125,56 @@
 .kit .k-q .rt-two .qpic { width: min(15vmin, 18vh); height: min(15vmin, 18vh); }
 .kit .k-q .rt-odd-q { display: block; width: min(12vmin, 14vh); height: min(12vmin, 14vh); }
 .k-rt.rt-yn .card .pic { padding: 8%; }
+/* Shape Spy: park mission + counting */
+.k-spy .spy-park { position: relative; width: 100%; height: 100%; min-height: 40vh; border-radius: 3vmin; overflow: hidden; background: #d6efff; box-shadow: 0 1vmin 0 rgba(0,0,0,.08); }
+.k-spy .spy-park .spy-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.k-spy .spy-obj { position: absolute; aspect-ratio: 1; cursor: pointer; border-radius: 50%; touch-action: manipulation; }
+.k-spy .spy-obj .pic, .k-spy .spy-obj .pic svg { display: block; width: 100%; height: 100%; }
+.k-spy .spy-obj .fnd { position: absolute; right: -10%; top: -10%; width: 45%; height: 45%; display: none; }
+.k-spy .spy-obj.found .fnd { display: block; }
+.k-spy .spy-obj.found { filter: drop-shadow(0 0 1.2vmin #ffd93d); }
+.k-spy .spy-obj.glow { animation: wiggle .6s ease-in-out infinite; filter: drop-shadow(0 0 1.6vmin #ffb020); }
+.k-spy .spy-obj.oops { animation: soft .4s; }
+.k-spy .spy-countb { display: flex; align-items: center; justify-content: center; gap: 3vmin; width: 100%; height: 100%; }
+.k-spy .spy-big { width: min(56vmin, 60vh); height: min(56vmin, 60vh); flex: none; }
+.k-spy .spy-part { cursor: pointer; }
+.k-spy .spy-part .hit { stroke: transparent; stroke-width: 16; fill: transparent; }
+.k-spy .spy-part .ln { stroke: #3b2f63; stroke-width: 3; stroke-dasharray: 5 4; }
+.k-spy .spy-part .dot { fill: #fff; stroke: #3b2f63; stroke-width: 2.5; }
+.k-spy .spy-part.on .ln { stroke: #ff5a5f; stroke-width: 5.5; stroke-dasharray: none; }
+.k-spy .spy-part.on .dot { fill: #ff5a5f; }
+.k-spy .spy-part .lab { font: 700 9px 'Kid Reader', sans-serif; text-anchor: middle; fill: #fff; paint-order: stroke; stroke: #3b2f63; stroke-width: 2.5px; }
+.k-spy .spy-part.glow .ln, .k-spy .spy-part.glow .dot { stroke: #ffb020; stroke-width: 6; }
+.k-spy .spy-nums { display: grid; grid-template-columns: 1fr; gap: 2vmin; width: min(18vmin, 22vw); }
+.k-spy .spy-nums[hidden] { display: none; }
+.k-spy .spy-num { aspect-ratio: 1; }
+.k-spy .spy-num .word { font-size: max(40px, 8vmin); }
+@media (orientation: portrait) { .k-spy .spy-countb { flex-direction: column; } .k-spy .spy-nums { grid-template-columns: repeat(3, 1fr); width: 80vw; } .k-spy .spy-big { width: 60vw; height: 60vw; } }
+.k-spy .spy-sun { position: absolute; right: 3%; top: 4%; width: 7%; aspect-ratio: 1; border-radius: 50%; background: #ffd93d; box-shadow: 0 0 0 1.2vmin rgba(255,217,61,.35); }
+/* ---- Clock Detective (spec alignment) ---- */
+.k-cd .cd-setb { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
+.k-cd .cd-setb .cd-face { width: min(62vmin, 64vh); height: min(62vmin, 64vh); flex: none; }
+.k-cd .cd-num { cursor: pointer; }
+.k-cd .cd-num .hit { fill: transparent; stroke: transparent; }
+.k-cd .cd-num.glow .hit { fill: #ffe7a3; stroke: #ffb020; stroke-width: 2.5; }
+.k-cd .cd-num.oops .hit { fill: #ffd6d6; }
+.k-cd .cd-num.found .hit { fill: #c9f5d2; stroke: #3fc46a; stroke-width: 2.5; }
+.k-cd .cd-hand { transform-origin: 50px 50px; transform-box: view-box; transition: transform .35s ease; }
+.k-cd .cd-hand.cd-glow path { stroke: #ff2f6e; filter: drop-shadow(0 0 3px #ffb020); }
+.k-cd .cd-badge { position: absolute; top: 6%; left: 6%; width: 3.2em; height: 3.2em; border-radius: 50%; background: #ff5a5f; color: #fff; font: 700 max(20px, 3.6vmin)/3.2em 'Kid Reader', sans-serif; text-align: center; font-size: max(18px, 3.4vmin); line-height: 2.2em; width: 2.2em; height: 2.2em; }
+.k-cd .card.used { opacity: .75; }
+.k-cd .cd-sky { display: flex; flex-direction: column; align-items: center; width: 100%; height: 100%; }
+.k-cd .cd-sky svg { flex: 1; min-height: 0; }
+.k-cd .cd-sky b { font: 700 max(18px, 3.4vmin) 'Kid Reader', sans-serif; color: #2f6fd6; }
+.k-cd .cd-bignum { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; font: 700 min(16vmin, 20vh) 'Kid Reader', sans-serif; color: #ff5a5f; }
+.k-cd .card-digi { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
+.k-cd .card-digi b { font-family: 'Kid Reader', 'Andika', sans-serif; font-size: max(40px, 9vmin); color: #2f6fd6; background: #eef5ff; border-radius: 2vmin; padding: .6vmin 2vmin; }
+.kit.k-cd .k-q .cd-digi b { font-size: max(30px, 6vmin); }
+.k-cd .cd-case { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, .55); z-index: 30; animation: cdfade .3s ease both; }
+.k-cd .cd-case-in { display: flex; flex-direction: column; align-items: center; background: #fff; border-radius: 4vmin; padding: 3vmin 6vmin; box-shadow: 0 1vmin 0 rgba(0,0,0,.12); animation: cdpop .5s cubic-bezier(.2,1.6,.4,1) both; }
+.k-cd .cd-cookie { width: min(30vmin, 34vh); height: min(30vmin, 34vh); animation: cdspin 1.2s ease .2s both; }
+.k-cd .cd-case-in b { font: 700 max(30px, 6vmin) 'Kid Reader', sans-serif; color: #2f6fd6; }
+@keyframes cdfade { from { opacity: 0; } }
+@keyframes cdpop { from { transform: scale(.3); } }
+@keyframes cdspin { from { transform: rotate(-200deg) scale(.4); } }
+@media (orientation: portrait) { .k-cd .cd-setb .cd-face { width: 74vw; height: 74vw; } }

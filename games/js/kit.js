@@ -92,7 +92,7 @@
   /* ---------- drawing ---------- */
   function draw() {
     const it = K.item, game = K.game;
-    const board = game.board ? game.board(it, K) : `<div class="cards">${it.cards.map(c => cardHTML(c)).join('')}</div>`;
+    const board = it.board ? it.board(it, K) : game.board ? game.board(it, K) : `<div class="cards">${it.cards.map(c => cardHTML(c)).join('')}</div>`;
     $app.innerHTML = `<section class="game kit k-${K.id} lvl-${K.level} ${it.cls || 'n' + (it.cards ? it.cards.length : 0)}">
       <header class="g-top">
         <button class="btn round" data-act="home" aria-label="Home" style="--c:#4d96ff;--cd:#2f6fd6">${UI.home}</button>
@@ -143,7 +143,7 @@
     const target = it.demoEl ? it.demoEl() : el(it.answer);
     pointAt(target, true);
     setMood('cheer'); setCap(it.howCaption || it.caption); pulse('.k-target');
-    say((K.game.how || []).concat(it.prompt)).then(ok => { if (ok && live()) { setMood('happy'); armIdle(); } });
+    say((typeof K.game.how === 'function' ? K.game.how(K.level) : K.game.how || []).concat(it.prompt)).then(ok => { if (ok && live()) { setMood('happy'); armIdle(); } });
   }
   function pointAt(target, press) {
     const hand = document.getElementById('tap-hand'); if (!target || !hand) return;
@@ -170,6 +170,7 @@
     if (!live() || K.lock || K.done) return;
     clearIdle();
     const it = K.item;
+    if (it.tap) return it.tap(id, api);
     if (K.game.tap) return K.game.tap(id, api);
     const c = it.cards.find(x => String(x.id) === String(id)), e = el(id); if (!c || !e) return;
     if (e.classList.contains('gone')) return;
@@ -230,7 +231,7 @@
       }
       case 'k-replay': if (live()) { clearIdle(); K.hint === 0 ? prompt() : prompt(); } break;
       case 'k-help': if (live() && !K.lock && !K.done) nextHint(true); break;
-      default: if (K && K.game.act) K.game.act(act, t, api, e);
+      default: if (K && K.item && K.item.act) K.item.act(act, t, api, e); else if (K && K.game.act) K.game.act(act, t, api, e);
     }
   }
   $app.addEventListener('click', onClick); $ov.addEventListener('click', onClick);
@@ -260,7 +261,9 @@
 
   const api = {
     get K() { return K; }, el, say, sfx, setCap, setMood, pulse, right, wrong, nextHint, log, addStar, armIdle, clearIdle, prompt, pointAt, draw,
-    burst: x => app().burst(x), shuffle, pick, rnd, esc, UI, live,
+    burst: x => app().burst(x), shuffle, pick, rnd, esc, UI, live, cardHTML,
+    cards: it => `<div class="cards">${it.cards.map(c => cardHTML(c)).join('')}</div>`,
+    defaultTap: id => { const it = K.item, c = it.cards.find(x => String(x.id) === String(id)), e = el(id); if (!c || !e || e.classList.contains('gone')) return; if (c.ok) right(e, it.right(c)); else wrong(e, it.wrong(c), { pic: String(id) }); },
   };
   LG.kit = {
     register(g) { GAMES[g.id] = g; },

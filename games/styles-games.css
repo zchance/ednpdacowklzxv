@@ -94,3 +94,20 @@
 .kit .k-q .cd-digi b { font-family: 'Kid Reader', 'Andika', sans-serif; font-size: max(40px, 9vmin); color: #2f6fd6; background: #eef5ff; border-radius: 2vmin; padding: .6vmin 2vmin; letter-spacing: .05em; }
 .k-cd .card .pic { width: min(90cqw, 82cqh); height: min(90cqw, 82cqh); }
 .k-cd.cd4 .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); }
+/* Word Builder */
+.k-wb .wb-board { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 3vmin; min-height: 0; align-content: center; }
+.k-wb .wb-slots { display: flex; gap: 2vmin; justify-content: center; }
+.k-wb .wb-slot { width: min(17vmin, 20vw); height: min(21vmin, 25vw); border: .8vmin dashed #8aa4d8; border-radius: 2.4vmin; background: rgba(255,255,255,.75); display: flex; align-items: center; justify-content: center; }
+.k-wb .wb-slot b { font-family: 'Kid Reader', 'Andika', sans-serif; font-size: min(15vmin, 17vw); color: #3a2f5b; line-height: 1; }
+.k-wb .wb-slot.on { background: #fff; border-style: solid; border-color: #9be15d; }
+.k-wb .wb-slot.pre { border-color: #c8d2ee; }
+.k-wb .wb-slot.pop { animation: wbpop .4s ease-out; }
+.k-wb .wb-slot.done { border-color: #ffd93d; background: #fffbe6; }
+@keyframes wbpop { 0% { transform: scale(.7); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
+.k-wb .wb-tiles { display: flex; flex-wrap: wrap; gap: 2vmin; justify-content: center; align-content: center; }
+.k-wb .wb-tile { width: min(19vmin, 24vw); height: min(19vmin, 24vw); flex: none; }
+.k-wb .wb-tile .word { font-family: 'Kid Reader', 'Andika', sans-serif; font-size: min(60cqw, 60cqh); font-weight: 700; color: #2f6fd6; line-height: 1; }
+.k-wb .wb-tile.used { opacity: .35; pointer-events: none; }
+.k-wb .wb-tile .pic { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+.k-wb .wb-tile .word { display: block; text-align: center; }
+.k-wb .wb-tile.found { opacity: 1; }

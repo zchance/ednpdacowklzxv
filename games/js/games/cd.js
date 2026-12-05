@@ -179,15 +179,181 @@
       hint2: [SHORT], hint2Caption: 'The short hand points to the hour.', hint3: [hr(ans)], hint3Caption: `${W[ans]} o'clock! Can you tap it?` };
   }
 
+
+  /* ---------- 1st to 3rd grade: half hours, five minutes, a.m./p.m., quarter past/to, nearest minute, elapsed time ---------- */
+  const NP = n => LG.kit.api.numParts(n);
+  const pad = m => String(m).padStart(2, '0');
+  const lab = (h, m) => `${h}:${pad(m)}`;
+  const tP = (h, m) => (m === 0 ? [hr(h)] : [num(h)].concat(m < 10 ? [{ k: 'cd_oh', t: 'oh' }].concat(NP(m)) : NP(m)));
+  const AM = { k: 'cd_am', t: 'a.m.' }, PM = { k: 'cd_pm', t: 'p.m.' };
+  const LONG = { k: 'cd_long', t: 'The long hand points to the minutes.' };
+  const nx = h => (h % 12) + 1, pv = h => ((h + 10) % 12) + 1;
+  const tId = (h, m) => 't' + h + '_' + m;
+  const clueT = (a, h, m) => [{ k: 'cd_c_' + a, t: ACT[a].clue }].concat(tP(h, m));
+  const capT = (a, h, m) => `${ACT[a].clue} ${lab(h, m)}.`;
+  const MARKS = lv => lv === '3' || lv === '2';
+  const mins = (c, g) => (g === 30 ? c.pick([0, 30, 30]) : g === 5 ? 5 * c.rnd(12) : c.rnd(60));
+  const timeFor = (c, g, pre) => { const a = actFor(c, pre), h = c.pick(ACT[a].hours); return { a, h, m: mins(c, g) }; };
+  const aClock = (h, m, rim, lv) => `<span style="display:block;width:100%;height:100%">${M.clock(h, m, '#fff', rim, MARKS(lv))}</span>`;
+  function near(c, h, m, g) { // likely mistakes: next hour, other minutes, hands read the other way round
+    const o = [[nx(h), m], [pv(h), m], [h, (m + (g === 30 ? 30 : g === 5 ? 15 : 10)) % 60], [h, (m + 60 - (g === 30 ? 30 : 5)) % 60]];
+    if (m % 5 === 0 && m) o.push([m / 5, (h % 12) * 5]);
+    if (g === 1) o.push([h, (m + 1) % 60 === m ? m : (m + 2) % 60]);
+    const seen = new Set([tId(h, m)]), out = [];
+    c.shuffle(o).forEach(([x, y]) => { if (x >= 1 && x <= 12 && !seen.has(tId(x, y))) { seen.add(tId(x, y)); out.push([x, y]); } });
+    return out.slice(0, 2);
+  }
+  const yoursT = (h, m) => [{ k: 'cd_yours', t: 'Your clock says' }].concat(tP(h, m));
+  function pickT(c, g, lv, type) {   // clue with a time; pick the analog clock
+    const { a, h, m } = timeFor(c, g, type + ':'), rims = c.shuffle(RIM);
+    const opts = [[h, m]].concat(near(c, h, m, g));
+    const cards = opts.map(([x, y], i) => ({ id: tId(x, y), label: lab(x, y), ok: i === 0, t: [x, y], hear: [{ k: 'cd_this', t: 'This clock shows' }].concat(tP(x, y)), html: aClock(x, y, rims[i], lv) }));
+    const q = clueT(a, h, m).concat([{ k: 'cd_pick_q', t: 'Pick the clock.' }]);
+    return { key: type + ':' + a + h + m, type, answer: tId(h, m), cards: c.shuffle(cards), cls: 'cd n3',
+      caption: capT(a, h, m) + ' Pick the clock.', prompt: intro(c).concat(q), promptShort: q,
+      target: `<span class="qpic">${actPic(a)}</span><span class="cd-digi"><b>${lab(h, m)}</b></span>`,
+      right: () => ({ caption: `Yes! This clock shows ${lab(h, m)}.`, parts: [{ k: 'fb_yes', t: 'Yes!' }, { k: 'cd_this', t: 'This clock shows' }].concat(tP(h, m)) }),
+      wrong: cd => ({ caption: `Your clock says ${lab(...cd.t)}. ${capT(a, h, m)}`, parts: yoursT(...cd.t).concat(clueT(a, h, m)) }),
+      hint2: [SHORT, LONG], hint2Caption: 'The short hand points to the hour. The long hand points to the minutes.', hint2Drop: true,
+      hint3: tP(h, m), hint3Caption: `${lab(h, m)}! Can you tap it?` };
+  }
+  function matchT(c, g, lv, type) {  // analog clock shown, pick the digital time (or the reverse)
+    const h = 1 + c.rnd(12), m = mins(c, g), rev = c.rnd(2) === 1, rims = c.shuffle(RIM);
+    const opts = [[h, m]].concat(near(c, h, m, g));
+    const cards = opts.map(([x, y], i) => ({ id: tId(x, y), label: lab(x, y), ok: i === 0, t: [x, y], hear: (rev ? [{ k: 'cd_this', t: 'This clock shows' }] : []).concat(tP(x, y)),
+      html: rev ? aClock(x, y, rims[i], lv) : `<span class="cd-digi card-digi"><b>${lab(x, y)}</b></span>` }));
+    const q = [rev ? { k: 'cd_match_q', t: 'Which clock matches?' } : { k: 'cd_read_q', t: 'What time does this clock show?' }];
+    return { key: type + ':' + h + m, type, answer: tId(h, m), cards: c.shuffle(cards), cls: 'cd n3' + (rev ? '' : ' cd-read'),
+      caption: q[0].t, prompt: intro(c).concat(rev ? q.concat(tP(h, m)) : q), promptShort: rev ? q.concat(tP(h, m)) : q,
+      target: rev ? `<span class="cd-digi"><b>${lab(h, m)}</b></span>` : `<span class="qpic cd-qclock">${M.clock(h, m, '#fff', rims[3], MARKS(lv))}</span>`,
+      right: () => ({ caption: `Yes! ${lab(h, m)}.`, parts: [{ k: 'fb_yes', t: 'Yes!' }].concat(tP(h, m)) }),
+      wrong: cd => ({ caption: `That one says ${lab(...cd.t)}. Let's try another one.`, parts: [{ k: 'cd_thatsays', t: 'That one says' }].concat(tP(...cd.t), [{ k: 'fb_try', t: "Let's try another one." }]) }),
+      hint2: m ? [SHORT, LONG] : [SHORT], hint2Caption: 'The short hand points to the hour. The long hand points to the minutes.',
+      hint3: tP(h, m), hint3Caption: `${lab(h, m)}! Can you tap it?` };
+  }
+  function setT(c, g, lv, type) {    // CD-AC-002: pick a hand, tap a number to move it; 3rd grade adds one-minute steps
+    const { a, h, m } = timeFor(c, g, type + ':'), rim = c.pick(RIM), real = lv !== '1', tol = g === 1 ? 1 : 0;
+    let hh = c.pick([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].filter(x => Math.abs(x - h) > 2)), mm = 0, selH = 'hr';
+    const m5 = Math.floor(m / 5) || 12;
+    const q = clueT(a, h, m).concat([{ k: 'cd_set2', t: 'Set the clock. Tap a hand, then tap a number.' }]);
+    const okH = () => hh === h, dM = () => Math.min(Math.abs(mm - m), 60 - Math.abs(mm - m)), okM = () => dM() <= tol;
+    const draw = () => {
+      const hd = document.querySelector('.cd-hand.hr'), md = document.querySelector('.cd-hand.min');
+      if (hd) hd.style.transform = `rotate(${(hh % 12) * 30 + (real ? mm / 2 : 0)}deg)`; if (md) md.style.transform = `rotate(${mm * 6}deg)`;
+      document.querySelectorAll('.cd-hsel').forEach(b => b.classList.toggle('on', b.dataset.h === selH));
+      const d = document.querySelector('.cd-now'); if (d) d.textContent = lv === '3' ? lab(hh, mm) : '';
+    };
+    const it = { key: type + ':' + a + h + m, type, cls: 'cd-set-item cd-set2-item',
+      get answer() { return 'h' + (okH() ? m5 : h); },
+      cards: Array.from({ length: 12 }, (_, i) => ({ id: 'h' + (i + 1), label: String(i + 1) })),
+      caption: capT(a, h, m) + ' Set the clock.', prompt: intro(c).concat(q), promptShort: q,
+      target: `<span class="qpic">${actPic(a)}</span><span class="cd-digi"><b>${lab(h, m)}</b></span>`,
+      board: () => `<div class="cd-setb cd-set2">${A.cd.face({ tap: true, hour: (hh % 12) * 30, minute: 0, rim, marks: MARKS(lv) })}
+        <div class="cd-ctl">
+          <button type="button" class="cd-hsel on" data-act="k-hsel" data-h="hr" aria-label="Short hand"><svg viewBox="0 0 40 40"><path d="M20 34V14" stroke="#ff5a5f" stroke-width="7" stroke-linecap="round"/></svg><b>short</b></button>
+          <button type="button" class="cd-hsel" data-act="k-hsel" data-h="min" aria-label="Long hand"><svg viewBox="0 0 40 40"><path d="M20 36V4" stroke="#4d96ff" stroke-width="4.5" stroke-linecap="round"/></svg><b>long</b></button>
+          ${lv === '3' ? '<button type="button" class="cd-step" data-act="k-mstep" data-d="-1" aria-label="One minute back">−1</button><button type="button" class="cd-step" data-act="k-mstep" data-d="1" aria-label="One minute on">+1</button><span class="cd-now">' + lab(hh, 0) + '</span>' : ''}
+          <button type="button" class="cd-check" data-act="k-check" aria-label="Check my clock">${LG.kit.api.UI.check || '✓'}</button>
+        </div></div>`,
+      get hint2() { return [okH() ? LONG : SHORT]; }, get hint2Caption() { return okH() ? 'The long hand points to the minutes.' : 'The short hand points to the hour.'; },
+      hint3: tP(h, m), get hint3Caption() { return `Now point the long hand${m % 5 ? ' near' : ' at'} ${m5}.`; },
+      onHint(n, api) {
+        if (n >= 2) { const e = document.querySelector(okH() ? '.cd-hand.min' : '.cd-hand.hr'); if (e) e.classList.add('cd-glow'); }
+        if (n === 3) { hh = h; selH = 'min'; draw(); }   // CD-017: place one hand, the child places the other
+      },
+      solve: () => ['[data-act="k-hsel"][data-h="hr"]', `[data-act="k-card"][data-id="h${h}"]`, '[data-act="k-hsel"][data-h="min"]', `[data-act="k-card"][data-id="h${m5}"]`]
+        .concat(Array(m % 5).fill('[data-act="k-mstep"][data-d="1"]'), ['[data-act="k-check"]']),
+      solveWrong: () => ['[data-act="k-check"]'],
+      tap(id, api) {
+        const e = api.el(id), x = +id.slice(1); if (!e) return;
+        if (selH === 'hr') { hh = x; selH = 'min'; } else mm = (x % 12) * 5;
+        api.sfx('pop'); draw();
+      },
+      act(act, t, api) {
+        if (act === 'k-hsel') { selH = t.dataset.h; api.sfx('pop'); draw(); return; }
+        if (act === 'k-mstep') { mm = (mm + 60 + +t.dataset.d) % 60; if (+t.dataset.d > 0 && mm === 0) hh = nx(hh); if (+t.dataset.d < 0 && mm === 59) hh = pv(hh); api.sfx('pop'); draw(); return; }
+        if (act !== 'k-check' || api.K.lock || api.K.done) return;
+        if (okH() && okM()) return api.right(t, { caption: `Yes! Your clock says ${lab(h, m)}.`, parts: [{ k: 'fb_yes', t: 'Yes!' }].concat(yoursT(h, m)) }, { a: lab(hh, mm) });
+        const swapped = m % 5 === 0 && hh === m5 && mm === (h % 12) * 5;
+        if (swapped) return api.wrong(t, { caption: 'The hands are swapped. The short hand shows the hour.', parts: [{ k: 'cd_swap2', t: 'The hands are swapped. The short hand shows the hour.' }].concat(clueT(a, h, m)) }, { a: lab(hh, mm), swap: true });
+        api.wrong(t, { caption: `Your clock says ${lab(hh, mm)}. ${capT(a, h, m)}`, parts: yoursT(hh, mm).concat(clueT(a, h, m)) }, { a: lab(hh, mm) });
+      },
+    };
+    return it;
+  }
+  const APM = { am: ['wakeup', 'breakfast'], pm: ['park', 'dinner', 'bath', 'bedtime'] };
+  function ampm(c) {   // 2nd: a.m. or p.m. from the activity (day and night pictures)
+    const use = fresh(c, APM.am.concat(APM.pm), 'ampm:'), h = c.pick(ACT[use].hours), m = 5 * c.rnd(12);
+    const isAM = APM.am.includes(use), q = clueT(use, h, m).concat([{ k: 'cd_ampm_q', t: 'Is it a.m. or p.m.?' }]);
+    const cards = [['am', AM, 'sky_morning', 'a.m.'], ['pm', PM, use === 'park' ? 'sky_afternoon' : 'sky_night', 'p.m.']].map(([id, w, sk, t]) => ({ id, label: `${lab(h, m)} ${t}`, ok: (id === 'am') === isAM,
+      hear: tP(h, m).concat([w]), html: `<span class="cd-sky">${A.pic(sk)}<b>${lab(h, m)} ${t}</b></span>` }));
+    return { key: 'ampm:' + use, type: 'ampm', answer: isAM ? 'am' : 'pm', cards, cls: 'cd n2',
+      caption: capT(use, h, m) + ' Is it a.m. or p.m.?', prompt: intro(c).concat(q), promptShort: q,
+      target: `<span class="qpic">${actPic(use)}</span><span class="cd-digi"><b>${lab(h, m)}</b></span>`,
+      right: () => ({ caption: `Yes! ${ACT[use].fact}`, parts: [{ k: 'fb_yes', t: 'Yes!' }, aFact(use)] }),
+      wrong: () => ({ caption: `${ACT[use].fact} Let's try another one.`, parts: [aFact(use), { k: 'fb_try', t: "Let's try another one." }] }),
+      hint2: [aFact(use)], hint2Caption: ACT[use].fact, hint3: [isAM ? AM : PM], hint3Caption: `${isAM ? 'a.m.' : 'p.m.'}! Can you tap it?` };
+  }
+  function quarter(c, lv) {   // 2nd: quarter past, half past, quarter to
+    const h = 1 + c.rnd(12), m = c.pick([15, 30, 45]);
+    const W3 = { 15: hh => ({ t: `quarter past ${hh}`, p: [{ k: 'cd_qpast', t: 'quarter past' }, num(hh)] }), 30: hh => ({ t: `half past ${hh}`, p: [{ k: 'cd_halfpast', t: 'half past' }, num(hh)] }), 45: hh => ({ t: `quarter to ${nx(hh)}`, p: [{ k: 'cd_qto', t: 'quarter to' }, num(nx(hh))] }) };
+    const opts = [[m, h]].concat(c.shuffle([[15, h], [30, h], [45, h], [45, pv(h)], [15, nx(h)]].filter(([y, x]) => !(y === m && x === h))).slice(0, 2));
+    const cards = opts.map(([y, x], i) => { const w = W3[y](x); return { id: tId(x, y), label: w.t, ok: i === 0, w, hear: w.p, html: `<span class="cd-words"><b>${w.t}</b></span>` }; });
+    const ans = W3[m](h), q = [{ k: 'cd_read_q', t: 'What time does this clock show?' }];
+    return { key: 'qt:' + h + m, type: 'quarter', answer: tId(h, m), cards: c.shuffle(cards), cls: 'cd n3 cd-read',
+      caption: q[0].t, prompt: intro(c).concat(q), promptShort: q,
+      target: `<span class="qpic cd-qclock">${M.clock(h, m, '#fff', c.pick(RIM), true)}</span>`,
+      right: () => ({ caption: `Yes! ${ans.t}. That is ${lab(h, m)}.`, parts: [{ k: 'fb_yes', t: 'Yes!' }].concat(ans.p, tP(h, m)) }),
+      wrong: cd => ({ caption: `That one says ${cd.w.t}. Let's try another one.`, parts: [{ k: 'cd_thatsays', t: 'That one says' }].concat(cd.w.p, [{ k: 'fb_try', t: "Let's try another one." }]) }),
+      hint2: [LONG], hint2Caption: 'The long hand points to the minutes.', hint3: ans.p, hint3Caption: `${ans.t}! Can you tap it?` };
+  }
+  function elapsed(c) {   // 3rd: start time + minutes = end time, with a number-line strip
+    const h = 1 + c.rnd(11), m = 5 * c.rnd(12), cross = c.rnd(2) === 1;
+    let d = cross ? 10 + 5 * c.rnd(9) : 10 + 5 * c.rnd(Math.max(1, (50 - m) / 5));
+    if (!cross && m + d >= 60) d = 60 - m - 5 >= 10 ? 60 - m - 5 : d;
+    const tot = m + d, eh = tot >= 60 ? nx(h) : h, em = tot % 60;
+    const cand = [[eh, em], [h, em], [eh, (em + 10) % 60], [eh, (em + 55) % 60], [nx(eh), em]];
+    const seen = new Set(), opts = [];
+    cand.forEach(([x, y], i) => { const id = tId(x, y); if (!seen.has(id) && (i === 0 || opts.length < 3)) { seen.add(id); opts.push([x, y]); } });
+    const sel3 = [opts[0]].concat(c.shuffle(opts.slice(1)).slice(0, 2));
+    const cards = sel3.map(([x, y], i) => ({ id: tId(x, y), label: lab(x, y), ok: i === 0, t: [x, y], hear: tP(x, y), html: `<span class="cd-digi card-digi"><b>${lab(x, y)}</b></span>` }));
+    const q = [{ k: 'cd_starts', t: 'It starts at' }].concat(tP(h, m), [{ k: 'cd_lasts', t: 'It lasts' }], NP(d), [{ k: 'cd_minutes', t: 'minutes.' }, { k: 'cd_endq', t: 'When does it end?' }]);
+    const span = Math.max(60, Math.ceil((d + 10) / 15) * 15), px = v => (8 + (v / span) * 184).toFixed(1);
+    let ticks = '';
+    for (let v = 0; v <= span; v += 5) { const tm = m + v, x = px(v); ticks += `<path d="M${x} 30V${v % 15 ? 35 : 39}" stroke="#5b5675" stroke-width="${v % 15 ? 1 : 1.6}"/>` + (v % 15 || v === span && v % 15 ? '' : `<text x="${x}" y="50" font-size="9" text-anchor="middle" fill="#3b3557" font-family="Kid Reader,sans-serif">${lab(tm >= 60 ? nx(h) : h, tm % 60)}</text>`); }
+    const strip = `<svg class="cd-strip" viewBox="0 0 200 54"><path d="M8 30H192" stroke="#3b3557" stroke-width="2"/>${ticks}<circle cx="${px(0)}" cy="30" r="3.5" fill="#ff5a5f"/>
+      <path class="cd-arc" d="M${px(0)} 28Q${((+px(0) + +px(d)) / 2).toFixed(1)} ${Math.max(-2, 26 - d / 1.6).toFixed(1)} ${px(d)} 28" stroke="#ff9f43" stroke-width="2.4" fill="none" stroke-dasharray="4 3"/><text class="cd-arc" x="${((+px(0) + +px(d)) / 2).toFixed(1)}" y="${Math.max(9, 24 - d / 3.2).toFixed(1)}" font-size="9" text-anchor="middle" fill="#d97a1a" font-family="Kid Reader,sans-serif">+${d}</text></svg>`;
+    return { key: 'el3:' + h + m + d, type: 'elapsed', answer: tId(eh, em), cards: c.shuffle(cards), cls: 'cd n3 cd-read cd-el',
+      caption: `It starts at ${lab(h, m)}. It lasts ${d} minutes. When does it end?`, prompt: intro(c).concat(q), promptShort: q,
+      target: `<span class="qpic cd-qclock">${M.clock(h, m, '#fff', c.pick(RIM), true)}</span><span class="cd-elq"><b>${lab(h, m)}</b><b>+ ${d} min</b></span>`,
+      board: it => `<div class="cd-elb">${strip}<div class="cards">${it.cards.map(x => LG.kit.api.cardHTML(x)).join('')}</div></div>`,
+      onHint(n) { if (n >= 2) { const s = document.querySelector('.cd-strip'); if (s) s.classList.add('show'); } },
+      right: () => ({ caption: `Yes! It ends at ${lab(eh, em)}.`, parts: [{ k: 'fb_yes', t: 'Yes!' }].concat(tP(eh, em)) }),
+      wrong: cd => ({ caption: `That one says ${lab(...cd.t)}. Count on ${d} minutes from ${lab(h, m)}.`, parts: [{ k: 'cd_thatsays', t: 'That one says' }].concat(tP(...cd.t), [{ k: 'fb_try', t: "Let's try another one." }]) }),
+      hint2: q.slice(0, -1), hint2Caption: `Count on ${d} minutes from ${lab(h, m)}. Use the number line.`, hint3: tP(eh, em), hint3Caption: `${lab(eh, em)}! Can you tap it?` };
+  }
+
   LG.kit.register({
-    id: 'cd', total: lv => (lv === 'K' ? 7 : 6),
-    how: lv => (lv === 'K' ? [{ k: 'cd_how', t: 'Look at the little hand and the long hand. Tap the clock that shows the time.' }] : [{ k: 'cd_how_b', t: 'Listen to the clue, and tap the answer.' }]),
+    id: 'cd', total: lv => (lv === 'B' ? 6 : 7),
+    skills: {
+      B: [{ id: 'tod', label: 'Morning, afternoon, evening, night' }, { id: 'order', label: 'First, next, last' }, { id: 'face', label: 'Numbers on the clock' }],
+      K: [{ id: 'hour', label: "Read o'clock times" }, { id: 'beforeafter', label: 'Earlier, later, one hour before and after' }, { id: 'setHour', label: "Set o'clock times" }],
+      1: [{ id: 'half', label: 'Hour and half hour' }, { id: 'matchHalf', label: 'Match analog and digital' }, { id: 'setHalf', label: 'Set the clock to the half hour' }],
+      2: [{ id: 'five', label: 'Five-minute times' }, { id: 'ampm', label: 'a.m. and p.m.' }, { id: 'quarter', label: 'Quarter past and quarter to' }, { id: 'set5', label: 'Set five-minute times' }],
+      3: [{ id: 'minute', label: 'Time to the minute' }, { id: 'elapsed', label: 'Elapsed time' }, { id: 'setmin', label: 'Set the clock to the minute' }],
+    },
+    how: lv => (lv === 'B' ? [{ k: 'cd_how_b', t: 'Listen to the clue, and tap the answer.' }] : [{ k: 'cd_how', t: 'Look at the little hand and the long hand. Tap the clock that shows the time.' }]),
     shuffle: a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; },
-    round(K) { K.plan = K.level === 'K' ? ['pick'].concat(K.game.shuffle(['set', 'set', 'pick', 'read', 'earlier', 'around'])) : ['when'].concat(K.game.shuffle(['sky', 'order', 'num', 'order', 'num'])); },
     make(lv, c) {
-      const plan = (c.round && c.round.plan) || [], t = plan[c.idx] || c.pick(lv === 'K' ? ['pick', 'set', 'read', 'earlier', 'around'] : ['when', 'sky', 'order', 'num']);
-      const it = ({ when, sky, order, num: numItem, pick: pickClock, set: setClock, read: readClock, earlier, around: hourAround })[t](c);
-      return it;
+      const sk = c.skill || c.pick(LG.kit.games.cd.skills[lv]).id, r2 = () => c.rnd(2) === 0;
+      const F = {
+        tod: () => (r2() ? when(c) : sky(c)), order: () => order(c), face: () => numItem(c),
+        hour: () => (r2() ? pickClock(c) : readClock(c)), beforeafter: () => (r2() ? earlier(c) : hourAround(c)), setHour: () => setClock(c),
+        half: () => pickT(c, 30, lv, 'half'), matchHalf: () => matchT(c, 30, lv, 'matchHalf'), setHalf: () => setT(c, 30, lv, 'setHalf'),
+        five: () => (r2() ? pickT(c, 5, lv, 'five') : matchT(c, 5, lv, 'five')), ampm: () => ampm(c), quarter: () => quarter(c, lv), set5: () => setT(c, 5, lv, 'set5'),
+        minute: () => (r2() ? pickT(c, 1, lv, 'minute') : matchT(c, 1, lv, 'minute')), elapsed: () => elapsed(c), setmin: () => setT(c, 1, lv, 'setmin'),
+      };
+      const it = F[sk](); it.skill = sk; return it;
     },
     outro(api) {   // CD-007: close the case
       const s = document.querySelector('section.kit'); if (!s) return;

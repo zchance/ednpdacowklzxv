@@ -80,10 +80,11 @@
   function face(o) {
     o = Object.assign({ hour: null, minute: null, tap: false, rim: '#4d96ff' }, o);
     let nums = '';
+    if (o.marks) for (let i = 0; i < 60; i++) { if (i % 5 === 0) continue; const a = (i / 60) * Math.PI * 2; nums += `<path d="M${(50 + 36.5 * Math.sin(a)).toFixed(1)} ${(50 - 36.5 * Math.cos(a)).toFixed(1)}L${(50 + 34 * Math.sin(a)).toFixed(1)} ${(50 - 34 * Math.cos(a)).toFixed(1)}" stroke="#8a84a8" stroke-width=".9"/>`; }
     for (let i = 1; i <= 12; i++) {
-      const a = (i / 12) * Math.PI * 2 - Math.PI / 2, x = (50 + 33 * Math.cos(a)).toFixed(1), y = (50 + 33 * Math.sin(a)).toFixed(1);
-      nums += o.tap ? `<g class="cd-num" role="button" tabindex="0" data-act="k-card" data-id="h${i}" aria-label="${i}"><circle class="hit ns" cx="${x}" cy="${y}" r="8.5"/><text class="ns" x="${x}" y="${(+y + 4.6).toFixed(1)}" font-size="13" font-weight="700" text-anchor="middle" fill="${INK}" font-family="Kid Reader,sans-serif">${i}</text></g>`
-        : `<text class="ns" x="${x}" y="${(+y + 4.6).toFixed(1)}" font-size="13" font-weight="700" text-anchor="middle" fill="${INK}" font-family="Kid Reader,sans-serif">${i}</text>`;
+      const a = (i / 12) * Math.PI * 2 - Math.PI / 2, R = o.marks ? 27.5 : 33, x = (50 + R * Math.cos(a)).toFixed(1), y = (50 + R * Math.sin(a)).toFixed(1);
+      nums += o.tap ? `<g class="cd-num" role="button" tabindex="0" data-act="k-card" data-id="h${i}" aria-label="${i}"><circle class="hit ns" cx="${x}" cy="${y}" r="${o.marks ? 7 : 8.5}"/><text class="ns" x="${x}" y="${(+y + (o.marks ? 3.9 : 4.6)).toFixed(1)}" font-size="${o.marks ? 11 : 13}" font-weight="700" text-anchor="middle" fill="${INK}" font-family="Kid Reader,sans-serif">${i}</text></g>`
+        : `<text class="ns" x="${x}" y="${(+y + (o.marks ? 3.9 : 4.6)).toFixed(1)}" font-size="${o.marks ? 11 : 13}" font-weight="700" text-anchor="middle" fill="${INK}" font-family="Kid Reader,sans-serif">${i}</text>`;
     }
     const hand = (deg, cls, d, col, w) => `<g class="cd-hand ${cls}" style="transform:rotate(${deg}deg)"><path d="${d}" stroke="${col}" stroke-width="${w}" fill="none" stroke-linecap="round"/></g>`;
     return A.mk(`<circle cx="50" cy="50" r="46" fill="${o.rim}"/><circle cx="50" cy="50" r="40" fill="#fff"/>

@@ -178,6 +178,26 @@
 @keyframes cdpop { from { transform: scale(.3); } }
 @keyframes cdspin { from { transform: rotate(-200deg) scale(.4); } }
 @media (orientation: portrait) { .k-cd .cd-setb .cd-face { width: 74vw; height: 74vw; } }
+.k-cd .cd-set2 { gap: 3vmin; }
+.k-cd .cd-set2 .cd-face { width: min(56vmin, 58vh); height: min(56vmin, 58vh); }
+.k-cd .cd-ctl { display: grid; grid-template-columns: repeat(2, auto); gap: 1.6vmin; align-items: center; justify-items: center; }
+.k-cd .cd-ctl button { font: 700 max(18px, 3.2vmin) 'Kid Reader', sans-serif; border: 0; border-radius: 2.4vmin; background: #fff; color: #3b3557; box-shadow: 0 .7vmin 0 rgba(0,0,0,.14); cursor: pointer; min-width: max(64px, 11vmin); min-height: max(64px, 11vmin); padding: .8vmin; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.k-cd .cd-hsel svg { width: max(34px, 6vmin); height: max(34px, 6vmin); }
+.k-cd .cd-hsel.on { outline: .8vmin solid #ffb020; background: #fff6dc; }
+.k-cd .cd-check { grid-column: 1 / -1; background: #3fc46a !important; width: 100%; }
+.k-cd .cd-check svg { width: max(40px, 7vmin); height: max(40px, 7vmin); stroke: #fff; }
+.k-cd .cd-check.oops { background: #ff8c8c !important; }
+.k-cd .cd-now { grid-column: 1 / -1; font: 700 max(26px, 5vmin) 'Kid Reader', sans-serif; color: #2f6fd6; }
+.k-cd .cd-words { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; text-align: center; }
+.k-cd .cd-words b { font: 700 max(22px, 4.6vmin)/1.15 'Kid Reader', sans-serif; color: #2f6fd6; }
+.k-cd .cd-elb { display: flex; flex-direction: column; width: 100%; height: 100%; min-height: 0; gap: 1.5vmin; }
+.k-cd .cd-elb .cards { flex: 1; min-height: 0; }
+.k-cd .cd-strip { width: 100%; height: min(20vmin, 22vh); flex: none; background: #fff; border-radius: 2vmin; }
+.k-cd .cd-strip .cd-arc { opacity: 0; transition: opacity .4s; }
+.k-cd .cd-strip.show .cd-arc { opacity: 1; }
+.k-cd .cd-elq { display: flex; flex-direction: column; gap: .5vmin; }
+.k-cd .cd-elq b { white-space: nowrap; font: 700 max(22px, 4.4vmin) 'Kid Reader', sans-serif; color: #2f6fd6; }
+@media (orientation: portrait) { .k-cd .cd-set2 { flex-direction: column; } .k-cd .cd-set2 .cd-face { width: 66vw; height: 66vw; } .k-cd .cd-set2 .cd-face { width: 60vw; height: 60vw; } .k-cd .cd-ctl { grid-template-columns: repeat(6, auto); gap: 1.2vmin; } .k-cd .cd-check, .k-cd .cd-now { grid-column: auto; width: auto; } }
 /* ---- Make Ten (spec alignment) ---- */
 .k-mt .mt-board { display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 2vmin; width: 100%; height: 100%; min-height: 0; }
 .k-mt .mt-board .cards { flex: 1 1 auto; min-height: 0; }

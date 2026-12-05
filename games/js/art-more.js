@@ -117,8 +117,9 @@
   const shape = (name, color, rot = 0) => A.mk(`<g transform="rotate(${rot} 50 50)">${SHAPE[name](color)}</g>`);
 
   /* ---------- Analog clock (Clock Detective) ---------- */
-  function clock(h, m = 0, face = '#fff', rim = '#4d96ff') {
+  function clock(h, m = 0, face = '#fff', rim = '#4d96ff', marks = false) {
     let ticks = '';
+    if (marks) for (let i = 0; i < 60; i++) { if (i % 5 === 0) continue; const a = (i / 60) * Math.PI * 2; ticks += `<path d="M${(50 + 39 * Math.sin(a)).toFixed(1)} ${(50 - 39 * Math.cos(a)).toFixed(1)}L${(50 + 36.5 * Math.sin(a)).toFixed(1)} ${(50 - 36.5 * Math.cos(a)).toFixed(1)}" stroke="#8a84a8" stroke-width=".9"/>`; }
     for (let i = 1; i <= 12; i++) {
       const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
       ticks += `<text class="ns" x="${(50 + 33 * Math.cos(a)).toFixed(1)}" y="${(50 + 33 * Math.sin(a) + 4.6).toFixed(1)}" font-size="13" font-weight="700" text-anchor="middle" fill="${INK}" font-family="Kid Reader,sans-serif">${i}</text>`;

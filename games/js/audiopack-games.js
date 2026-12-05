@@ -97,6 +97,15 @@
   A.lvlup_3 = 'audio/lvlup_3.mp3';
   A.lvlup_K = 'audio/lvlup_K.mp3';
   A.lvlup_done = 'audio/lvlup_done.mp3';
+  A.mt_and = 'audio/mt_and.mp3';
+  A.mt_empty = 'audio/mt_empty.mp3';
+  A.mt_how = 'audio/mt_how.mp3';
+  A.mt_make_10 = 'audio/mt_make_10.mp3';
+  A.mt_make_5 = 'audio/mt_make_5.mp3';
+  A.mt_notfull = 'audio/mt_notfull.mp3';
+  A.mt_q10 = 'audio/mt_q10.mp3';
+  A.mt_q5 = 'audio/mt_q5.mp3';
+  A.mt_toomany = 'audio/mt_toomany.mp3';
   A.name_bat = 'audio/name_bat.mp3';
   A.name_bear = 'audio/name_bear.mp3';
   A.name_bed = 'audio/name_bed.mp3';

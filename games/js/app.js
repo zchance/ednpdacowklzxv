@@ -34,7 +34,7 @@
 
   /* ------------------------------ app state ------------------------------ */
   let screen = 'profiles', G = null, tickBuf = 0, warned = false, finishAfter = false;
-  const PARENT = { profiles: null, hub: 'profiles', game: 'hub', celebrate: 'hub', stickers: 'hub', parent: 'hub', newplayer: 'profiles' };
+  const PARENT = { profiles: null, hub: 'profiles', game: 'hub', mini: 'hub', celebrate: 'hub', stickers: 'hub', parent: 'hub', newplayer: 'profiles' };
 
   function applySettings() {
     const p = S.current(), st = p ? p.settings : {};
@@ -44,12 +44,13 @@
   }
   function nav(s, push = true) {
     if (screen === 'game' && s !== 'game' && s !== 'celebrate') AU.stop();
+    if (screen === 'mini' && s !== 'mini' && LG.kit) LG.kit.stop();
     screen = s; if (push) history.pushState({ s }, ''); render();
   }
   window.addEventListener('popstate', () => { const t = PARENT[screen]; if (t) { screen = t; if (t === 'profiles') S.setCurrent(null); AU.stop(); render(); } else history.pushState({ s: screen }, ''); });
   function render() {
     applySettings(); $ov.innerHTML = '';
-    ({ profiles: rProfiles, hub: rHub, game: rGame, celebrate: rCelebrate, stickers: rStickers, parent: rParent, newplayer: rNewPlayer })[screen]();
+    ({ profiles: rProfiles, hub: rHub, game: rGame, mini: () => LG.kit && LG.kit.render(), celebrate: rCelebrate, stickers: rStickers, parent: rParent, newplayer: rNewPlayer })[screen]();
   }
   const sfx = n => AU.sfx(n, !S.current() || S.current().settings.sfx);
   const say = parts => AU.say(parts);
@@ -92,6 +93,11 @@
     if (!g.play) {
       const el = document.querySelector(`.tile[data-id="${id}"]`); el.classList.remove('wiggle'); void el.offsetWidth; el.classList.add('wiggle');
       sfx('soft'); setCap('Coming soon!'); say([{ k: 'game_' + id, t: g.name }, { k: 'coming_soon', t: 'Coming soon!' }]); return;
+    }
+    if (id !== 'sh' && LG.kit && LG.kit.has(id)) {          // games built on js/kit.js
+      say({ k: 'game_' + id, t: g.name });
+      if (limitReached()) return wrapUp();
+      return LG.kit.open(id);
     }
     say({ k: 'game_sh', t: 'Sound Hunt' });
     if (limitReached()) return wrapUp();
@@ -348,7 +354,7 @@
       </div></section>`;
     sfx('win'); setTimeout(() => sfx('sticker'), 600);
     const six = G.stars === 6;
-    const cel = [{ k: 'cel_great', t: 'Great job!' }, G.sticker.dup
+    const cel = G.mini ? [{ k: 'cel_great', t: 'Great job!' }].concat(G.sticker.dup ? [] : [{ k: 'cel_new_sticker', t: 'You got a new sticker!' }]) : [{ k: 'cel_great', t: 'Great job!' }, G.sticker.dup
       ? { k: six ? 'cel_dup' : 'cel_sounds', t: six ? 'You found six sounds!' : 'You found the sounds!' }
       : { k: six ? 'cel_sticker' : 'cel_sounds_sticker', t: six ? 'You found six sounds and got a new sticker!' : 'You found the sounds and got a new sticker!' }];
     if (G.unlocked) cel.push({ k: 'cel_unlock', t: 'New adventure unlocked!' });
@@ -374,7 +380,7 @@
     say({ k: 'cel_limit', t: "That's all for today. See you tomorrow!" });
   }
   setInterval(() => {
-    if (screen !== 'game' || document.hidden) return; const p = S.current(); if (!p) return;
+    if ((screen !== 'game' && screen !== 'mini') || document.hidden) return; const p = S.current(); if (!p) return;
     tickBuf++; p.time[S.today()] = (p.time[S.today()] || 0) + 1; if (tickBuf % 5 === 0) S.save();
     const left = S.limitSec(p) - S.usedToday(p);
     if (left <= 120 && left > 0 && !warned) { warned = true; toast('Almost time to finish!', 3000); say({ k: 'limit_soon', t: 'Almost time to finish. Let us finish this round.' }); }
@@ -420,15 +426,16 @@
           <td>${st.n}</td><td>${st.n ? pct(st.acc) : '–'}</td><td>${st.hints}</td><td>${st.sessions}</td>
           <td><button class="mini" data-act="ov" data-s="${s.id}" data-v="mastered">Mark mastered</button> <button class="mini" data-act="ov" data-s="${s.id}" data-v="practicing">Needs practice</button>${ov ? ` <button class="mini" data-act="ov" data-s="${s.id}" data-v="">Clear</button>` : ''}</td></tr>`;
       }).join('');
-      const miss = {}; S.itemsFor(p.id).filter(i => !i.ok).forEach(i => { const c = art.PICS.find(x => x.id === i.pic); const key = `${i.mode}|${i.tgt}|${i.pic}`; miss[key] = (miss[key] || 0) + 1; });
+      const miss = {}; S.itemsFor(p.id).filter(i => !i.ok && (i.g || 'sh') === 'sh').forEach(i => { const c = art.PICS.find(x => x.id === i.pic); const key = `${i.mode}|${i.tgt}|${i.pic}`; miss[key] = (miss[key] || 0) + 1; });
       const conf = Object.entries(miss).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, n]) => { const [mode, tgt, pic] = k.split('|'); const c = art.PICS.find(x => x.id === pic); return `<li>Picked <b>${pic}</b> (${mode === 'fin' ? 'ends with' : 'starts with'} /${mode === 'fin' ? c.fin : c.init}/) when hunting /${tgt}/ × ${n}</li>`; }).join('') || '<li>No mix-ups yet.</li>';
       const days = [...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - i); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); });
       const week = Math.round(days.reduce((s, d) => s + (p.time[d] || 0), 0) / 60), todayM = Math.round(S.usedToday(p) / 60);
-      const hist = S.db.history.filter(h => h.p === p.id).map(h => `<li>${h.d}: ${h.level === 'K' ? 'Kindergarten' : 'Beginner'} unlocked (${h.by})</li>`).join('') || '<li>No level changes yet.</li>';
+      const hist = S.db.history.filter(h => h.p === p.id).map(h => `<li>${h.d}: ${h.game && h.game !== 'sh' ? esc((D.GAMES.find(g => g.id === h.game) || { name: h.game }).name) + ' ' : ''}${h.level === 'K' ? 'Kindergarten' : 'Beginner'} ${h.level === 'K' ? 'unlocked' : 'only'} (${h.by})</li>`).join('') || '<li>No level changes yet.</li>';
       body = `<div class="card-a"><h3>Sound Hunt progress for ${esc(S.fullName(p))}</h3>
           <div class="table-wrap"><table><thead><tr><th>Level</th><th>Skill</th><th>Status</th><th>Items</th><th>First-try</th><th>Hints</th><th>Sessions</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
           <p class="note">Mastered = 85% first-try over at least 20 items in at least 2 sessions (LVL-003). Answers right after a hint count as practice.</p>
           <label class="row">Sound Hunt level <select data-act="setlevel"><option value="B" ${!p.unlocked.K ? 'selected' : ''}>Beginner only</option><option value="K" ${p.unlocked.K ? 'selected' : ''}>Beginner + Kindergarten unlocked</option></select></label></div>
+        ${LG.kit ? LG.kit.parentCard(p) : ''}
         <div class="card-a"><h3>Mix-ups to watch</h3><ul>${conf}</ul></div>
         <div class="card-a"><h3>Play time</h3><p>Today <b>${todayM} min</b> of ${p.settings.dailyMin ? p.settings.dailyMin + (p.extra[S.today()] || 0) : 'no limit'} · last 7 days <b>${week} min</b> · stickers ${p.stickers.length}/12 · stars ${p.stars}</p>
           <button class="mini" data-act="extend">+10 minutes today</button></div>
@@ -483,7 +490,7 @@
       case 'level': closeModal(); startRound(t.dataset.l); break;
       case 'close-modal': closeModal(); break;
       case 'home': case 'home-final': G = null; nav('hub', true); break;
-      case 'again': startRound(G.level); break;
+      case 'again': if (G && G.mini) LG.kit.start(G.mini, G.level); else startRound(G.level); break;
       case 'replay': clearIdle(); promptScene(false); break;
       case 'help': if (G && !G.lock) nextHint(true); break;
       case 'hear': e.stopPropagation(); hearCard(t.dataset.pic); break;
@@ -535,5 +542,11 @@
   history.replaceState({ s: 'profiles' }, '');
   render();
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
-  LG.app = { makeScene: (lvl) => makeScene(S.current(), lvl), nav, get G() { return G; }, get screen() { return screen; } };   // handy for tests
+  /* finishMini: end of a round in a kit game (js/kit.js): sticker, then the shared celebration screen. */
+  function finishMini(res) {
+    const p = S.current(); const sticker = S.awardSticker(p);
+    G = { mini: res.game, level: res.level, stars: res.stars, sticker, unlocked: res.unlocked, levelDone: false };
+    nav('celebrate', false);
+  }
+  LG.app = { makeScene: (lvl) => makeScene(S.current(), lvl), nav, get G() { return G; }, get screen() { return screen; }, limitReached, wrapUp, burst, toast, finishMini };   // handy for tests
 })(window.LG = window.LG || {});

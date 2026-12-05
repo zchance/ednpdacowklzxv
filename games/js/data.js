@@ -12,10 +12,10 @@
     { id: 'K2', level: 'K', mode: 'fin', sounds: ['t', 'g', 'n'], label: 'Ending sounds t g n' },
   ];
   const LEVELS = { B: { name: 'Beginner (pre-K)', cards: 4, matches: 2 }, K: { name: 'Kindergarten', cards: 6, matches: 2 } };
-  /* The ten games for the hub. Only Sound Hunt is playable in this prototype. */
+  /* The ten games for the hub. A game is playable when it has play: true. */
   const GAMES = [
     { id: 'sh', name: 'Sound Hunt', a: '#4d96ff', b: '#2f6fd6', play: true },
-    { id: 'rt', name: 'Rhyme Time', a: '#ff8fc7', b: '#e0559b' },
+    { id: 'rt', name: 'Rhyme Time', a: '#ff8fc7', b: '#e0559b', play: true },
     { id: 'wb', name: 'Word Builder', a: '#ff9f43', b: '#e0761f' },
     { id: 'sw', name: 'Sight Word Hopscotch', a: '#9be15d', b: '#5fb82b' },
     { id: 'ss', name: 'Silly Sentences', a: '#b79bff', b: '#8458e6' },

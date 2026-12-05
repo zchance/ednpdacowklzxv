@@ -30,6 +30,13 @@ The full key list is in `spec-hub-and-sound-hunt.md` section 6. If you replace c
 ## Sound Hunt taps
 One tap on a picture picks it right away (the Samara name or stretch plays with the right/wrong feedback). A speaker button on the corner of each card says the word without picking it. Cards press down when tapped; there is no hover-only cue.
 
+<!-- kit-games -->
+## More games (js/kit.js)
+Each game after Sound Hunt is a small file in `js/games/` that plugs into `js/kit.js`, which runs the shared loop: one tap picks, a corner speaker button replays a word without picking, Pip shows how with a pointing hand on a player's first round of each game, cards pulse and the question replays after a few quiet seconds, and the lightbulb (or a wrong tap) climbs the same 3-step hint ladder as Sound Hunt. A round is 5 questions and ends on the shared sticker celebration. Answers are logged per game (`g` = game id) and Kindergarten opens per game after 85% first-try over 20+ Beginner answers in 2+ sessions (or from the grown-up area). Extra art is in `js/art-more.js`, extra clips are listed in `js/audiopack-games.js`.
+
+- **Rhyme Time**: Pip says a word (with its picture); tap the picture that rhymes. Beginner 3 pictures; Kindergarten 4, one of which starts with the same sound so she has to listen to the end.
+<!-- /kit-games -->
+
 ## After you change any file
 Bump `VERSION` in `sw.js` (e.g. `pip-v3`), or devices will keep showing the cached copy.
 

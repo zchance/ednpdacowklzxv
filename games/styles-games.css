@@ -1,0 +1,19 @@
+/* Styles for the games built on js/kit.js (everything after Sound Hunt). Same look as Sound Hunt. */
+.kit .k-target { grid-template-columns: auto auto; grid-template-areas: "spk q"; padding: 2vmin 3vmin; }
+.kit .k-q { grid-area: q; display: flex; align-items: center; justify-content: center; gap: 1.6vmin; min-width: 16vmin; }
+.kit .k-q .qpic { display: block; width: min(22vmin, 26vh); height: min(22vmin, 26vh); }
+.kit .k-q .qbig { font-size: max(56px, 15vmin); font-weight: 700; line-height: 1; color: #2f6fd6; }
+.kit .k-q .qsm { font-size: max(24px, 5vmin); font-weight: 700; color: #2f6fd6; }
+.kit .cards { align-content: center; }
+.game.n3 .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: minmax(0, min(62vh, 100%)); }
+.game.n2 .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: minmax(0, min(62vh, 100%)); }
+.card .word { font-size: min(30cqw, 42cqh); font-weight: 700; color: var(--ink); pointer-events: none; }
+.card .num { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4cqh; pointer-events: none; }
+.card .num b { font-size: min(44cqw, 46cqh); line-height: 1; color: #2f6fd6; }
+.card .num .dots-art { width: 70cqw; height: 26cqh; }
+.card.used { opacity: .35; pointer-events: none; }
+@media (orientation: portrait) {
+  .game.n3 .cards, .game.n2 .cards { grid-template-rows: minmax(0, min(36vh, 100%)); }
+  .game.n3 .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .kit .k-q .qpic { width: 20vmin; height: 20vmin; }
+}

@@ -39,6 +39,7 @@ Each game after Sound Hunt is a small file in `js/games/` that plugs into `js/ki
 - **Snack Shop Counting**: an animal customer asks for some snacks; tap snacks into the bag (each one is counted out loud), then tap the green check. Beginner 2 to 5, Kindergarten 3 to 10. Tap a snack in the bag to take it back.
 - **Make Ten**: a frame with some counters; tap how many more fill it. Beginner makes 5 (five-frame), Kindergarten makes 10 (ten-frame).
 - **Number Line Race**: Pip races along a 0-10 number line to the flag. Beginner: "Hop to 6", tap the number. Kindergarten: "Hop two more", tap where Pip lands.
+- **Sight Word Hopscotch**: Pip says a sight word; hop on the square that shows it. Beginner words: I, a, the, see, go, me, my, up. Kindergarten: and, is, can, we, you, like, it, in, look, play, said, here. Word squares have no speaker buttons on purpose (reading is the skill).
 <!-- /kit-games -->
 
 ## After you change any file

@@ -17,7 +17,7 @@
     { id: 'sh', name: 'Sound Hunt', a: '#4d96ff', b: '#2f6fd6', play: true },
     { id: 'rt', name: 'Rhyme Time', a: '#ff8fc7', b: '#e0559b', play: true },
     { id: 'wb', name: 'Word Builder', a: '#ff9f43', b: '#e0761f' },
-    { id: 'sw', name: 'Sight Word Hopscotch', a: '#9be15d', b: '#5fb82b' },
+    { id: 'sw', name: 'Sight Word Hopscotch', a: '#9be15d', b: '#5fb82b', play: true },
     { id: 'ss', name: 'Silly Sentences', a: '#b79bff', b: '#8458e6' },
     { id: 'snk', name: 'Snack Shop Counting', a: '#ff6f6f', b: '#d93f45', play: true },
     { id: 'nlr', name: 'Number Line Race', a: '#2ec4b6', b: '#1a9488', play: true },

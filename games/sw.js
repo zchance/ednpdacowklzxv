@@ -1,5 +1,5 @@
 /* Offline support: precache the app shell, then stale-while-revalidate. Bump VERSION when you change files. */
-const VERSION = 'pip-v11';
+const VERSION = 'pip-v12';
 const FILES = ['./', 'index.html', 'audio/cel_dup.mp3', 'audio/cel_great.mp3', 'audio/cel_limit.mp3', 'audio/cel_new_sticker.mp3',
   'audio/cel_sounds.mp3', 'audio/cel_sounds_sticker.mp3', 'audio/cel_sticker.mp3', 'audio/cel_unlock.mp3', 'audio/coming_soon.mp3',
   'audio/fb_ends.mp3', 'audio/fb_starts.mp3', 'audio/fb_try.mp3', 'audio/fb_yes.mp3', 'audio/game_cd.mp3', 'audio/game_mt.mp3',
@@ -40,11 +40,15 @@ const FILES = ['./', 'index.html', 'audio/cel_dup.mp3', 'audio/cel_great.mp3', '
   'audio/stretch_moon.mp3', 'audio/stretch_mouse.mp3', 'audio/stretch_nail.mp3', 'audio/stretch_nest.mp3', 'audio/stretch_net.mp3',
   'audio/stretch_pear.mp3', 'audio/stretch_pig.mp3', 'audio/stretch_pizza.mp3', 'audio/stretch_sailboat.mp3',
   'audio/stretch_sock.mp3', 'audio/stretch_sun.mp3', 'audio/stretch_teapot.mp3', 'audio/stretch_tent.mp3',
-  'audio/stretch_turtle.mp3', 'audio/tap_end.mp3', 'audio/tap_start.mp3', 'fonts/KidReader-Bold.woff2',
+  'audio/stretch_turtle.mp3', 'audio/sw_hop.mp3', 'audio/sw_how.mp3', 'audio/sw_says.mp3', 'audio/sw_w_a.mp3',
+  'audio/sw_w_and.mp3', 'audio/sw_w_can.mp3', 'audio/sw_w_go.mp3', 'audio/sw_w_here.mp3', 'audio/sw_w_i.mp3', 'audio/sw_w_in.mp3',
+  'audio/sw_w_is.mp3', 'audio/sw_w_it.mp3', 'audio/sw_w_like.mp3', 'audio/sw_w_look.mp3', 'audio/sw_w_me.mp3', 'audio/sw_w_my.mp3',
+  'audio/sw_w_play.mp3', 'audio/sw_w_said.mp3', 'audio/sw_w_see.mp3', 'audio/sw_w_the.mp3', 'audio/sw_w_up.mp3',
+  'audio/sw_w_we.mp3', 'audio/sw_w_you.mp3', 'audio/tap_end.mp3', 'audio/tap_start.mp3', 'fonts/KidReader-Bold.woff2',
   'fonts/KidReader-Regular.woff2', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/icon.svg',
   'js/app.js', 'js/art-more.js', 'js/art.js', 'js/audio.js', 'js/audiopack-games.js', 'js/audiopack.js', 'js/data.js',
-  'js/games/mt.js', 'js/games/nlr.js', 'js/games/rt.js', 'js/games/snk.js', 'js/games/spy.js', 'js/kit.js', 'js/store.js',
-  'manifest.json', 'styles-games.css', 'styles.css'];
+  'js/games/mt.js', 'js/games/nlr.js', 'js/games/rt.js', 'js/games/snk.js', 'js/games/spy.js', 'js/games/sw.js', 'js/kit.js',
+  'js/store.js', 'manifest.json', 'styles-games.css', 'styles.css'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));

@@ -77,3 +77,16 @@
 .k-nlr .nlr-pip { width: min(19vmin, 15%); }
 .k-nlr .nlr-flag { width: min(11vmin, 8%); }
 @media (orientation: portrait) { .k-nlr .nlr-stone { min-height: 18vh; } .k-nlr .nlr-pip { width: 17%; } }
+/* Sight Word Hopscotch */
+.k-sw .sw-board { min-width: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; min-height: 0; background: #c9ccd6; border-radius: 4vmin; padding: 2.4vmin; box-shadow: inset 0 0 0 .8vmin #b4b8c4; }
+.k-sw .sw-hop { display: grid; gap: 1.6vmin; width: 100%; height: 100%; min-width: 0; min-height: 0; }
+.k-sw.sw3 .sw-hop { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; grid-template-areas: "a b" "c c"; }
+.k-sw.sw4 .sw-hop { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr 1fr; grid-template-areas: "d d" "b c" "a a"; }
+.k-sw.sw3 .sq1 { grid-area: c; } .k-sw.sw3 .sq2 { grid-area: a; } .k-sw.sw3 .sq3 { grid-area: b; }
+.k-sw.sw4 .sq1 { grid-area: a; } .k-sw.sw4 .sq2 { grid-area: b; } .k-sw.sw4 .sq3 { grid-area: c; } .k-sw.sw4 .sq4 { grid-area: d; }
+.k-sw .sw-sq { position: relative; background: #fff; border: .7vmin dashed var(--sc); border-radius: 2vmin; display: flex; align-items: center; justify-content: center; min-height: 0; aspect-ratio: auto; }
+.k-sw .sw-sq .pic { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+.k-sw .sw-sq .word { font-family: 'Kid Reader', 'Andika', sans-serif; font-size: min(26cqh, 22cqw); font-weight: 700; color: #3a2f5b; line-height: 1; }
+.k-sw .sw-n { position: absolute; left: 1.4vmin; top: .8vmin; font-size: max(14px, 2.4vmin); font-weight: 700; color: var(--sc); }
+.k-sw .sw-ear { display: block; width: min(16vmin, 20vh); height: min(16vmin, 20vh); }
+@media (orientation: portrait) { .k-sw .sw-hop { height: 72%; } }

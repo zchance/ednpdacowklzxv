@@ -41,3 +41,11 @@
 }
 .snk-done.arrow::after { content: ''; position: absolute; top: -3.4vmin; left: 50%; margin-left: -2.2vmin; border: 2.2vmin solid transparent; border-top: 3vmin solid #ff9f43; border-bottom: 0; animation: nudge .7s ease-in-out infinite; }
 .snk-snack.glow { border-color: #ffd93d; }
+/* Make Ten */
+.kit.k-mt .k-q .mtf { display: block; width: min(40vmin, 52vw); }
+.kit.k-mt.mt10 .k-q .mtf { width: min(46vmin, 56vw); }
+.kit.k-mt .k-q .mtf .frame-art { width: 100%; height: auto; display: block; }
+.frame-art rect { stroke: #3a2f5b; stroke-width: 2.5; }
+.frame-art .fill-in { animation: fillin .35s ease-out both; animation-delay: calc(var(--i) * .18s); transform-box: fill-box; transform-origin: center; }
+@keyframes fillin { from { transform: scale(0); } 60% { transform: scale(1.25); } to { transform: scale(1); } }
+.kit.k-mt .card .num .dots-art { width: 92cqw; height: 30cqh; }

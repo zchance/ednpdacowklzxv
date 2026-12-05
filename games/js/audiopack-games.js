@@ -3,6 +3,15 @@
   const A = LG.audioPack = LG.audioPack || {};
   A.cel_new_sticker = 'audio/cel_new_sticker.mp3';
   A.hint_one = 'audio/hint_one.mp3';
+  A.mt_and = 'audio/mt_and.mp3';
+  A.mt_empty = 'audio/mt_empty.mp3';
+  A.mt_how = 'audio/mt_how.mp3';
+  A.mt_make_10 = 'audio/mt_make_10.mp3';
+  A.mt_make_5 = 'audio/mt_make_5.mp3';
+  A.mt_notfull = 'audio/mt_notfull.mp3';
+  A.mt_q10 = 'audio/mt_q10.mp3';
+  A.mt_q5 = 'audio/mt_q5.mp3';
+  A.mt_toomany = 'audio/mt_toomany.mp3';
   A.name_bear = 'audio/name_bear.mp3';
   A.name_boat = 'audio/name_boat.mp3';
   A.name_box = 'audio/name_box.mp3';

@@ -21,7 +21,7 @@
     { id: 'ss', name: 'Silly Sentences', a: '#b79bff', b: '#8458e6' },
     { id: 'snk', name: 'Snack Shop Counting', a: '#ff6f6f', b: '#d93f45', play: true },
     { id: 'nlr', name: 'Number Line Race', a: '#2ec4b6', b: '#1a9488' },
-    { id: 'mt', name: 'Make Ten', a: '#ffd23d', b: '#e0a800' },
+    { id: 'mt', name: 'Make Ten', a: '#ffd23d', b: '#e0a800', play: true },
     { id: 'cd', name: 'Clock Detective', a: '#6fa8ff', b: '#4a74d9' },
     { id: 'spy', name: 'Shape Spy', a: '#ff9bd0', b: '#d9569c', play: true },
   ];

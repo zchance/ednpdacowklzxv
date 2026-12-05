@@ -37,6 +37,7 @@ Each game after Sound Hunt is a small file in `js/games/` that plugs into `js/ki
 - **Rhyme Time**: Pip says a word (with its picture); tap the picture that rhymes. Beginner 3 pictures; Kindergarten 4, one of which starts with the same sound so she has to listen to the end.
 - **Shape Spy**: Pip names a shape; tap it. Beginner: circle, square, triangle, rectangle, star, heart (3 choices). Kindergarten adds oval, diamond, hexagon (4 choices, turned and resized).
 - **Snack Shop Counting**: an animal customer asks for some snacks; tap snacks into the bag (each one is counted out loud), then tap the green check. Beginner 2 to 5, Kindergarten 3 to 10. Tap a snack in the bag to take it back.
+- **Make Ten**: a frame with some counters; tap how many more fill it. Beginner makes 5 (five-frame), Kindergarten makes 10 (ten-frame).
 <!-- /kit-games -->
 
 ## After you change any file

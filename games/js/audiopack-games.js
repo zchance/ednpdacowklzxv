@@ -31,6 +31,16 @@
   A.name_tree = 'audio/name_tree.mp3';
   A.name_truck = 'audio/name_truck.mp3';
   A.name_van = 'audio/name_van.mp3';
+  A.nlr_count = 'audio/nlr_count.mp3';
+  A.nlr_hop_to = 'audio/nlr_hop_to.mp3';
+  A.nlr_how = 'audio/nlr_how.mp3';
+  A.nlr_landed = 'audio/nlr_landed.mp3';
+  A.nlr_more_1 = 'audio/nlr_more_1.mp3';
+  A.nlr_more_2 = 'audio/nlr_more_2.mp3';
+  A.nlr_more_3 = 'audio/nlr_more_3.mp3';
+  A.nlr_on = 'audio/nlr_on.mp3';
+  A.nlr_win = 'audio/nlr_win.mp3';
+  A.num_0 = 'audio/num_0.mp3';
   A.num_1 = 'audio/num_1.mp3';
   A.num_10 = 'audio/num_10.mp3';
   A.num_2 = 'audio/num_2.mp3';

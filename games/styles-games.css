@@ -49,3 +49,31 @@
 .frame-art .fill-in { animation: fillin .35s ease-out both; animation-delay: calc(var(--i) * .18s); transform-box: fill-box; transform-origin: center; }
 @keyframes fillin { from { transform: scale(0); } 60% { transform: scale(1.25); } to { transform: scale(1); } }
 .kit.k-mt .card .num .dots-art { width: 92cqw; height: 30cqh; }
+/* Number Line Race */
+.k-nlr .nlr-board { --pos: 0; position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto auto; align-content: center; gap: 1vmin; min-height: 0; padding-bottom: 2vmin; }
+.k-nlr .nlr-sky { position: relative; min-height: min(22vmin, 24vh); }
+.k-nlr .nlr-pip { position: absolute; bottom: 0; left: calc((var(--pos) + .5) * 100% / 11); width: min(15vmin, 9.5%); min-width: 54px; transform: translateX(-50%); transition: left .7s cubic-bezier(.3, 1.4, .5, 1); z-index: 2; }
+.k-nlr .nlr-pip.jump { animation: nlrjump .7s ease-out; }
+@keyframes nlrjump { 0% { bottom: 0; } 45% { bottom: 8vmin; } 100% { bottom: 0; } }
+.k-nlr .nlr-flag { position: absolute; bottom: 0; left: calc(10.5 * 100% / 11); width: min(9vmin, 7%); min-width: 32px; transform: translateX(-20%); }
+.k-nlr .nlr-flag-art path:first-child { stroke: #3a2f5b; }
+.k-nlr .nlr-stones { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: .8vmin; }
+.k-nlr .nlr-stone { aspect-ratio: auto; min-height: max(64px, 13vmin); border-radius: 2.4vmin; padding: 0; }
+.k-nlr .nlr-stone .pic { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+.k-nlr .nlr-stone b { font-size: max(26px, 5.4vmin); color: #2f6fd6; line-height: 1; }
+.k-nlr .nlr-stone[data-id="s10"] b { color: #e0464b; }
+.k-nlr .nlr-road { height: 1.6vmin; border-radius: 1vmin; background: repeating-linear-gradient(90deg, #a9744f 0 3vmin, #c99a6f 3vmin 6vmin); }
+.k-nlr .nlr-q { display: flex; flex-direction: column; align-items: center; gap: 1vmin; }
+.k-nlr .nlr-q b { font-size: max(48px, 12vmin); color: #2f6fd6; line-height: 1; }
+.k-nlr .nlr-q .dots-art { width: max(70px, 13vmin); height: max(34px, 6vmin); }
+@media (orientation: portrait) {
+  .k-nlr .nlr-stones { gap: .5vmin; }
+  .k-nlr .nlr-stone { min-height: 18vh; border-radius: 1.6vmin; }
+  .k-nlr .nlr-stone b { font-size: max(24px, 5vmin); }
+}
+.k-nlr .nlr-board { grid-template-rows: minmax(0, .5fr) auto auto minmax(0, .2fr); }
+.k-nlr .nlr-board::after { content: ''; }
+.k-nlr .nlr-stone { min-height: max(64px, 20vmin); }
+.k-nlr .nlr-pip { width: min(19vmin, 15%); }
+.k-nlr .nlr-flag { width: min(11vmin, 8%); }
+@media (orientation: portrait) { .k-nlr .nlr-stone { min-height: 18vh; } .k-nlr .nlr-pip { width: 17%; } }

@@ -23,7 +23,7 @@
     { id: 'nlr', name: 'Number Line Race', a: '#2ec4b6', b: '#1a9488' },
     { id: 'mt', name: 'Make Ten', a: '#ffd23d', b: '#e0a800' },
     { id: 'cd', name: 'Clock Detective', a: '#6fa8ff', b: '#4a74d9' },
-    { id: 'spy', name: 'Shape Spy', a: '#ff9bd0', b: '#d9569c' },
+    { id: 'spy', name: 'Shape Spy', a: '#ff9bd0', b: '#d9569c', play: true },
   ];
   LG.data = { SOUNDS, SKILLS, LEVELS, GAMES };
 })(window.LG = window.LG || {});

@@ -35,6 +35,7 @@ One tap on a picture picks it right away (the Samara name or stretch plays with 
 Each game after Sound Hunt is a small file in `js/games/` that plugs into `js/kit.js`, which runs the shared loop: one tap picks, a corner speaker button replays a word without picking, Pip shows how with a pointing hand on a player's first round of each game, cards pulse and the question replays after a few quiet seconds, and the lightbulb (or a wrong tap) climbs the same 3-step hint ladder as Sound Hunt. A round is 5 questions and ends on the shared sticker celebration. Answers are logged per game (`g` = game id) and Kindergarten opens per game after 85% first-try over 20+ Beginner answers in 2+ sessions (or from the grown-up area). Extra art is in `js/art-more.js`, extra clips are listed in `js/audiopack-games.js`.
 
 - **Rhyme Time**: Pip says a word (with its picture); tap the picture that rhymes. Beginner 3 pictures; Kindergarten 4, one of which starts with the same sound so she has to listen to the end.
+- **Shape Spy**: Pip names a shape; tap it. Beginner: circle, square, triangle, rectangle, star, heart (3 choices). Kindergarten adds oval, diamond, hexagon (4 choices, turned and resized).
 <!-- /kit-games -->
 
 ## After you change any file

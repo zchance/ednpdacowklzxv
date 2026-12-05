@@ -86,11 +86,42 @@
         : `<text class="ns" x="${x}" y="${(+y + 4.6).toFixed(1)}" font-size="13" font-weight="700" text-anchor="middle" fill="${INK}" font-family="Kid Reader,sans-serif">${i}</text>`;
     }
     const hand = (deg, cls, d, col, w) => `<g class="cd-hand ${cls}" style="transform:rotate(${deg}deg)"><path d="${d}" stroke="${col}" stroke-width="${w}" fill="none" stroke-linecap="round"/></g>`;
-    return A.mk(`<circle cx="50" cy="50" r="46" fill="${o.rim}"/><circle cx="50" cy="50" r="40" fill="#fff"/>${nums}
-      ${o.minute == null ? '' : hand(o.minute, 'min', 'M50 50V16', '#4d96ff', 4.5)}${o.hour == null ? '' : hand(o.hour, 'hr', 'M50 50V28', '#ff5a5f', 7)}
+    return A.mk(`<circle cx="50" cy="50" r="46" fill="${o.rim}"/><circle cx="50" cy="50" r="40" fill="#fff"/>
+      ${o.minute == null ? '' : hand(o.minute, 'min', 'M50 50V19', '#4d96ff', 4.5)}${o.hour == null ? '' : hand(o.hour, 'hr', 'M50 50V30', '#ff5a5f', 7)}${nums}
       <circle class="ns" cx="50" cy="50" r="4.5" fill="${INK}"/>`, '0 0 100 100', 'art cd-face');
   }
   A.cd = { face };
+
+  /* ---------- Make Ten: tappable hands (finger tool, MT-003) and a frame that shows over or under (MT-016) ---------- */
+  // fingers in counting order: index, middle, ring, pinky, thumb
+  const FING = [[30, 14, 12], [44, 8, 12], [58, 12, 12], [71, 22, 11], [10, 44, 12]];
+  function hand(up, o) {
+    o = Object.assign({ tap: false, base: 0, flip: false, skin: '#ffd2a1' }, o);
+    let f = '';
+    FING.forEach(([x, top, w], i) => {
+      const on = up > i, y = on ? top : 50, h = 66 - y, id = o.base + i;
+      const shape = i === 4 ? `<g transform="rotate(${on ? -38 : -10} ${x + w / 2} 70)"><rect x="${x}" y="${on ? 38 : 56}" width="${w}" height="${on ? 34 : 18}" rx="${w / 2}" fill="${o.skin}"/></g>`
+        : `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${w / 2}" fill="${o.skin}"/>`;
+      f += o.tap ? `<g class="mt-finger${on ? ' on' : ''}" role="button" tabindex="0" data-act="mt-finger" data-i="${id}" aria-label="finger">${shape}<rect class="hit ns" x="${x - 3}" y="4" width="${w + 6}" height="64" fill="transparent"/></g>` : shape;
+    });
+    const palm = `<path d="M26 56h56c2 0 4 2 4 4v20c0 14-10 24-24 24H44c-12 0-20-8-20-20V60c0-2 0-4 2-4z" fill="${o.skin}"/>`;
+    return A.mk(`<g ${o.flip ? 'transform="translate(100 0) scale(-1 1)"' : ''}>${f}${palm}</g>`, '0 0 100 110', 'art mt-hand');
+  }
+  function frameOver(size, have, add, cols = 5) {
+    const rows = size / 5, cell = 38, gapRow = size === 10 ? 8 : 0; let s = '';
+    const over = Math.max(0, have + add - size);
+    for (let i = 0; i < size; i++) {
+      const r = Math.floor(i / cols), c = i % cols, x = 4 + c * cell, y = 4 + r * (cell + gapRow);
+      s += `<rect x="${x}" y="${y}" width="36" height="36" rx="5" fill="#fff"/>`;
+      if (i < have) s += `<circle cx="${x + 18}" cy="${y + 18}" r="12" fill="#ff5a5f"/>`;
+      else if (i < have + add) s += `<circle class="fill-in" style="--i:${i - have}" cx="${x + 18}" cy="${y + 18}" r="12" fill="#4d96ff"/>`;
+    }
+    const h = 8 + rows * cell + (rows - 1) * gapRow - 2;
+    for (let j = 0; j < over; j++) { const x = 4 + (j % cols) * cell, y = h + 6 + Math.floor(j / cols) * cell; s += `<circle class="fill-in mt-over" style="--i:${add - over + j}" cx="${x + 18}" cy="${y + 18}" r="12" fill="#4d96ff" stroke-dasharray="4 3"/>`; }
+    const H = h + (over ? 6 + Math.ceil(over / cols) * cell : 0);
+    return A.mk(s, `0 0 ${8 + cols * cell - 2} ${H}`, 'art frame-art');
+  }
+  A.mt = { hand, frameOver };
 
   const base = A.pic;
   A.pic = id => (P[id] ? A.mk(P[id]()) : base(id));

@@ -214,3 +214,26 @@
 .k-mt .fill-in { animation: mtfill .3s ease calc(var(--i) * .12s) both; }
 @keyframes mtfill { from { transform: scale(0); transform-origin: center; transform-box: fill-box; } }
 .k-ss .scene .sc-shadow { position: absolute; display: block; border-radius: 50%; background: rgba(40, 30, 80, .22); z-index: 2; }
+
+/* ---- levels, level-up, sticker books ---- */
+.choices { flex-wrap: wrap; justify-content: center; }
+.choices.n3 .big-choice { width: 24vmin; } .choices.n4 .big-choice { width: 19.5vmin; min-width: 120px; padding: 2.4vmin 1.2vmin; }
+.choices.n3 .big-choice span svg, .choices.n4 .big-choice span svg { width: 4.6vmin; height: 4.6vmin; }
+.choices.n4 .big-choice span { flex-wrap: wrap; justify-content: center; }
+.big-choice b { text-align: center; }
+.levelup-big { background: #fff; border-radius: 4vmin; padding: 1vmin 3vmin; font-weight: 700; display: flex; align-items: center; gap: 1.6vmin; box-shadow: var(--shadow); animation: pop .6s .9s both; font-size: max(18px, 3vmin); flex-wrap: wrap; justify-content: center; }
+.levelup-big b { color: #8458e6; } .levelup-big svg.medal { width: 7vmin; height: 7vmin; }
+.medal-pop { position: relative; width: 26vmin; height: 26vmin; animation: pop .7s both; } .medal-pop svg { position: relative; width: 100%; height: 100%; }
+.medal-pop .rays { position: absolute; inset: -30%; background: conic-gradient(from 0deg, #ffd93d55 0 10deg, transparent 10deg 30deg, #ffd93d55 30deg 40deg, transparent 40deg 60deg, #ffd93d55 60deg 70deg, transparent 70deg 90deg, #ffd93d55 90deg 100deg, transparent 100deg 120deg, #ffd93d55 120deg 130deg, transparent 130deg 150deg, #ffd93d55 150deg 160deg, transparent 160deg 180deg, #ffd93d55 180deg 190deg, transparent 190deg 210deg, #ffd93d55 210deg 220deg, transparent 220deg 240deg, #ffd93d55 240deg 250deg, transparent 250deg 270deg, #ffd93d55 270deg 280deg, transparent 280deg 300deg, #ffd93d55 300deg 310deg, transparent 310deg 330deg, #ffd93d55 330deg 340deg, transparent 340deg); border-radius: 50%; animation: spin 14s linear infinite; z-index: 0; }
+.play-next { animation: pulse 1.4s ease-in-out infinite; }
+.bookdone { background: #fff4c2; border: .5vmin solid #ffd93d; border-radius: 99px; padding: .8vmin 2.4vmin; font-weight: 700; font-size: max(16px, 2.8vmin); animation: pop .6s 1s both; box-shadow: var(--shadow); text-align: center; }
+.book-tabs { display: flex; gap: 1.2vmin; flex: 1; justify-content: center; overflow: hidden; }
+.book-tab { border: .5vmin solid #fff; border-radius: 3vmin; background: var(--a); color: #fff; padding: .6vmin 1.6vmin; display: flex; align-items: center; gap: .8vmin; font-weight: 700; font-size: max(12px, 2.2vmin); box-shadow: 0 .5vmin 0 rgba(0,0,0,.2); opacity: .75; min-height: 6vmin; }
+.book-tab i { font-style: normal; background: #fff; color: var(--a); border-radius: 50%; min-width: 4vmin; height: 4vmin; display: flex; align-items: center; justify-content: center; font-size: max(12px, 2.4vmin); }
+.book-tab.on { opacity: 1; outline: .7vmin solid #ffd93d; } .book-tab.locked { background: #b8c6e6; } .book-tab.locked i { color: #8a98b8; }
+.book-tab span { white-space: nowrap; }
+@media (max-width: 900px) { .book-tab span { display: none; } }
+.book-title { text-align: center; font-weight: 800; color: var(--a); font-size: max(18px, 3.2vmin); padding: .4vmin 0; text-shadow: 0 .1em 0 #fff; } .book-title small { color: #6b7aa6; font-size: .7em; } .book-title em { display: block; font-style: normal; font-size: .62em; color: #e0761f; }
+.stickers { grid-template-rows: auto auto minmax(0, 1fr); }
+.medal-pop { margin-top: 3vmin; }
+.choices.n5 .big-choice { width: 16.5vmin; min-width: 110px; padding: 2vmin 1vmin; } .choices.n5 .big-choice span svg { width: 3.8vmin; height: 3.8vmin; } .choices.n5 .big-choice span { flex-wrap: wrap; justify-content: center; }

@@ -34,7 +34,7 @@
 
   /* ------------------------------ app state ------------------------------ */
   let screen = 'profiles', G = null, tickBuf = 0, warned = false, finishAfter = false;
-  const PARENT = { profiles: null, hub: 'profiles', game: 'hub', mini: 'hub', celebrate: 'hub', stickers: 'hub', parent: 'hub', newplayer: 'profiles' };
+  const PARENT = { profiles: null, hub: 'profiles', game: 'hub', mini: 'hub', celebrate: 'hub', levelup: 'hub', stickers: 'hub', parent: 'hub', newplayer: 'profiles' };
 
   function applySettings() {
     const p = S.current(), st = p ? p.settings : {};
@@ -43,14 +43,14 @@
     LG.rateOverride = st.slow ? 0.65 : 0.85;
   }
   function nav(s, push = true) {
-    if (screen === 'game' && s !== 'game' && s !== 'celebrate') AU.stop();
+    if (screen === 'game' && s !== 'game' && s !== 'celebrate' && s !== 'levelup') AU.stop();
     if (screen === 'mini' && s !== 'mini' && LG.kit) LG.kit.stop();
     screen = s; if (push) history.pushState({ s }, ''); render();
   }
   window.addEventListener('popstate', () => { const t = PARENT[screen]; if (t) { screen = t; if (t === 'profiles') S.setCurrent(null); AU.stop(); render(); } else history.pushState({ s: screen }, ''); });
   function render() {
     applySettings(); $ov.innerHTML = '';
-    ({ profiles: rProfiles, hub: rHub, game: rGame, mini: () => LG.kit && LG.kit.render(), celebrate: rCelebrate, stickers: rStickers, parent: rParent, newplayer: rNewPlayer })[screen]();
+    ({ profiles: rProfiles, hub: rHub, game: rGame, mini: () => LG.kit && LG.kit.render(), celebrate: rCelebrate, levelup: rLevelUp, stickers: rStickers, parent: rParent, newplayer: rNewPlayer })[screen]();
   }
   const sfx = n => AU.sfx(n, !S.current() || S.current().settings.sfx);
   const say = parts => AU.say(parts);
@@ -102,14 +102,15 @@
     say({ k: 'game_sh', t: 'Sound Hunt' });
     if (limitReached()) return wrapUp();
     const p = S.current();
+    const up = S.checkUnlock(p);   // progress from earlier play can open a level the first time she comes back
+    if (up) return levelUpScreen({ game: 'sh', level: up, from: S.LEVELS[S.LEVELS.indexOf(up) - 1] });
     if (p.unlocked.K) levelChooser(); else startRound('B');
   }
   function setCap(t) { const c = document.getElementById('cap'); if (c) c.textContent = t; }
   function levelChooser() {
-    const p = S.current(), cur = (p.startLevel === 'K' || S.levelComplete(p, 'B')) ? 'K' : 'B';
-    $ov.innerHTML = `<div class="modal"><div class="panel choose"><h2>Which adventure?</h2><div class="choices">
-      <button class="big-choice ${cur === 'B' ? 'rec' : ''}" data-act="level" data-l="B" style="--a:#6aa9ff"><span>${star('#ffd93d')}</span><b>Beginner</b></button>
-      <button class="big-choice ${cur === 'K' ? 'rec' : ''}" data-act="level" data-l="K" style="--a:#ff8fc7"><span>${star('#ffd93d')}${star('#ffd93d')}</span><b>Kindergarten</b></button></div>
+    const p = S.current(), lv = S.LEVELS.filter(l => p.unlocked[l] && D.SKILLS.some(x => x.level === l));
+    const rec = lv.slice().reverse().find((l, i, arr) => !S.levelComplete(p, l) && (i === arr.length - 1 || S.levelComplete(p, arr[i + 1]))) || lv.find(l => !S.levelComplete(p, l)) || lv[lv.length - 1];
+    $ov.innerHTML = `<div class="modal"><div class="panel choose"><h2>Which adventure?</h2>${LG.kit.levelChoices(lv, rec, 'data-act="level"')}
       <button class="btn round close" data-act="close-modal" aria-label="Close">${UI.x}</button></div></div>`;
   }
 
@@ -339,38 +340,61 @@
   }
 
   /* ------------------------------ celebration ------------------------------ */
+  const medal = l => `<svg class="ui medal" viewBox="0 0 100 100"><path d="M28 4l-8 40 22 6zM72 4l8 40-22 6z" fill="#ff5a5f"/><circle cx="50" cy="62" r="32" fill="#ffd93d"/><circle cx="50" cy="62" r="25" fill="#ffb800" opacity=".35"/><text x="50" y="74" text-anchor="middle" font-size="${l === 'done' ? 30 : 36}" font-weight="900" fill="#fff" stroke="#3b2f63" stroke-width="3" paint-order="stroke" font-family="Fredoka, Nunito, sans-serif">${l === 'done' ? '★' : l === 'K' ? 'K' : /^[123]$/.test(l) ? l : '★'}</text></svg>`;
+  const lvlLine = (game, l) => [{ k: 'game_' + game, t: (D.GAMES.find(g => g.id === game) || {}).name }, { k: l === 'done' ? 'lvlup_done' : 'lvlup_' + l, t: l === 'done' ? 'You mastered every level of this game! You are a superstar!' : 'You did it! A new level is open!' }];
+  const confetti = () => Array.from({ length: 36 }, (_, i) => `<i style="left:${rnd(100)}%;--d:${(Math.random() * 2).toFixed(2)}s;--t:${(2.4 + Math.random() * 2).toFixed(2)}s;background:${['#ffd93d', '#ff8fc7', '#6aa9ff', '#9be15d', '#ff9f43', '#b79bff'][i % 6]}"></i>`).join('');
+  const playNext = (g, l) => { const gid = g.mini || g.game || 'sh'; return `<button class="btn huge play-next" data-act="${gid === 'sh' ? 'level' : 'k-level'}" data-g="${gid}" data-l="${l}" aria-label="Play ${l}" style="--c:#ffb800;--cd:#d98f00"><svg viewBox="0 0 48 48" class="ui"><path d="M14 8l26 16-26 16z" fill="#fff" stroke-width="0"/></svg></button>`; };
+  /* Level-up screen: Samara cheers, a medal with the new level; shown when a level was mastered earlier but not celebrated yet. */
+  function levelUpScreen(o) { G = { levelOnly: true, game: o.game, mini: o.game === 'sh' ? null : o.game, level: o.level, unlocked: o.level, stars: 0, sticker: null }; nav('levelup', false); }
+  function rLevelUp() {
+    const l = G.unlocked, lim = limitReached(), name = LG.kit.LVN[l] || '', dn = (D.GAMES.find(g => g.id === G.game) || {}).name || '';
+    $app.innerHTML = `<section class="celebrate levelup-screen"><div class="confetti" aria-hidden="true">${confetti()}</div>
+      <div class="cel-pip">${art.mascot('cheer')}</div>
+      <div class="cel-main"><div class="bubble">${l === 'done' ? 'You mastered every level!' : 'Level up!'}</div>
+        <div class="medal-pop"><span class="rays"></span>${medal(l)}</div>
+        <div class="levelup-big"><b>${esc(dn)}</b><span>${l === 'done' ? 'Every level mastered!' : esc(name) + ' is open'}</span></div>
+        <div class="cel-btns">${lim || l === 'done' ? '' : playNext({ game: G.game }, l)}<button class="btn huge" data-act="home-final" aria-label="Home" style="--c:#4d96ff;--cd:#2f6fd6">${UI.home}</button></div></div></section>`;
+    sfx('win'); setTimeout(() => sfx('sticker'), 600);
+    say(lvlLine(G.game, l).concat(lim ? [{ k: 'cel_limit', t: "That's all for today. See you tomorrow!" }] : []));
+  }
   function rCelebrate() {
-    const p = S.current(), lim = limitReached();
-    const conf = Array.from({ length: 36 }, (_, i) => `<i style="left:${rnd(100)}%;--d:${(Math.random() * 2).toFixed(2)}s;--t:${(2.4 + Math.random() * 2).toFixed(2)}s;background:${['#ffd93d', '#ff8fc7', '#6aa9ff', '#9be15d', '#ff9f43', '#b79bff'][i % 6]}"></i>`).join('');
-    $app.innerHTML = `<section class="celebrate"><div class="confetti" aria-hidden="true">${conf}</div>
+    const p = S.current(), lim = limitReached(), st = G.sticker, bk = LG.art.STICKER_BOOKS;
+    const bookBanner = st && st.bookDone ? `<div class="bookdone">${st.allDone ? 'Every sticker book is full!' : `Sticker book full! Next: <b>${esc(bk[st.nextBook].name)}</b>`}</div>` : '';
+    $app.innerHTML = `<section class="celebrate"><div class="confetti" aria-hidden="true">${confetti()}</div>
       <div class="cel-pip">${art.mascot('cheer')}</div>
       <div class="cel-main">
-        <div class="bubble">${G.sticker.dup ? 'Great job!' : 'You got a sticker!'}</div>
-        <div class="sticker-pop"><span class="rays"></span>${art.sticker(G.sticker.id)}</div>
+        <div class="bubble">${G.unlocked ? 'Level up!' : st.dup ? 'Great job!' : 'You got a sticker!'}</div>
+        <div class="sticker-pop"><span class="rays"></span>${art.sticker(st.id)}</div>
+        ${bookBanner}
         <div class="cel-stars">${Array.from({ length: Math.min(G.stars, 10) }, (_, i) => `<span style="--i:${i}">${star('#ffd93d')}</span>`).join('')}</div>
-        ${G.unlocked ? `<div class="levelup">${star('#ffd93d')} New adventure unlocked! ${star('#ffd93d')}</div>` : ''}
-        <div class="cel-btns">${lim ? '' : `<button class="btn huge" data-act="again" aria-label="Play again" style="--c:#3fc46a;--cd:#25963f">${UI.again}</button>`}
+        ${G.unlocked ? `<div class="levelup-big">${medal(G.unlocked)}<span>${G.unlocked === 'done' ? 'Every level mastered!' : esc(LG.kit.LVN[G.unlocked]) + ' is open'}</span></div>` : ''}
+        <div class="cel-btns">${lim ? '' : G.unlocked && G.unlocked !== 'done' ? playNext(G, G.unlocked) : `<button class="btn huge" data-act="again" aria-label="Play again" style="--c:#3fc46a;--cd:#25963f">${UI.again}</button>`}
           <button class="btn huge" data-act="home-final" aria-label="Home" style="--c:#4d96ff;--cd:#2f6fd6">${UI.home}</button></div>
       </div></section>`;
     sfx('win'); setTimeout(() => sfx('sticker'), 600);
     const six = G.stars === 6;
-    const cel = G.mini ? [{ k: 'cel_great', t: 'Great job!' }].concat(G.sticker.dup ? [] : [{ k: 'cel_new_sticker', t: 'You got a new sticker!' }]) : [{ k: 'cel_great', t: 'Great job!' }, G.sticker.dup
+    let cel = G.mini ? [{ k: 'cel_great', t: 'Great job!' }].concat(st.dup ? [] : [{ k: 'cel_new_sticker', t: 'You got a new sticker!' }]) : [{ k: 'cel_great', t: 'Great job!' }, st.dup
       ? { k: six ? 'cel_dup' : 'cel_sounds', t: six ? 'You found six sounds!' : 'You found the sounds!' }
       : { k: six ? 'cel_sticker' : 'cel_sounds_sticker', t: six ? 'You found six sounds and got a new sticker!' : 'You found the sounds and got a new sticker!' }];
-    if (G.unlocked) cel.push({ k: 'cel_unlock', t: 'New adventure unlocked!' });
+    if (st.bookDone) cel.push(st.allDone ? { k: 'book_all', t: 'You have every sticker in every book! You are amazing!' } : { k: 'cel_bookdone', t: 'You filled a whole sticker book!' }, ...(st.allDone ? [] : [{ k: 'cel_booknext', t: 'A brand new sticker book is ready!' }, { k: bk[st.nextBook].say, t: bk[st.nextBook].name }]));
+    if (G.unlocked) cel = cel.concat(lvlLine(G.mini || 'sh', G.unlocked));
     if (lim) cel.push({ k: 'cel_limit', t: "That's all for today. See you tomorrow!" });
     say(cel);
   }
 
   /* ------------------------------ stickers ------------------------------ */
+  let bookView = null;
   function rStickers() {
-    const p = S.current();
-    $app.innerHTML = `<section class="stickers"><header class="g-top"><button class="btn round" data-act="home-final" aria-label="Home" style="--c:#4d96ff;--cd:#2f6fd6">${UI.home}</button><div class="count big-count">${art.sticker('star')}<b>${p.stickers.length}</b></div></header>
-      <div class="album">${art.STICKER_IDS.map(id => p.stickers.includes(id) ? `<button class="slot got" data-act="sticker-tap" data-id="${id}">${art.sticker(id)}</button>` : `<div class="slot"><span>?</span></div>`).join('')}</div></section>`;
-    say({ k: 'my_stickers', t: 'My stickers' });
+    const p = S.current(), bk = LG.art.STICKER_BOOKS, have = new Set(p.stickers), cur = S.currentBook(p), vi = bookView != null ? bookView : cur;
+    const full = b => b.ids.every(id => have.has(id)), b = bk[vi];
+    const tabs = bk.map((x, i) => { const open = i <= cur, n = x.ids.filter(id => have.has(id)).length; return `<button class="book-tab ${i === vi ? 'on' : ''} ${full(x) ? 'full' : ''} ${open ? '' : 'locked'}" data-act="book" data-i="${i}" style="--a:${x.color}" aria-label="${esc(x.name)}"><i>${full(x) ? '★' : open ? n : '?'}</i><span>${open ? esc(x.name) : 'Next book'}</span></button>`; }).join('');
+    const open = vi <= cur;
+    $app.innerHTML = `<section class="stickers"><header class="g-top"><button class="btn round" data-act="home-final" aria-label="Home" style="--c:#4d96ff;--cd:#2f6fd6">${UI.home}</button><div class="book-tabs">${tabs}</div><div class="count big-count">${art.sticker('star')}<b>${p.stickers.length}</b></div></header>
+      <div class="book-title" style="--a:${b.color}">${open ? esc(b.name) : 'A new sticker book is waiting!'} <small>${b.ids.filter(id => have.has(id)).length}/${b.ids.length}</small>${full(b) && vi === cur && vi < bk.length - 1 ? '<em>Full! Next book is open</em>' : ''}</div>
+      <div class="album">${b.ids.map(id => have.has(id) ? `<button class="slot got" data-act="sticker-tap" data-id="${id}">${art.sticker(id)}</button>` : `<div class="slot"><span>?</span></div>`).join('')}</div></section>`;
+    say({ k: b.say, t: b.name });
   }
 
-  /* ------------------------------ daily limit (SESS-001..004) ------------------------------ */
   function limitReached() { const p = S.current(); return !!p && S.usedToday(p) >= S.limitSec(p); }
   function wrapUp() {
     const p = S.current();
@@ -422,7 +446,7 @@
     else {
       const rows = D.SKILLS.map(s => {
         const st = S.skillStats(p.id, s.id), status = S.skillStatus(p, s.id), ov = p.overrides[s.id];
-        return `<tr><td>${s.level === 'B' ? 'Beginner' : 'Kindergarten'}</td><td>${esc(s.label)}</td><td><span class="pill ${status.replace(' ', '-')}">${status}${ov ? ' (set by adult)' : ''}</span></td>
+        return `<tr><td>${esc(LG.kit.LVN[s.level] || s.level)}</td><td>${esc(s.label)}</td><td><span class="pill ${status.replace(' ', '-')}">${status}${ov ? ' (set by adult)' : ''}</span></td>
           <td>${st.n}</td><td>${st.n ? pct(st.acc) : '–'}</td><td>${st.hints}</td><td>${st.sessions}</td>
           <td><button class="mini" data-act="ov" data-s="${s.id}" data-v="mastered">Mark mastered</button> <button class="mini" data-act="ov" data-s="${s.id}" data-v="practicing">Needs practice</button>${ov ? ` <button class="mini" data-act="ov" data-s="${s.id}" data-v="">Clear</button>` : ''}</td></tr>`;
       }).join('');
@@ -430,14 +454,14 @@
       const conf = Object.entries(miss).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, n]) => { const [mode, tgt, pic] = k.split('|'); const c = art.PICS.find(x => x.id === pic); return `<li>Picked <b>${pic}</b> (${mode === 'fin' ? 'ends with' : 'starts with'} /${mode === 'fin' ? c.fin : c.init}/) when hunting /${tgt}/ × ${n}</li>`; }).join('') || '<li>No mix-ups yet.</li>';
       const days = [...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - i); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); });
       const week = Math.round(days.reduce((s, d) => s + (p.time[d] || 0), 0) / 60), todayM = Math.round(S.usedToday(p) / 60);
-      const hist = S.db.history.filter(h => h.p === p.id).map(h => `<li>${h.d}: ${h.game && h.game !== 'sh' ? esc((D.GAMES.find(g => g.id === h.game) || { name: h.game }).name) + ' ' : ''}${h.level === 'K' ? 'Kindergarten' : 'Beginner'} ${h.level === 'K' ? 'unlocked' : 'only'} (${h.by})</li>`).join('') || '<li>No level changes yet.</li>';
+      const hist = S.db.history.filter(h => h.p === p.id).map(h => `<li>${h.d}: ${h.game && h.game !== 'sh' ? esc((D.GAMES.find(g => g.id === h.game) || { name: h.game }).name) + ' ' : ''}${esc(LG.kit.LVN[h.level] || h.level)} ${h.by === 'mastery' ? 'unlocked' : h.level === 'B' ? 'only' : 'open'} (${h.by})</li>`).join('') || '<li>No level changes yet.</li>';
       body = `<div class="card-a"><h3>Sound Hunt progress for ${esc(S.fullName(p))}</h3>
           <div class="table-wrap"><table><thead><tr><th>Level</th><th>Skill</th><th>Status</th><th>Items</th><th>First-try</th><th>Hints</th><th>Sessions</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
           <p class="note">Mastered = 85% first-try over at least 20 items in at least 2 sessions (LVL-003). Answers right after a hint count as practice.</p>
-          <label class="row">Sound Hunt level <select data-act="setlevel"><option value="B" ${!p.unlocked.K ? 'selected' : ''}>Beginner only</option><option value="K" ${p.unlocked.K ? 'selected' : ''}>Beginner + Kindergarten unlocked</option></select></label></div>
+          <label class="row">Sound Hunt level <select data-act="setlevel">${S.LEVELS.filter(l => D.SKILLS.some(x => x.level === l) || l === 'B').map((l, i) => `<option value="${l}" ${S.LEVELS.filter(x => p.unlocked[x]).pop() === l ? 'selected' : ''}>${i === 0 ? 'Beginner only' : 'Up to ' + LG.kit.LVN[l]}</option>`).join('')}</select></label></div>
         ${LG.kit ? LG.kit.parentCard(p) : ''}
         <div class="card-a"><h3>Mix-ups to watch</h3><ul>${conf}</ul></div>
-        <div class="card-a"><h3>Play time</h3><p>Today <b>${todayM} min</b> of ${p.settings.dailyMin ? p.settings.dailyMin + (p.extra[S.today()] || 0) : 'no limit'} · last 7 days <b>${week} min</b> · stickers ${p.stickers.length}/12 · stars ${p.stars}</p>
+        <div class="card-a"><h3>Play time</h3><p>Today <b>${todayM} min</b> of ${p.settings.dailyMin ? p.settings.dailyMin + (p.extra[S.today()] || 0) : 'no limit'} · last 7 days <b>${week} min</b> · stickers ${p.stickers.length}/${art.STICKER_IDS.length} · stars ${p.stars}</p>
           <button class="mini" data-act="extend">+10 minutes today</button></div>
         <div class="card-a"><h3>Settings for ${esc(S.fullName(p))}</h3>
           <label class="row"><input type="checkbox" data-set="sfx" ${p.settings.sfx ? 'checked' : ''}> Sound effects</label>
@@ -485,7 +509,8 @@
         if (S.db.storiesGate) { e.preventDefault(); openGate(() => window.open(STORIES_URL, '_blank', 'noopener')); } else { say({ k: 'stories', t: 'Stories' }); }
         break;
       }
-      case 'stickers': nav('stickers'); break;
+      case 'stickers': bookView = null; nav('stickers'); break;
+      case 'book': { const p = S.current(); const i = Number(t.dataset.i); if (i <= S.currentBook(p)) { bookView = i; render(); } else { sfx('soft'); } break; }
       case 'sticker-tap': say({ k: 'ok', t: 'Nice sticker!' }); sfx('ok'); break;
       case 'level': closeModal(); startRound(t.dataset.l); break;
       case 'close-modal': closeModal(); break;
@@ -529,7 +554,7 @@
     const t = e.target, p = S.profile(parentPid);
     if (t.dataset.set && p) { p.settings[t.dataset.set] = t.type === 'checkbox' ? t.checked : Number(t.value); S.save(); applySettings(); }
     else if (t.dataset.gset) { S.db[t.dataset.gset] = t.checked; S.save(); }
-    else if (t.dataset.act === 'setlevel' && p) { p.unlocked.K = t.value === 'K'; S.db.history.push({ p: p.id, d: S.today(), game: 'sh', level: t.value, by: 'adult override' }); S.save(); render(); }
+    else if (t.dataset.act === 'setlevel' && p) { const ix = S.LEVELS.indexOf(t.value); S.LEVELS.forEach((l, i) => { p.unlocked[l] = i <= ix; }); S.db.history.push({ p: p.id, d: S.today(), game: 'sh', level: t.value, by: 'adult override' }); S.save(); render(); }
   }
   $app.addEventListener('click', onClick); $ov.addEventListener('click', onClick); $app.addEventListener('change', onChange);
   $app.addEventListener('keydown', e => {
@@ -548,5 +573,5 @@
     G = { mini: res.game, level: res.level, stars: res.stars, sticker, unlocked: res.unlocked, levelDone: false };
     nav('celebrate', false);
   }
-  LG.app = { makeScene: (lvl) => makeScene(S.current(), lvl), nav, get G() { return G; }, get screen() { return screen; }, limitReached, wrapUp, burst, toast, finishMini };   // handy for tests
+  LG.app = { levelUpScreen, makeScene: (lvl) => makeScene(S.current(), lvl), nav, get G() { return G; }, get screen() { return screen; }, limitReached, wrapUp, burst, toast, finishMini };   // handy for tests
 })(window.LG = window.LG || {});

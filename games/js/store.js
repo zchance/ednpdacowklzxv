@@ -11,12 +11,13 @@
   const SESSION = Date.now().toString(36);
 
   db = load();
+  db.profiles.forEach(p => { p.unlocked = Object.assign({ B: true, K: false, '1': false, '2': false, '3': false }, p.unlocked || {}); });
   /* Seed the Evelyn / EV profile once on a fresh device. Deleting her does not bring her back. */
   if (!db.seeded) {
     if (!db.profiles.some(p => p.id === 'evelyn' || (p.name === 'Evelyn' && p.nick === 'EV'))) {
       db.profiles.unshift({
         id: 'evelyn', nick: 'EV', name: 'Evelyn', avatar: 'bee', created: today(),
-        unlocked: { B: true, K: false }, startLevel: 'B',
+        unlocked: { B: true, K: false, '1': false, '2': false, '3': false }, startLevel: 'B',
         stickers: [], stars: 0, time: {}, extra: {}, overrides: {},
         settings: { slow: false, sfx: true, reduceMotion: false, dailyMin: 20, bigText: false },
       });
@@ -35,7 +36,7 @@
       const p = {
         id: uid(), nick: (nick || 'Player').slice(0, 12), name: (name || '').slice(0, 40),
         avatar: avatar || 'cat', created: today(),
-        unlocked: { B: true, K: level === 'K' }, startLevel: level || 'B',
+        unlocked: { B: true, K: level === 'K', '1': false, '2': false, '3': false }, startLevel: level || 'B',
         stickers: [], stars: 0, time: {}, extra: {}, overrides: {},
         settings: { slow: false, sfx: true, reduceMotion: false, dailyMin: 20, bigText: false },
       };
@@ -80,21 +81,34 @@
     },
     currentSkill(p, level) { return D().SKILLS.filter(s => s.level === level).find(s => S.skillStatus(p, s.id) !== 'mastered') || null; },
     levelComplete: (p, level) => !S.currentSkill(p, level),
-    /* Mastering every skill of a level unlocks the next one (LVL-006). Returns the level unlocked, if any. */
+    /* Mastering every skill of a level unlocks the next one (LVL-006). Returns the level unlocked, if any (several in a row are possible for carried-over progress). */
+    LEVELS: ['B', 'K', '1', '2', '3'],
     checkUnlock(p) {
-      if (S.levelComplete(p, 'B') && !p.unlocked.K) {
-        p.unlocked.K = true; db.history.push({ p: p.id, d: today(), game: 'sh', level: 'K', by: 'mastery' }); save(); return 'K';
+      const L = S.LEVELS; let up = null;
+      for (let i = 0; i < L.length - 1; i++) {
+        const cur = L[i], nx = L[i + 1];
+        if (!p.unlocked[cur]) break;
+        if (p.unlocked[nx]) continue;
+        if (!D().SKILLS.some(s => s.level === nx)) break;
+        if (S.levelComplete(p, cur)) { p.unlocked[nx] = true; up = nx; db.history.push({ p: p.id, d: today(), game: 'sh', level: nx, by: 'mastery' }); } else break;
       }
-      return null;
+      if (up) save();
+      return up;
     },
     addTime(p, sec) { p.time[today()] = (p.time[today()] || 0) + sec; save(); },
     usedToday: p => p.time[today()] || 0,
     limitSec: p => (p.settings.dailyMin ? (p.settings.dailyMin + (p.extra[today()] || 0)) * 60 : Infinity),
+    /* Sticker books (js/stickers.js): stickers come from the first book that is not full yet; finishing a book opens the next. */
     awardSticker(p) {
-      const all = LG.art.STICKER_IDS, left = all.filter(s => !p.stickers.includes(s));
-      if (!left.length) return { id: all[Math.floor(Math.random() * all.length)], dup: true };
-      const id = left[Math.floor(Math.random() * left.length)]; p.stickers.push(id); save(); return { id, dup: false };
+      const books = LG.art.STICKER_BOOKS, have = new Set(p.stickers);
+      const bi = books.findIndex(b => b.ids.some(id => !have.has(id)));
+      if (bi < 0) { const all = LG.art.STICKER_IDS; return { id: all[Math.floor(Math.random() * all.length)], dup: true, allDone: true, book: books.length - 1 }; }
+      const left = books[bi].ids.filter(id => !have.has(id)), id = left[Math.floor(Math.random() * left.length)];
+      p.stickers.push(id); save();
+      const bookDone = left.length === 1, next = bookDone ? books[bi + 1] : null;
+      return { id, dup: false, book: bi, bookDone, nextBook: next ? bi + 1 : null, allDone: bookDone && !next, got: books[bi].ids.length - left.length + 1 };
     },
+    currentBook(p) { const books = LG.art.STICKER_BOOKS, have = new Set(p.stickers), bi = books.findIndex(b => b.ids.some(id => !have.has(id))); return bi < 0 ? books.length - 1 : bi; },
     exportJSON(p) {
       return JSON.stringify({ profile: p, items: S.itemsFor(p.id), history: db.history.filter(h => h.p === p.id) }, null, 2);
     },

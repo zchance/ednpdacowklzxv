@@ -31,36 +31,95 @@
 
   let K = null;   // the running round
 
-  /* ---------- per-game progress (PROG-001 records, LVL-003 mastery) ---------- */
+  /* ---------- per-game progress (PROG-001 records, LVL-001..012) ---------- */
+  const LV = ['B', 'K', '1', '2', '3'];
+  const LVN = { B: 'Beginner', K: 'Kindergarten', '1': '1st Grade', '2': '2nd Grade', '3': '3rd Grade' };
+  const LVC = { B: '#6aa9ff', K: '#ff8fc7', '1': '#6fcf5a', '2': '#ff9f43', '3': '#b79bff' };
   function gp(p, id) { p.games = p.games || {}; return (p.games[id] = p.games[id] || { K: false, rounds: 0 }); }
   function items(pid, id, level) { return S.db.items.filter(i => i.p === pid && i.g === id && (!level || i.l === level)); }
   function stats(pid, id, level) {
     const its = items(pid, id, level), ftOk = its.filter(i => i.ft).length, bad = its.filter(i => !i.ok).length, denom = ftOk + bad;
     return { n: its.length, acc: denom ? ftOk / denom : 0, sessions: new Set(its.map(i => i.sess)).size, hints: its.filter(i => i.h > 0 || i.hr).length };
   }
-  function mastered(p, id, level) { const st = stats(p.id, id, level); return st.n >= 20 && st.acc >= 0.85 && st.sessions >= 2; }
-  function kUnlocked(p, id) { return !!(gp(p, id).K || p.startLevel === 'K'); }
+  const skillsOf = (game, level) => (game && game.skills && game.skills[level]) || null;
+  /* a level exists for a game when it has skills (B and K always exist) */
+  const hasLevel = (id, level) => level === 'B' || level === 'K' || !!skillsOf(GAMES[id], level);
+  /* LVL-003/004: a skill is mastered at 85% first-try over its last 30 items, at least 20 items, in at least 2 sessions. Correct-after-hint is practice, not a miss. */
+  function skillStat(pid, id, sk) {
+    const its = S.db.items.filter(i => i.p === pid && i.g === id && i.s === id + ':' + sk), last = its.slice(-30);
+    const ft = last.filter(i => i.ft).length, bad = last.filter(i => !i.ok).length, den = ft + bad;
+    return { n: its.length, acc: den ? ft / den : 0, sessions: new Set(its.map(i => i.sess)).size };
+  }
+  function skillMastered(p, id, sk) {
+    const ov = (p.overrides || {})[id + ':' + sk]; if (ov) return ov === 'mastered';
+    const st = skillStat(p.id, id, sk); return st.n >= 20 && st.acc >= 0.85 && st.sessions >= 2;
+  }
+  /* progress made before skills were tracked (items logged as "<game>-<level>") still counts: the old whole-level rule */
+  function legacyMastered(p, id, level) {
+    const its = S.db.items.filter(i => i.p === p.id && i.g === id && i.l === level && i.s === id + '-' + level), ft = its.filter(i => i.ft).length, bad = its.filter(i => !i.ok).length;
+    return its.length >= 20 && ft + bad > 0 && ft / (ft + bad) >= 0.85 && new Set(its.map(i => i.sess)).size >= 2;
+  }
+  function levelMastered(p, id, level) {
+    const ss = skillsOf(GAMES[id], level);
+    if (legacyMastered(p, id, level)) return true;
+    return !!ss && ss.every(s => skillMastered(p, id, s.id));
+  }
+  function mastered(p, id, level) { return levelMastered(p, id, level); }
+  /* highest unlocked level index (adult setting, mastery, or the starting level) */
+  function topIdx(p, id) { const g = gp(p, id); let i = g.lv != null ? g.lv : (g.K ? 1 : 0); if (p.startLevel === 'K' && !g.hold) i = Math.max(i, 1); return Math.min(i, LV.length - 1); }
+  const maxIdx = id => { let m = 1; LV.forEach((l, i) => { if (hasLevel(id, l)) m = i; }); return m; };
+  function unlockedLevels(p, id) { return LV.slice(0, topIdx(p, id) + 1).filter(l => hasLevel(id, l)); }
+  function kUnlocked(p, id) { return topIdx(p, id) >= 1; }
+  /* the level to suggest: the highest unlocked level that is not mastered yet */
+  function recLevel(p, id) { const u = unlockedLevels(p, id); return u.slice().reverse().find((l, i, a) => !levelMastered(p, id, l) && (i === a.length - 1 || levelMastered(p, id, a[i + 1]))) || u.find(l => !levelMastered(p, id, l)) || u[u.length - 1]; }
+  /* LVL-006/010: mastering the top level unlocks the next one (never moves down by itself). Returns the level that opened, or 'done'. */
   function checkUnlock(p, id) {
-    const g = gp(p, id);
-    if (!g.K && mastered(p, id, 'B')) { g.K = true; S.db.history.push({ p: p.id, d: S.today(), game: id, level: 'K', by: 'mastery' }); S.save(); return 'K'; }
+    const g = gp(p, id); if (g.hold) return null;
+    let top = topIdx(p, id), up = null;
+    while (top < maxIdx(id) && levelMastered(p, id, LV[top])) { top++; up = LV[top]; S.db.history.push({ p: p.id, d: S.today(), game: id, level: up, by: 'mastery' }); }
+    if (up) { g.lv = top; g.K = top >= 1; S.save(); return up; }
+    if (!g.done && top === maxIdx(id) && top >= 2 && levelMastered(p, id, LV[top])) { g.done = true; S.save(); return 'done'; }
     return null;
+  }
+  /* LVL-007/008/009: the skill to practise next, a review of a mastered skill, and whether to ease off */
+  function planSkills(p, id, game, level, total) {
+    const ss = skillsOf(game, level); if (!ss) return { plan: [], easy: false, focus: null };
+    const st = ss.map(s => ({ id: s.id, m: skillMastered(p, id, s.id) })), cur = st.find(x => !x.m);
+    const done = st.filter(x => x.m).map(x => x.id);
+    const last10 = cur ? S.db.items.filter(i => i.p === p.id && i.g === id && i.s === id + ':' + cur.id).slice(-10) : [];
+    const easy = !!cur && last10.length >= 10 && (last10.filter(i => i.ft).length / last10.length) < 0.6;
+    const idx = cur ? st.indexOf(cur) : 0, prev = idx > 0 ? st[idx - 1].id : null;
+    const plan = [];
+    for (let i = 0; i < total; i++) plan.push(cur ? cur.id : ss[(i + rnd(ss.length)) % ss.length].id);
+    if (cur && total >= 4) {
+      const pool = easy && prev ? [prev] : done;
+      if (pool.length) plan[Math.min(2, total - 1)] = pool[rnd(pool.length)];
+      if (easy && prev && total >= 6) plan[total - 2] = prev;
+    }
+    return { plan, easy, focus: cur ? cur.id : null };
   }
 
   /* ---------- open / start ---------- */
   function open(id) {
     const p = S.current(); if (!p || !GAMES[id]) return;
-    if (kUnlocked(p, id)) chooser(id); else start(id, 'B');
+    const up = checkUnlock(p, id);
+    if (up && up !== 'done') return app().levelUpScreen({ game: id, level: up, from: LV[LV.indexOf(up) - 1] });   // progress carried over from earlier play
+    if (unlockedLevels(p, id).length > 1) chooser(id); else start(id, 'B');
+  }
+  /* shared by every game: one button per unlocked level, the suggested one pulses */
+  function levelChoices(levels, rec, attrs) {
+    return `<div class="choices n${levels.length}">${levels.map(l => `<button class="big-choice ${l === rec ? 'rec' : ''}" ${attrs} data-l="${l}" style="--a:${LVC[l]}" aria-label="${LVN[l]}"><span>${Array.from({ length: LV.indexOf(l) + 1 }, () => star('#ffd93d')).join('')}</span><b>${LVN[l]}</b></button>`).join('')}</div>`;
   }
   function chooser(id) {
-    $ov.innerHTML = `<div class="modal"><div class="panel choose"><div class="choices">
-      <button class="big-choice" data-act="k-level" data-g="${id}" data-l="B" style="--a:#6aa9ff" aria-label="Beginner"><span>${star('#ffd93d')}</span><b>Beginner</b></button>
-      <button class="big-choice rec" data-act="k-level" data-g="${id}" data-l="K" style="--a:#ff8fc7" aria-label="Kindergarten"><span>${star('#ffd93d')}${star('#ffd93d')}</span><b>Kindergarten</b></button></div>
+    const p = S.current();
+    $ov.innerHTML = `<div class="modal"><div class="panel choose">${levelChoices(unlockedLevels(p, id), recLevel(p, id), `data-act="k-level" data-g="${id}"`)}
       <button class="btn round close" data-act="close-modal" aria-label="Close">${UI.x}</button></div></div>`;
   }
   function start(id, level) {
     const game = GAMES[id], p = S.current(); if (!game || !p) return;
     stop();
     K = { id, game, level, idx: 0, total: (typeof game.total === 'function' ? game.total(level, p) : game.total) || 5, stars: 0, items: 0, hint: 0, hintReq: false, lock: false, item: null, recent: [], idleN: 0 };
+    const sp = planSkills(p, id, game, level, K.total); K.skillPlan = sp.plan; K.easy = sp.easy; K.focus = sp.focus;
     if (game.round) game.round(K, p);
     app().nav('mini');
     next();
@@ -71,7 +130,11 @@
     if (K.idx >= K.total || K.end) return finish();
     if (app().limitReached() && K.idx > 0) return finish();
     const p = S.current();
-    K.item = K.game.make(K.level, { idx: K.idx, recent: K.recent, p, shuffle, pick, rnd, round: K, history: items(p.id, K.id) });
+    const want = K.skillPlan[K.idx] || null, ctx = { idx: K.idx, recent: K.recent, p, shuffle, pick, rnd, round: K, history: items(p.id, K.id), skill: want, easy: K.easy };
+    let it = K.game.make(K.level, ctx);
+    for (let t = 0; want && it.skill && it.skill !== want && t < 30; t++) it = K.game.make(K.level, ctx);   // ask again until the item is for the skill we want
+    if (want && !it.skill) it.skill = want;
+    K.item = it;
     K.recent.push(K.item.key); if (K.recent.length > 6) K.recent.shift();
     K.hint = 0; K.hintReq = false; K.lock = false; K.wrongs = 0; K.idleN = 0; K.done = false;
     draw();
@@ -157,7 +220,7 @@
   /* ---------- answering ---------- */
   function log(ok, extra) {
     const p = S.current(), it = K.item;
-    S.logItem(p, Object.assign({ g: K.id, l: K.level, s: K.id + '-' + K.level, q: it.key, ok, ft: ok && K.hint === 0 && !K.wrongs, h: K.hint, hr: K.hintReq }, extra || {}));
+    S.logItem(p, Object.assign({ g: K.id, l: K.level, s: it.skill ? K.id + ':' + it.skill : K.id + '-' + K.level, q: it.key, ok, ft: ok && K.hint === 0 && !K.wrongs, h: K.hint, hr: K.hintReq }, extra || {}));
     K.items++;
   }
   function addStar(target) {
@@ -240,23 +303,32 @@
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(t.dataset.id); }
   });
 
-  /* Grown-up area card: one row per finished game (ADM-001). */
+  /* Grown-up area card: one row per finished game (ADM-001) with every level and every skill's status. */
   function parentCard(p) {
     const ids = Object.keys(GAMES).filter(id => (LG.data.GAMES.find(g => g.id === id) || {}).play);
     if (!ids.length) return '';
     const pct = x => Math.round(x * 100) + '%';
     const rows = ids.map(id => {
-      const name = (LG.data.GAMES.find(g => g.id === id) || {}).name || id, b = stats(p.id, id, 'B'), k = stats(p.id, id, 'K'), g = gp(p, id);
-      return `<tr><td>${esc(name)}</td><td>${b.n}${b.n ? ' (' + pct(b.acc) + ')' : ''}${mastered(p, id, 'B') ? ' ✓' : ''}</td><td>${k.n}${k.n ? ' (' + pct(k.acc) + ')' : ''}</td><td>${g.rounds}</td>
-        <td><select data-kgame="${id}"><option value="B" ${!kUnlocked(p, id) ? 'selected' : ''}>Beginner only</option><option value="K" ${kUnlocked(p, id) ? 'selected' : ''}>Beginner + Kindergarten</option></select></td></tr>`;
+      const game = GAMES[id], name = (LG.data.GAMES.find(g => g.id === id) || {}).name || id, g = gp(p, id), top = topIdx(p, id);
+      const cells = LV.map((l, i) => {
+        if (!hasLevel(id, l)) return '<td class="note">-</td>';
+        const st = stats(p.id, id, l), ss = skillsOf(game, l);
+        const det = ss ? `<details><summary>skills</summary>${ss.map(sk => { const x = skillStat(p.id, id, sk.id); return `<div class="note">${skillMastered(p, id, sk.id) ? '✓' : '•'} ${esc(sk.label)}: ${x.n} items${x.n ? ' (' + pct(x.acc) + ')' : ''}</div>`; }).join('')}</details>` : '';
+        return `<td>${st.n}${st.n ? ' (' + pct(st.acc) + ')' : ''}${levelMastered(p, id, l) ? ' ✓' : ''}${i > top ? ' <span class="note">(locked)</span>' : ''}${det}</td>`;
+      }).join('');
+      const opt = (v, t, sel) => `<option value="${v}" ${sel ? 'selected' : ''}>${t}</option>`;
+      const sel = `<select data-kgame="${id}">${opt('auto', 'Automatic (by mastery)', !g.hold)}${LV.filter(l => hasLevel(id, l)).map((l, i) => opt(l, i === 0 ? 'Beginner only' : 'Up to ' + LVN[l], g.hold && top === LV.indexOf(l))).join('')}</select>`;
+      return `<tr><td>${esc(name)}</td>${cells}<td>${g.rounds}</td><td>${sel}</td></tr>`;
     }).join('');
-    return `<div class="card-a"><h3>Other games</h3><div class="table-wrap"><table><thead><tr><th>Game</th><th>Beginner items (first-try)</th><th>Kindergarten items</th><th>Rounds</th><th>Level</th></tr></thead><tbody>${rows}</tbody></table></div>
-      <p class="note">Kindergarten opens by itself after 85% first-try over at least 20 Beginner answers in at least 2 sessions.</p></div>`;
+    return `<div class="card-a"><h3>Other games</h3><div class="table-wrap"><table><thead><tr><th>Game</th>${LV.map(l => `<th>${LVN[l]} (first-try)</th>`).join('')}<th>Rounds</th><th>Level</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <p class="note">A skill counts as mastered at 85% first-try over its last 30 items, with at least 20 items in at least 2 sessions. When every skill in a level is mastered the next level opens by itself and she is cheered on. Levels never move down on their own; use the setting here to move her. Earlier play carries over.</p></div>`;
   }
   $app.addEventListener('change', e => {
     const t = e.target; if (!t.dataset || !t.dataset.kgame) return;
     const pid = (document.querySelector('.chip.on[data-act=ppick]') || {}).dataset; const p = S.profile(pid ? pid.id : S.db.current); if (!p) return;
-    gp(p, t.dataset.kgame).K = t.value === 'K'; S.db.history.push({ p: p.id, d: S.today(), game: t.dataset.kgame, level: t.value, by: 'adult override' }); S.save();
+    const g = gp(p, t.dataset.kgame);
+    if (t.value === 'auto') { g.hold = false; } else { g.hold = true; g.lv = LV.indexOf(t.value); g.K = g.lv >= 1; }
+    S.db.history.push({ p: p.id, d: S.today(), game: t.dataset.kgame, level: t.value, by: 'adult override' }); S.save();
   });
 
   const api = {
@@ -268,7 +340,7 @@
   LG.kit = {
     register(g) { GAMES[g.id] = g; },
     has: id => !!GAMES[id], open, start, stop, render() { if (K && K.item) draw(); },
-    stats, mastered, kUnlocked, gp, items, api, games: GAMES, parentCard,
+    stats, mastered, kUnlocked, gp, items, api, games: GAMES, parentCard, LV, LVN, LVC, levelChoices, unlockedLevels, recLevel, levelMastered, skillMastered, skillStat, skillsOf, checkUnlock, planSkills, hasLevel,
     get state() { return K; },
   };
 })(window.LG = window.LG || {});

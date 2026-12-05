@@ -42,6 +42,7 @@ Each game after Sound Hunt is a small file in `js/games/` that plugs into `js/ki
 - **Sight Word Hopscotch**: Pip says a sight word; hop on the square that shows it. Beginner words: I, a, the, see, go, me, my, up. Kindergarten: and, is, can, we, you, like, it, in, look, play, said, here. Word squares have no speaker buttons on purpose (reading is the skill).
 - **Word Builder**: build a picture's word from letter tiles. Beginner fills in the first letter; Kindergarten builds all three letters of a CVC word in order. Each tile says its sound; a finished word is blended sound by sound.
 - **Clock Detective**: tap the clock that shows the time Pip says (the digital time is shown too). Beginner: o'clock times, 3 clocks. Kindergarten adds half past, 4 clocks.
+- **Silly Sentences**: Pip reads a silly sentence; tap the picture that matches it. Beginner uses "on" and "in"; Kindergarten adds "under" and "next to".
 <!-- /kit-games -->
 
 ## After you change any file

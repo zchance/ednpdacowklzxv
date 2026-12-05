@@ -1,5 +1,5 @@
 /* Offline support: precache the app shell, then stale-while-revalidate. Bump VERSION when you change files. */
-const VERSION = 'pip-v14';
+const VERSION = 'pip-v15';
 const FILES = ['./', 'index.html', 'audio/cd_find.mp3', 'audio/cd_h_1.mp3', 'audio/cd_h_10.mp3', 'audio/cd_h_11.mp3', 'audio/cd_h_12.mp3',
   'audio/cd_h_2.mp3', 'audio/cd_h_3.mp3', 'audio/cd_h_4.mp3', 'audio/cd_h_5.mp3', 'audio/cd_h_6.mp3', 'audio/cd_h_7.mp3',
   'audio/cd_h_8.mp3', 'audio/cd_h_9.mp3', 'audio/cd_half_1.mp3', 'audio/cd_half_10.mp3', 'audio/cd_half_11.mp3',
@@ -39,24 +39,25 @@ const FILES = ['./', 'index.html', 'audio/cd_find.mp3', 'audio/cd_h_1.mp3', 'aud
   'audio/spy_fact_heart.mp3', 'audio/spy_fact_hexagon.mp3', 'audio/spy_fact_oval.mp3', 'audio/spy_fact_rectangle.mp3',
   'audio/spy_fact_square.mp3', 'audio/spy_fact_star.mp3', 'audio/spy_fact_triangle.mp3', 'audio/spy_find.mp3',
   'audio/spy_heart.mp3', 'audio/spy_hexagon.mp3', 'audio/spy_how.mp3', 'audio/spy_oval.mp3', 'audio/spy_rectangle.mp3',
-  'audio/spy_square.mp3', 'audio/spy_triangle.mp3', 'audio/stories.mp3', 'audio/stretch_ball.mp3', 'audio/stretch_bee.mp3',
-  'audio/stretch_bus.mp3', 'audio/stretch_cat.mp3', 'audio/stretch_cow.mp3', 'audio/stretch_dog.mp3', 'audio/stretch_donut.mp3',
-  'audio/stretch_duck.mp3', 'audio/stretch_fan.mp3', 'audio/stretch_fish.mp3', 'audio/stretch_fork.mp3', 'audio/stretch_frog.mp3',
-  'audio/stretch_gift.mp3', 'audio/stretch_goat.mp3', 'audio/stretch_guitar.mp3', 'audio/stretch_hat.mp3', 'audio/stretch_hen.mp3',
-  'audio/stretch_house.mp3', 'audio/stretch_kite.mp3', 'audio/stretch_milk.mp3', 'audio/stretch_moon.mp3',
-  'audio/stretch_mouse.mp3', 'audio/stretch_nail.mp3', 'audio/stretch_nest.mp3', 'audio/stretch_net.mp3', 'audio/stretch_pear.mp3',
-  'audio/stretch_pig.mp3', 'audio/stretch_pizza.mp3', 'audio/stretch_sailboat.mp3', 'audio/stretch_sock.mp3',
-  'audio/stretch_sun.mp3', 'audio/stretch_teapot.mp3', 'audio/stretch_tent.mp3', 'audio/stretch_turtle.mp3', 'audio/sw_hop.mp3',
-  'audio/sw_how.mp3', 'audio/sw_says.mp3', 'audio/sw_w_a.mp3', 'audio/sw_w_and.mp3', 'audio/sw_w_can.mp3', 'audio/sw_w_go.mp3',
-  'audio/sw_w_here.mp3', 'audio/sw_w_i.mp3', 'audio/sw_w_in.mp3', 'audio/sw_w_is.mp3', 'audio/sw_w_it.mp3', 'audio/sw_w_like.mp3',
-  'audio/sw_w_look.mp3', 'audio/sw_w_me.mp3', 'audio/sw_w_my.mp3', 'audio/sw_w_play.mp3', 'audio/sw_w_said.mp3',
-  'audio/sw_w_see.mp3', 'audio/sw_w_the.mp3', 'audio/sw_w_up.mp3', 'audio/sw_w_we.mp3', 'audio/sw_w_you.mp3', 'audio/tap_end.mp3',
-  'audio/tap_start.mp3', 'audio/wb_build.mp3', 'audio/wb_built.mp3', 'audio/wb_first.mp3', 'audio/wb_how.mp3',
-  'fonts/KidReader-Bold.woff2', 'fonts/KidReader-Regular.woff2', 'icons/icon-192.png', 'icons/icon-512.png',
-  'icons/icon-maskable-512.png', 'icons/icon.svg', 'js/app.js', 'js/art-more.js', 'js/art.js', 'js/audio.js',
-  'js/audiopack-games.js', 'js/audiopack.js', 'js/data.js', 'js/games/cd.js', 'js/games/mt.js', 'js/games/nlr.js',
-  'js/games/rt.js', 'js/games/snk.js', 'js/games/spy.js', 'js/games/sw.js', 'js/games/wb.js', 'js/kit.js', 'js/store.js',
-  'manifest.json', 'styles-games.css', 'styles.css'];
+  'audio/spy_square.mp3', 'audio/spy_triangle.mp3', 'audio/ss_how.mp3', 'audio/ss_in.mp3', 'audio/ss_next.mp3', 'audio/ss_on.mp3',
+  'audio/ss_silly.mp3', 'audio/ss_the.mp3', 'audio/ss_under.mp3', 'audio/stories.mp3', 'audio/stretch_ball.mp3',
+  'audio/stretch_bee.mp3', 'audio/stretch_bus.mp3', 'audio/stretch_cat.mp3', 'audio/stretch_cow.mp3', 'audio/stretch_dog.mp3',
+  'audio/stretch_donut.mp3', 'audio/stretch_duck.mp3', 'audio/stretch_fan.mp3', 'audio/stretch_fish.mp3', 'audio/stretch_fork.mp3',
+  'audio/stretch_frog.mp3', 'audio/stretch_gift.mp3', 'audio/stretch_goat.mp3', 'audio/stretch_guitar.mp3',
+  'audio/stretch_hat.mp3', 'audio/stretch_hen.mp3', 'audio/stretch_house.mp3', 'audio/stretch_kite.mp3', 'audio/stretch_milk.mp3',
+  'audio/stretch_moon.mp3', 'audio/stretch_mouse.mp3', 'audio/stretch_nail.mp3', 'audio/stretch_nest.mp3', 'audio/stretch_net.mp3',
+  'audio/stretch_pear.mp3', 'audio/stretch_pig.mp3', 'audio/stretch_pizza.mp3', 'audio/stretch_sailboat.mp3',
+  'audio/stretch_sock.mp3', 'audio/stretch_sun.mp3', 'audio/stretch_teapot.mp3', 'audio/stretch_tent.mp3',
+  'audio/stretch_turtle.mp3', 'audio/sw_hop.mp3', 'audio/sw_how.mp3', 'audio/sw_says.mp3', 'audio/sw_w_a.mp3',
+  'audio/sw_w_and.mp3', 'audio/sw_w_can.mp3', 'audio/sw_w_go.mp3', 'audio/sw_w_here.mp3', 'audio/sw_w_i.mp3', 'audio/sw_w_in.mp3',
+  'audio/sw_w_is.mp3', 'audio/sw_w_it.mp3', 'audio/sw_w_like.mp3', 'audio/sw_w_look.mp3', 'audio/sw_w_me.mp3', 'audio/sw_w_my.mp3',
+  'audio/sw_w_play.mp3', 'audio/sw_w_said.mp3', 'audio/sw_w_see.mp3', 'audio/sw_w_the.mp3', 'audio/sw_w_up.mp3',
+  'audio/sw_w_we.mp3', 'audio/sw_w_you.mp3', 'audio/tap_end.mp3', 'audio/tap_start.mp3', 'audio/wb_build.mp3',
+  'audio/wb_built.mp3', 'audio/wb_first.mp3', 'audio/wb_how.mp3', 'fonts/KidReader-Bold.woff2', 'fonts/KidReader-Regular.woff2',
+  'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/icon.svg', 'js/app.js', 'js/art-more.js',
+  'js/art.js', 'js/audio.js', 'js/audiopack-games.js', 'js/audiopack.js', 'js/data.js', 'js/games/cd.js', 'js/games/mt.js',
+  'js/games/nlr.js', 'js/games/rt.js', 'js/games/snk.js', 'js/games/spy.js', 'js/games/ss.js', 'js/games/sw.js', 'js/games/wb.js',
+  'js/kit.js', 'js/store.js', 'manifest.json', 'styles-games.css', 'styles.css'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));

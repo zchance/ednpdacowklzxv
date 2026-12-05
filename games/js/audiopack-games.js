@@ -129,6 +129,13 @@
   A.spy_rectangle = 'audio/spy_rectangle.mp3';
   A.spy_square = 'audio/spy_square.mp3';
   A.spy_triangle = 'audio/spy_triangle.mp3';
+  A.ss_how = 'audio/ss_how.mp3';
+  A.ss_in = 'audio/ss_in.mp3';
+  A.ss_next = 'audio/ss_next.mp3';
+  A.ss_on = 'audio/ss_on.mp3';
+  A.ss_silly = 'audio/ss_silly.mp3';
+  A.ss_the = 'audio/ss_the.mp3';
+  A.ss_under = 'audio/ss_under.mp3';
   A.sw_hop = 'audio/sw_hop.mp3';
   A.sw_how = 'audio/sw_how.mp3';
   A.sw_says = 'audio/sw_says.mp3';

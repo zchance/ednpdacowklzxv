@@ -331,16 +331,33 @@
     S.db.history.push({ p: p.id, d: S.today(), game: t.dataset.kgame, level: t.value, by: 'adult override' }); S.save();
   });
 
+  /* Speech for any whole number up to 9,999: "one hundred twenty-five" = one + hundred + twenty + five (clips num_0..20, nw_30..90, nw_hundred, nw_thousand). */
+  const wnum = k => ({ k: 'num_' + k, t: String(k) });
+  function numParts(n) {
+    n = Math.round(n); const P = [];
+    if (n >= 1000) { P.push(wnum(Math.floor(n / 1000)), { k: 'nw_thousand', t: 'thousand' }); n %= 1000; if (!n) return P; }
+    if (n >= 100) { P.push(wnum(Math.floor(n / 100)), { k: 'nw_hundred', t: 'hundred' }); n %= 100; if (!n) return P; }
+    if (n <= 20) P.push(wnum(n)); else { const t = Math.floor(n / 10) * 10, o = n % 10; P.push(t === 20 ? wnum(20) : { k: 'nw_' + t, t: String(t) }); if (o) P.push(wnum(o)); }
+    return P;
+  }
+  /* "3 dollars and 75 cents" from a number of cents */
+  function moneyParts(c) {
+    const d = Math.floor(c / 100), r = c % 100, P = [];
+    if (d) P.push(...numParts(d), d === 1 ? { k: 'nw_dollar', t: 'dollar' } : { k: 'nw_dollars', t: 'dollars' });
+    if (d && r) P.push({ k: 'mt_and', t: 'and' });
+    if (r || !d) P.push(...numParts(r), r === 1 ? { k: 'nw_cent', t: 'cent' } : { k: 'nw_cents', t: 'cents' });
+    return P;
+  }
   const api = {
     get K() { return K; }, el, say, sfx, setCap, setMood, pulse, right, wrong, nextHint, log, addStar, armIdle, clearIdle, prompt, pointAt, draw,
-    burst: x => app().burst(x), shuffle, pick, rnd, esc, UI, live, cardHTML,
+    burst: x => app().burst(x), shuffle, pick, rnd, esc, UI, live, cardHTML, numParts, moneyParts,
     cards: it => `<div class="cards">${it.cards.map(c => cardHTML(c)).join('')}</div>`,
     defaultTap: id => { const it = K.item, c = it.cards.find(x => String(x.id) === String(id)), e = el(id); if (!c || !e || e.classList.contains('gone')) return; if (c.ok) right(e, it.right(c)); else wrong(e, it.wrong(c), { pic: String(id) }); },
   };
   LG.kit = {
     register(g) { GAMES[g.id] = g; },
     has: id => !!GAMES[id], open, start, stop, render() { if (K && K.item) draw(); },
-    stats, mastered, kUnlocked, gp, items, api, games: GAMES, parentCard, LV, LVN, LVC, levelChoices, unlockedLevels, recLevel, levelMastered, skillMastered, skillStat, skillsOf, checkUnlock, planSkills, hasLevel,
+    numParts, moneyParts, stats, mastered, kUnlocked, gp, items, api, games: GAMES, parentCard, LV, LVN, LVC, levelChoices, unlockedLevels, recLevel, levelMastered, skillMastered, skillStat, skillsOf, checkUnlock, planSkills, hasLevel,
     get state() { return K; },
   };
 })(window.LG = window.LG || {});

@@ -237,3 +237,13 @@
 .stickers { grid-template-rows: auto auto minmax(0, 1fr); }
 .medal-pop { margin-top: 3vmin; }
 .choices.n5 .big-choice { width: 16.5vmin; min-width: 110px; padding: 2vmin 1vmin; } .choices.n5 .big-choice span svg { width: 3.8vmin; height: 3.8vmin; } .choices.n5 .big-choice span { flex-wrap: wrap; justify-content: center; }
+
+/* ---- Make Ten: equations (1st-3rd grade) ---- */
+.k-mt .mt-equation { display: flex; flex-direction: column; align-items: center; gap: 1vmin; }
+.k-mt .mt-eqt { display: flex; flex-wrap: nowrap; white-space: nowrap; justify-content: center; align-items: center; gap: .8vmin 1vmin; font-weight: 800; font-size: clamp(20px, 4.8vmin, 54px); color: #3b2f63; }
+.k-mt .mt-eqt .op { color: #ff8a3d; } .k-mt .mt-eqt .nm { color: #3b2f63; }
+.k-mt .mt-blank { font-style: normal; min-width: 1.5em; padding: 0 .25em; text-align: center; border-radius: .3em; background: #fff3c4; border: .5vmin dashed #e0a800; color: #e0761f; }
+.k-mt .mt-tri { position: relative; display: block; width: 18vmin; height: 12vmin; }
+.k-mt .mt-tri b { position: absolute; width: 6vmin; height: 6vmin; border-radius: 50%; background: #fff; border: .5vmin solid #b79bff; display: flex; align-items: center; justify-content: center; font-size: 3.2vmin; color: #3b2f63; }
+.k-mt .mt-tri b.top { left: calc(50% - 3vmin); top: 0; } .k-mt .mt-tri b:nth-child(1) { left: 1vmin; bottom: 0; } .k-mt .mt-tri b:nth-child(2) { right: 1vmin; bottom: 0; }
+.k-mt.lvl-1 .num b, .k-mt.lvl-2 .num b, .k-mt.lvl-3 .num b { font-size: max(34px, 9vmin); }

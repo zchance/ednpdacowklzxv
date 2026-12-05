@@ -2,7 +2,7 @@
 (function (LG) {
   const { art, store: S, audio: AU, data: D } = LG;
   const $app = document.getElementById('app'), $ov = document.getElementById('overlay');
-  const STORIES_URL = 'https://zchance.github.io/ednpdacowklzxv/';
+  const STORIES_URL = 'https://zchance.github.io/ednpdacowklzxv/s/A3BAM2Ki5G3gwtSLgdv4FzKtEKiQoc4X/';   // her bookshelf; opens in the same tab so it works in the installed app
   const AV = ['cat', 'dog', 'frog', 'pig', 'cow', 'mouse', 'bee', 'turtle'];
   const AV_BG = ['#ffe08a', '#ffc9a8', '#bff0b0', '#ffc2dd', '#cfe3ff', '#e0d2ff', '#ffe08a', '#b8f0e8'];
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -84,7 +84,7 @@
         <button class="btn round parent-btn" data-act="gate-parent" aria-label="Grown-ups">${UI.grown}</button>
       </header>
       <div class="tiles">${tiles}
-        <a class="tile story" data-act="stories" href="${STORIES_URL}" target="_blank" rel="noopener" style="--a:#ffb36b;--b:#e0782a" aria-label="Stories"><span class="t-art">${art.icon('st')}</span><span class="t-label">Stories</span></a>
+        <a class="tile story" data-act="stories" href="${STORIES_URL}" style="--a:#ffb36b;--b:#e0782a" aria-label="Stories"><span class="t-art">${art.icon('st')}</span><span class="t-label">Stories</span></a>
         <button class="tile sticker-tile" data-act="stickers" style="--a:#ff9bd0;--b:#d9569c" aria-label="My stickers"><span class="t-art">${art.icon('sticker')}</span><span class="t-label">My Stickers</span></button>
       </div></section>`;
   }
@@ -506,7 +506,7 @@
       case 'switch': S.setCurrent(null); nav('profiles'); break;
       case 'tile': tileTap(t.dataset.id); break;
       case 'stories': {
-        if (S.db.storiesGate) { e.preventDefault(); openGate(() => window.open(STORIES_URL, '_blank', 'noopener')); } else { say({ k: 'stories', t: 'Stories' }); }
+        if (S.db.storiesGate) { e.preventDefault(); openGate(() => { location.href = STORIES_URL; }); } else { say({ k: 'stories', t: 'Stories' }); }
         break;
       }
       case 'stickers': bookView = null; nav('stickers'); break;

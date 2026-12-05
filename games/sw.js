@@ -1,5 +1,5 @@
 /* Offline support: precache the app shell, then stale-while-revalidate. Bump VERSION when you change files. */
-const VERSION = 'pip-v22';
+const VERSION = 'pip-v23';
 const FILES = ['./', 'index.html', 'audio/book_1.mp3', 'audio/book_2.mp3', 'audio/book_3.mp3', 'audio/book_4.mp3', 'audio/book_5.mp3',
   'audio/book_all.mp3', 'audio/cd_a_bath.mp3', 'audio/cd_a_bedtime.mp3', 'audio/cd_a_breakfast.mp3', 'audio/cd_a_dinner.mp3',
   'audio/cd_a_lunch.mp3', 'audio/cd_a_park.mp3', 'audio/cd_a_wakeup.mp3', 'audio/cd_after_q.mp3', 'audio/cd_afternoon.mp3',

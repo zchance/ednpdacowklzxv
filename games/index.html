@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Pip's Playground</title>
+<meta name="description" content="Little learning games for reading and math.">
+<meta name="theme-color" content="#4d96ff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="bg" aria-hidden="true">
+  <svg viewBox="0 0 1000 600" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+    <g fill="#fff" opacity=".85">
+      <g class="cloud c1"><ellipse cx="150" cy="90" rx="70" ry="26"/><ellipse cx="110" cy="102" rx="46" ry="22"/><ellipse cx="195" cy="104" rx="52" ry="20"/></g>
+      <g class="cloud c2"><ellipse cx="620" cy="60" rx="80" ry="26"/><ellipse cx="575" cy="74" rx="46" ry="20"/><ellipse cx="672" cy="76" rx="52" ry="20"/></g>
+      <g class="cloud c3"><ellipse cx="860" cy="170" rx="60" ry="20"/><ellipse cx="826" cy="182" rx="38" ry="16"/><ellipse cx="896" cy="182" rx="40" ry="16"/></g>
+    </g>
+    <path d="M0 520Q150 450 320 500T650 490T1000 470V600H0z" fill="#c8f0a8"/>
+    <path d="M0 560Q200 500 420 548T800 540T1000 530V600H0z" fill="#a8e68a"/>
+  </svg>
+</div>
+<main id="app"></main>
+<div id="overlay"></div>
+<noscript>This little game needs JavaScript turned on.</noscript>
+<script src="js/art.js"></script>
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/audiopack.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

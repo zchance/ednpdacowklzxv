@@ -1,0 +1,467 @@
+/* Pip's Playground: hub + Sound Hunt prototype. Plain JS, no build step. */
+(function (LG) {
+  const { art, store: S, audio: AU, data: D } = LG;
+  const $app = document.getElementById('app'), $ov = document.getElementById('overlay');
+  const STORIES_URL = 'https://zchance.github.io/ednpdacowklzxv/';
+  const AV = ['cat', 'dog', 'frog', 'pig', 'cow', 'mouse', 'bee', 'turtle'];
+  const AV_BG = ['#ffe08a', '#ffc9a8', '#bff0b0', '#ffc2dd', '#cfe3ff', '#e0d2ff', '#ffe08a', '#b8f0e8'];
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const rnd = n => Math.floor(Math.random() * n);
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1);[a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const UI = {
+    home: `<svg viewBox="0 0 48 48" class="ui"><path d="M6 24L24 8l18 16" fill="none" stroke-width="5"/><path d="M12 22v18h24V22" fill="#fff" stroke-width="0"/><path d="M12 22v18h24V22" fill="none" stroke-width="5"/><rect x="20" y="28" width="8" height="12" fill="#fff" stroke-width="0"/></svg>`,
+    speaker: `<svg viewBox="0 0 48 48" class="ui"><path d="M6 18h8l10-8v28l-10-8H6z" fill="#fff" stroke-width="0"/><path d="M30 17q6 7 0 14M35 12q11 12 0 24" fill="none" stroke-width="4.5"/></svg>`,
+    bulb: `<svg viewBox="0 0 48 48" class="ui"><path d="M24 5a13 13 0 00-7 24c2 2 2 4 2 6h10c0-2 0-4 2-6A13 13 0 0024 5z" fill="#fff" stroke-width="0"/><path d="M19 40h10M20 44h8" fill="none" stroke-width="4.5"/></svg>`,
+    lock: `<svg viewBox="0 0 48 48" class="ui"><rect x="10" y="21" width="28" height="22" rx="5" fill="#fff" stroke-width="0"/><path d="M16 21v-6a8 8 0 0116 0v6" fill="none" stroke-width="5"/></svg>`,
+    grown: `<svg viewBox="0 0 48 48" class="ui"><circle cx="24" cy="15" r="8" fill="#fff" stroke-width="0"/><path d="M8 42c0-12 8-16 16-16s16 4 16 16z" fill="#fff" stroke-width="0"/></svg>`,
+    check: `<svg viewBox="0 0 48 48" class="ui"><path d="M10 25l9 9 19-21" fill="none" stroke-width="8"/></svg>`,
+    again: `<svg viewBox="0 0 48 48" class="ui"><path d="M38 24a14 14 0 11-5-11" fill="none" stroke-width="6"/><path d="M36 4v12H24z" fill="#fff" stroke-width="0"/></svg>`,
+    plus: `<svg viewBox="0 0 48 48" class="ui"><path d="M24 8v32M8 24h32" fill="none" stroke-width="8"/></svg>`,
+    x: `<svg viewBox="0 0 48 48" class="ui"><path d="M10 10l28 28M38 10L10 38" fill="none" stroke-width="7"/></svg>`,
+    back: `<svg viewBox="0 0 48 48" class="ui"><path d="M30 8L14 24l16 16" fill="none" stroke-width="8"/></svg>`,
+  };
+  const star = (c) => art.star(c);
+  const avatarSvg = id => art.pic(id);
+
+  /* ------------------------------ app state ------------------------------ */
+  let screen = 'profiles', G = null, tickBuf = 0, warned = false, finishAfter = false;
+  const PARENT = { profiles: null, hub: 'profiles', game: 'hub', celebrate: 'hub', stickers: 'hub', parent: 'hub', newplayer: 'profiles' };
+
+  function applySettings() {
+    const p = S.current(), st = p ? p.settings : {};
+    document.body.classList.toggle('rm', !!st.reduceMotion || matchMedia('(prefers-reduced-motion: reduce)').matches);
+    document.body.classList.toggle('big', !!st.bigText);
+    LG.rateOverride = st.slow ? 0.65 : 0.85;
+  }
+  function nav(s, push = true) {
+    if (screen === 'game' && s !== 'game' && s !== 'celebrate') AU.stop();
+    screen = s; if (push) history.pushState({ s }, ''); render();
+  }
+  window.addEventListener('popstate', () => { const t = PARENT[screen]; if (t) { screen = t; if (t === 'profiles') S.setCurrent(null); AU.stop(); render(); } else history.pushState({ s: screen }, ''); });
+  function render() {
+    applySettings(); $ov.innerHTML = '';
+    ({ profiles: rProfiles, hub: rHub, game: rGame, celebrate: rCelebrate, stickers: rStickers, parent: rParent, newplayer: rNewPlayer })[screen]();
+  }
+  const sfx = n => AU.sfx(n, !S.current() || S.current().settings.sfx);
+  const say = parts => AU.say(parts);
+  function toast(text, ms = 1800) {
+    const t = document.createElement('div'); t.className = 'toast'; t.textContent = text; $ov.appendChild(t); setTimeout(() => t.remove(), ms);
+  }
+
+  /* ------------------------------ profile picker ------------------------------ */
+  function rProfiles() {
+    const ps = S.profiles();
+    $app.innerHTML = `<section class="profiles">
+      <button class="btn round parent-btn" data-act="gate-parent" aria-label="Grown-ups">${UI.grown}</button>
+      <div class="pf-hero"><div class="pf-pip">${art.mascot('happy')}</div><div class="bubble">Who is playing?</div></div>
+      <div class="pf-grid">${ps.map((p, i) => `<button class="avatar-btn" data-act="pick" data-id="${p.id}" style="--bg:${AV_BG[AV.indexOf(p.avatar) % 8]}">
+          <span class="avatar-face">${avatarSvg(p.avatar)}</span><span class="avatar-name">${esc(S.shortName(p))}</span></button>`).join('')}
+        <button class="avatar-btn add" data-act="gate-new" aria-label="New player (grown-ups)"><span class="avatar-face plus">${UI.plus}</span><span class="avatar-name">New player</span><span class="mini-lock">${UI.lock}</span></button>
+      </div></section>`;
+  }
+
+  /* ------------------------------ hub ------------------------------ */
+  function rHub() {
+    const p = S.current(); if (!p) return nav('profiles', false);
+    const tiles = D.GAMES.map(g => `<button class="tile ${g.play ? 'play' : 'locked'}" data-act="tile" data-id="${g.id}" style="--a:${g.a};--b:${g.b}" aria-label="${esc(g.name)}">
+        <span class="t-art">${art.icon(g.id)}</span><span class="t-label">${esc(g.name)}</span>
+        ${g.play ? '' : `<span class="t-lock">${UI.lock}</span><span class="t-soon">Soon</span>`}</button>`).join('');
+    $app.innerHTML = `<section class="hub">
+      <header class="hub-top">
+        <button class="who" data-act="switch" aria-label="Change player"><span class="who-face" style="--bg:${AV_BG[AV.indexOf(p.avatar) % 8]}">${avatarSvg(p.avatar)}</span><span class="who-name">${esc(S.shortName(p))}</span></button>
+        <div class="hub-pip"><div class="pip-small">${art.mascot('happy')}</div><div class="bubble sm" id="cap">Hi ${esc(S.shortName(p))}! Pick a game!</div></div>
+        <div class="counters"><span class="count">${star('#ffd93d')}<b>${p.stars}</b></span><span class="count">${art.icon('sticker')}<b>${p.stickers.length}</b></span></div>
+        <button class="btn round parent-btn" data-act="gate-parent" aria-label="Grown-ups">${UI.grown}</button>
+      </header>
+      <div class="tiles">${tiles}
+        <a class="tile story" data-act="stories" href="${STORIES_URL}" target="_blank" rel="noopener" style="--a:#ffb36b;--b:#e0782a" aria-label="Stories"><span class="t-art">${art.icon('st')}</span><span class="t-label">Stories</span></a>
+        <button class="tile sticker-tile" data-act="stickers" style="--a:#ff9bd0;--b:#d9569c" aria-label="My stickers"><span class="t-art">${art.icon('sticker')}</span><span class="t-label">My Stickers</span></button>
+      </div></section>`;
+  }
+  function tileTap(id) {
+    const g = D.GAMES.find(x => x.id === id);
+    if (!g.play) {
+      const el = document.querySelector(`.tile[data-id="${id}"]`); el.classList.remove('wiggle'); void el.offsetWidth; el.classList.add('wiggle');
+      sfx('soft'); setCap('Coming soon!'); say([{ k: 'game_' + id, t: g.name }, { k: 'coming_soon', t: 'Coming soon!' }]); return;
+    }
+    say({ k: 'game_sh', t: 'Sound Hunt' });
+    if (limitReached()) return wrapUp();
+    const p = S.current();
+    if (p.unlocked.K) levelChooser(); else startRound('B');
+  }
+  function setCap(t) { const c = document.getElementById('cap'); if (c) c.textContent = t; }
+  function levelChooser() {
+    const p = S.current(), cur = (p.startLevel === 'K' || S.levelComplete(p, 'B')) ? 'K' : 'B';
+    $ov.innerHTML = `<div class="modal"><div class="panel choose"><h2>Which adventure?</h2><div class="choices">
+      <button class="big-choice ${cur === 'B' ? 'rec' : ''}" data-act="level" data-l="B" style="--a:#6aa9ff"><span>${star('#ffd93d')}</span><b>Beginner</b></button>
+      <button class="big-choice ${cur === 'K' ? 'rec' : ''}" data-act="level" data-l="K" style="--a:#ff8fc7"><span>${star('#ffd93d')}${star('#ffd93d')}</span><b>Kindergarten</b></button></div>
+      <button class="btn round close" data-act="close-modal" aria-label="Close">${UI.x}</button></div></div>`;
+  }
+
+  /* ------------------------------ Sound Hunt ------------------------------ */
+  const CONFUSE = { b: 'p', p: 'b', d: 't', t: 'd', m: 'n', n: 'm', k: 'g', g: 'k', f: 'v', s: 'z' };
+  function stretch(name, sound) { const first = name[0]; return `${first.repeat(3)}-${name.slice(1)}, ${name}`; }
+  function makeScene(p, level) {
+    const skill = S.currentSkill(p, level) || D.SKILLS.filter(s => s.level === level).slice(-1)[0];
+    let pickFrom = skill;
+    const earlier = D.SKILLS.slice(0, D.SKILLS.indexOf(skill)).filter(s => S.itemsFor(p.id, s.id).length || S.skillStatus(p, s.id) === 'mastered');
+    if (earlier.length && Math.random() < 0.3) pickFrom = earlier[rnd(earlier.length)];       // GEN-009: about 70/30 current vs review
+    let target;
+    const pool = pickFrom.sounds.filter(s => s !== (G && G.lastTarget));
+    target = pool[rnd(pool.length)];
+    const mode = pickFrom.mode, B = level === 'B';
+    const P = art.PICS.filter(x => x.init.length === 1);                 // 'fr' pictures only appear in ending-sound hunts
+    const all = mode === 'init' ? P : art.PICS;
+    let matchPool = all.filter(x => (mode === 'init' ? x.init === target : (x.fin === target && !x.cl)));
+    matchPool = shuffle(matchPool);
+    const nm = (!B && matchPool.length >= 4 && Math.random() < .5) ? 3 : 2;
+    const matches = matchPool.slice(0, nm), model = matchPool[nm] || matchPool[0];
+    let cards = B ? D.LEVELS.B.cards : D.LEVELS.K.cards;
+    // LVL-009: if recent first-try accuracy is low, shift to easier (fewer cards), quietly.
+    const recent = S.itemsFor(p.id, skill.id).slice(-10);
+    if (recent.length >= 10 && recent.filter(i => i.ft).length / recent.length < 0.6) cards = Math.max(4, cards - 2);
+    let dis = all.filter(x => !matches.includes(x) && x !== model &&
+      !(mode === 'init' ? x.init === target : (x.fin === target)) && !x.cl_ &&
+      (mode === 'fin' ? x.init !== target : true) && (mode === 'fin' ? !x.cl : true) &&
+      (!B || (x.init !== CONFUSE[target] && x.fin !== target)));
+    dis = shuffle(dis);
+    const chosen = [], seen = new Set();
+    for (const d of dis) { const key = d.init; if (!seen.has(key)) { seen.add(key); chosen.push(d); } if (chosen.length === cards - nm) break; }
+    const set = shuffle(matches.concat(chosen));
+    return { skill, target, mode, matches: matches.map(m => m.id), model, cards: set, found: new Set(), };
+  }
+  function startRound(level) {
+    const p = S.current();
+    G = { level, scene: null, idx: 0, stars: 0, items: 0, sel: null, hint: 0, hintReq: false, wrong: 0, lock: false, lastTarget: null, startedUnlockK: p.unlocked.K };
+    finishAfter = limitReached(); warned = false;
+    nav('game'); newScene();
+  }
+  function newScene() {
+    const p = S.current(); G.scene = makeScene(p, G.level); G.lastTarget = G.scene.target;
+    G.sel = null; G.hint = 0; G.hintReq = false; G.wrong = 0; G.lock = false;
+    drawGame(); setTimeout(() => promptScene(true), 350);
+  }
+  function promptParts(sc, withModel = true) {
+    const end = sc.mode === 'fin';
+    const parts = [{ k: end ? 'prompt_end' : 'prompt_start', t: end ? 'Find things that end with' : 'Find things that start with' }, { k: 'ph_' + sc.target, t: D.SOUNDS[sc.target].tts }];
+    if (withModel) parts.push({ k: 'like', t: 'like' }, { k: 'name_' + sc.model.id, t: sc.model.name });
+    return parts;
+  }
+  function promptScene(withModel) {
+    const sc = G.scene; if (!sc || screen !== 'game') return;
+    setGCap(`Find things that ${sc.mode === 'fin' ? 'end' : 'start'} with /${sc.target}/ ${withModel ? ' like ' + sc.model.name : ''}`);
+    pulse('.target'); say(promptParts(sc, withModel));
+  }
+  function setGCap(t) { const c = document.getElementById('gcap'); if (c) { c.textContent = t; } }
+  function setMood(m) { const el = document.querySelector('.g-target .pip'); if (el) { el.innerHTML = art.mascot(m); el.classList.remove('hop'); void el.offsetWidth; if (m === 'cheer') el.classList.add('hop'); } }
+  function pulse(sel) { const e = document.querySelector(sel); if (!e) return; e.classList.remove('pulse'); void e.offsetWidth; e.classList.add('pulse'); }
+  function frame(sc) {
+    const L = (D.SOUNDS[sc.target].letters || sc.target).split(' ')[0];
+    const boxes = sc.mode === 'fin' ? ['', '', L] : [L, '', ''];
+    return `<span class="wframe" aria-hidden="true">${boxes.map((b, i) => `<i class="${b ? 'on' : ''}">${b}</i>`).join('')}</span>`;
+  }
+  function rGame() { if (G && G.scene) drawGame(); }
+  function drawGame() {
+    const sc = G.scene, p = S.current();
+    const L = D.SOUNDS[sc.target].letters ? D.SOUNDS[sc.target].letters.split(' ').map(x => x).join(' ') : sc.target;
+    const letters = D.SOUNDS[sc.target].letters ? 'c k' : sc.target + ' ';
+    $app.innerHTML = `<section class="game lvl-${G.level} n${sc.cards.length}">
+      <header class="g-top">
+        <button class="btn round" data-act="home" aria-label="Home" style="--c:#4d96ff;--cd:#2f6fd6">${UI.home}</button>
+        <div class="dots" aria-label="Progress">${[0, 1, 2].map(i => `<span class="dot ${i < G.idx ? 'done' : i === G.idx ? 'now' : ''}">${star(i < G.idx ? '#ffd93d' : '#ffffff')}</span>`).join('')}</div>
+        <div class="count big-count">${star('#ffd93d')}<b id="sc">${G.stars}</b></div>
+        <button class="btn round" data-act="help" aria-label="Help" style="--c:#ff9f43;--cd:#d97a1a">${UI.bulb}</button>
+      </header>
+      <aside class="g-target">
+        <div class="pip">${art.mascot('happy')}</div>
+        <div class="bubble" id="gcap" aria-live="polite"></div>
+        <button class="target" data-act="replay" aria-label="Hear the sound again">
+          <span class="spk">${UI.speaker}</span>
+          <span class="tl">${esc(D.SOUNDS[sc.target].letters ? 'c k' : sc.target)}</span>
+          ${frame(sc)}
+          <span class="mdl" aria-hidden="true">${art.pic(sc.model.id)}</span>
+        </button>
+      </aside>
+      <div class="cards">${sc.cards.map(c => `<button class="card" data-act="card" data-pic="${c.id}" data-match="${sc.matches.includes(c.id) ? 1 : 0}" aria-label="${c.name}">
+          <span class="pic">${art.pic(c.id)}</span><span class="chk" data-act="card" data-pic="${c.id}">${UI.check}</span><span class="fnd">${star('#ffd93d')}</span></button>`).join('')}</div>
+    </section>`;
+  }
+  function cardEl(id) { return document.querySelector(`.card[data-pic="${id}"]`); }
+  function cardTap(id) {
+    if (!G || G.lock) return; const sc = G.scene, c = art.PICS.find(x => x.id === id), el = cardEl(id);
+    if (sc.found.has(id)) { say({ k: 'name_' + id, t: c.name }); return; }
+    if (G.sel !== id) {                      // SH-003: tap once to hear its name, tap again (or the check) to choose it
+      document.querySelectorAll('.card.sel').forEach(e => e.classList.remove('sel'));
+      el.classList.add('sel'); G.sel = id; sfx('pop'); setGCap(c.name); say({ k: 'name_' + id, t: c.name }); return;
+    }
+    confirmPick(id, c, el);
+  }
+  function confirmPick(id, c, el) {
+    const sc = G.scene, p = S.current(), match = sc.matches.includes(id);
+    G.lock = true; G.sel = null; el.classList.remove('sel');
+    const item = { l: G.level, s: sc.skill.id, tgt: sc.target, mode: sc.mode, pic: id, ok: match, ft: match && G.hint === 0, h: G.hint, hr: G.hintReq };
+    S.logItem(p, item); G.items++;
+    document.querySelectorAll('.card.glow,.card.arrow').forEach(e => e.classList.remove('glow', 'arrow'));
+    if (match) {
+      sc.found.add(id); el.classList.add('found'); G.stars++; p.stars++; S.save();
+      document.getElementById('sc').textContent = G.stars; bump('.big-count');
+      burst(el); sfx('ok'); setMood('cheer');
+      const txt = `Yes! ${stretch(c.name, sc.target)} ${sc.mode === 'fin' ? 'ends' : 'starts'} with ${sc.target}!`;
+      setGCap(txt);
+      G.hint = 0; G.hintReq = false; G.wrong = 0;
+      const done = sc.found.size === sc.matches.length;
+      if (!done) { setTimeout(() => { if (G && G.scene === sc) G.lock = false; }, 450); setTimeout(() => { if (G && screen === 'game') setMood('happy'); }, 1700); }
+      say([{ k: 'fb_yes', t: 'Yes!' }, { k: 'stretch_' + id, t: c.name }, { k: sc.mode === 'fin' ? 'fb_ends' : 'fb_starts', t: sc.mode === 'fin' ? 'ends with' : 'starts with' }, { k: 'ph_' + sc.target, t: D.SOUNDS[sc.target].tts }]).then(ok => {
+        if (!ok || screen !== 'game') return;
+        if (done) sceneDone();
+      });
+      if (done) setTimeout(() => { if (G && G.lock && G.scene === sc) sceneDone(); }, 5200);
+    } else {
+      G.wrong++; sfx('soft'); el.classList.add('oops'); setTimeout(() => { if (G && G.scene === sc) G.lock = false; }, 450);
+      const other = sc.mode === 'fin' ? c.fin : c.init;
+      setGCap(`${stretch(c.name, c.init)} ${sc.mode === 'fin' ? 'ends' : 'starts'} with ${other}. Let's find ${sc.target}.`);
+      say([{ k: 'name_' + id, t: c.name }, { k: sc.mode === 'fin' ? 'fb_ends' : 'fb_starts', t: sc.mode === 'fin' ? 'ends with' : 'starts with' }, { k: 'ph_' + other, t: (D.SOUNDS[other] || { tts: other }).tts }, { k: 'fb_try', t: "Let's try another one." }]).then(ok => {
+        el.classList.remove('oops'); if (!ok || screen !== 'game') return;
+        nextHint(false);
+      });
+    }
+  }
+  let sceneTimer = null;
+  function sceneDone() {
+    if (!G || G.sceneClosed === G.scene) return; G.sceneClosed = G.scene;
+    G.idx++; clearTimeout(sceneTimer);
+    sceneTimer = setTimeout(() => { if (screen !== 'game') return; if (G.idx >= 3) endRound(); else newScene(); }, 700);
+  }
+  /* SH-017 hint ladder. Wrong tap or the lightbulb moves up one rung (FB-005, FB-008). */
+  function nextHint(requested) {
+    if (!G || screen !== 'game') return; const sc = G.scene;
+    G.hint = Math.min(3, G.hint + 1); if (requested) G.hintReq = true;
+    document.querySelectorAll('.card.sel').forEach(e => e.classList.remove('sel')); G.sel = null;
+    const left = sc.matches.filter(m => !sc.found.has(m));
+    setMood('think'); sfx('hint');
+    let p;
+    if (G.hint === 1) {            // (1) replay the target sound and model word
+      setGCap(`Listen again: /${sc.target}/ like ${sc.model.name}`); pulse('.target'); p = say(promptParts(sc, true));
+    } else if (G.hint === 2) {     // (2) two matching items wiggle or glow
+      left.slice(0, 2).forEach(m => cardEl(m).classList.add('glow'));
+      setGCap('Look at the ones that wiggle!'); p = say([{ k: 'hint2', t: 'Look at the ones that wiggle.' }, { k: 'ph_' + sc.target, t: D.SOUNDS[sc.target].tts }]);
+    } else {                       // (3) name one match, stretch its sound, ask the learner to tap it
+      const m = art.PICS.find(x => x.id === left[0]); cardEl(m.id).classList.add('glow', 'arrow');
+      setGCap(`${stretch(m.name, sc.target)}. Can you tap it?`);
+      p = say([{ k: 'hint3', t: 'This one.' }, { k: 'stretch_' + m.id, t: m.name }, { k: 'hint3b', t: 'Can you tap it?' }]);
+    }
+    p.then(() => { if (G && screen === 'game') setMood('happy'); });
+  }
+  function bump(sel) { const e = document.querySelector(sel); if (!e) return; e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump'); }
+  function burst(el) {
+    if (document.body.classList.contains('rm')) return;
+    const r = el.getBoundingClientRect(), b = document.createElement('div'); b.className = 'burst';
+    b.style.left = (r.left + r.width / 2) + 'px'; b.style.top = (r.top + r.height / 2) + 'px';
+    for (let i = 0; i < 10; i++) {
+      const a = i / 10 * Math.PI * 2, d = 70 + rnd(60), s = document.createElement('span');
+      s.style.setProperty('--dx', Math.cos(a) * d + 'px'); s.style.setProperty('--dy', Math.sin(a) * d + 'px'); s.style.setProperty('--r', rnd(360) + 'deg');
+      s.innerHTML = star(['#ffd93d', '#ff8fc7', '#6aa9ff', '#9be15d'][i % 4]); b.appendChild(s);
+    }
+    $ov.appendChild(b); setTimeout(() => b.remove(), 1000);
+  }
+  function endRound() {
+    const p = S.current();
+    const before = S.itemsFor(p.id).length;
+    const sticker = S.awardSticker(p), unlocked = S.checkUnlock(p);
+    G.sticker = sticker; G.unlocked = unlocked; G.levelDone = S.levelComplete(p, G.level);
+    nav('celebrate', false);
+  }
+
+  /* ------------------------------ celebration ------------------------------ */
+  function rCelebrate() {
+    const p = S.current(), lim = limitReached();
+    const conf = Array.from({ length: 36 }, (_, i) => `<i style="left:${rnd(100)}%;--d:${(Math.random() * 2).toFixed(2)}s;--t:${(2.4 + Math.random() * 2).toFixed(2)}s;background:${['#ffd93d', '#ff8fc7', '#6aa9ff', '#9be15d', '#ff9f43', '#b79bff'][i % 6]}"></i>`).join('');
+    $app.innerHTML = `<section class="celebrate"><div class="confetti" aria-hidden="true">${conf}</div>
+      <div class="cel-pip">${art.mascot('cheer')}</div>
+      <div class="cel-main">
+        <div class="bubble">${G.sticker.dup ? 'Great job!' : 'You got a sticker!'}</div>
+        <div class="sticker-pop"><span class="rays"></span>${art.sticker(G.sticker.id)}</div>
+        <div class="cel-stars">${Array.from({ length: Math.min(G.stars, 10) }, (_, i) => `<span style="--i:${i}">${star('#ffd93d')}</span>`).join('')}</div>
+        ${G.unlocked ? `<div class="levelup">${star('#ffd93d')} New adventure unlocked! ${star('#ffd93d')}</div>` : ''}
+        <div class="cel-btns">${lim ? '' : `<button class="btn huge" data-act="again" aria-label="Play again" style="--c:#3fc46a;--cd:#25963f">${UI.again}</button>`}
+          <button class="btn huge" data-act="home-final" aria-label="Home" style="--c:#4d96ff;--cd:#2f6fd6">${UI.home}</button></div>
+      </div></section>`;
+    sfx('win'); setTimeout(() => sfx('sticker'), 600);
+    say([{ k: 'cel_great', t: 'Great job!' }, { k: G.sticker.dup ? 'cel_dup' : 'cel_sticker', t: G.sticker.dup ? 'You found ' + G.stars + ' sounds!' : 'You found ' + G.stars + ' sounds and got a new sticker!' }].concat(lim ? [{ k: 'cel_limit', t: "That's all for today. See you tomorrow!" }] : []));
+  }
+
+  /* ------------------------------ stickers ------------------------------ */
+  function rStickers() {
+    const p = S.current();
+    $app.innerHTML = `<section class="stickers"><header class="g-top"><button class="btn round" data-act="home-final" aria-label="Home" style="--c:#4d96ff;--cd:#2f6fd6">${UI.home}</button><div class="count big-count">${art.sticker('star')}<b>${p.stickers.length}</b></div></header>
+      <div class="album">${art.STICKER_IDS.map(id => p.stickers.includes(id) ? `<button class="slot got" data-act="sticker-tap" data-id="${id}">${art.sticker(id)}</button>` : `<div class="slot"><span>?</span></div>`).join('')}</div></section>`;
+    say({ k: 'my_stickers', t: 'My stickers' });
+  }
+
+  /* ------------------------------ daily limit (SESS-001..004) ------------------------------ */
+  function limitReached() { const p = S.current(); return !!p && S.usedToday(p) >= S.limitSec(p); }
+  function wrapUp() {
+    const p = S.current();
+    $ov.innerHTML = `<div class="modal"><div class="panel wrap"><div class="cel-pip small">${art.mascot('cheer')}</div><h2>All done for today!</h2><p>See you tomorrow!</p>
+      <div class="cel-stars">${Array.from({ length: Math.min(p.stars, 10) }, (_, i) => `<span style="--i:${i}">${star('#ffd93d')}</span>`).join('')}</div>
+      <div class="cel-btns"><button class="btn huge" data-act="close-modal" aria-label="OK" style="--c:#4d96ff;--cd:#2f6fd6">${UI.check}</button><button class="btn round small-grown" data-act="gate-extend" aria-label="Grown-ups">${UI.grown}</button></div></div></div>`;
+    say({ k: 'cel_limit', t: "That's all for today. See you tomorrow!" });
+  }
+  setInterval(() => {
+    if (screen !== 'game' || document.hidden) return; const p = S.current(); if (!p) return;
+    tickBuf++; p.time[S.today()] = (p.time[S.today()] || 0) + 1; if (tickBuf % 5 === 0) S.save();
+    const left = S.limitSec(p) - S.usedToday(p);
+    if (left <= 120 && left > 0 && !warned) { warned = true; toast('Almost time to finish!', 3000); say({ k: 'limit_soon', t: 'Almost time to finish. Let us finish this round.' }); }
+    if (left <= 0) finishAfter = true;
+  }, 1000);
+
+  /* ------------------------------ adult gate (PRIV-006) ------------------------------ */
+  function openGate(onPass) {
+    const pass = S.db.passcode; let a, b, typed = '';
+    do { a = 14 + rnd(6); b = 6 + rnd(4); } while (a * b <= 100);
+    let ans = String(a * b);
+    const draw = (shake) => {
+      $ov.innerHTML = `<div class="modal"><div class="panel gate ${shake ? 'shake' : ''}"><button class="btn round close" data-act="close-modal" aria-label="Close">${UI.x}</button>
+        <div class="gate-icon">${UI.lock}</div><h2>Grown-ups only</h2>
+        <p class="q">${pass ? 'Enter your passcode' : `What is <b>${a} × ${b}</b> ?`}</p>
+        <div class="entry" aria-live="polite">${typed ? '•'.repeat(pass ? typed.length : 0) + (pass ? '' : typed) : '&nbsp;'}</div>
+        <div class="numpad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-k="${n}">${n}</button>`).join('')}<button data-k="del" class="alt">⌫</button><button data-k="0">0</button><button data-k="ok" class="ok">OK</button></div></div></div>`;
+    };
+    draw();
+    $ov.onclick = e => {
+      const k = e.target.closest('[data-k]'); if (!k) return; const v = k.dataset.k;
+      if (v === 'del') typed = typed.slice(0, -1); else if (v === 'ok') {
+        if (typed === (pass || ans)) { $ov.onclick = null; $ov.innerHTML = ''; onPass(); return; }
+        typed = ''; if (!pass) { do { a = 14 + rnd(6); b = 6 + rnd(4); } while (a * b <= 100); ans = String(a * b); } draw(true); return;
+      } else if (typed.length < 6) typed += v;
+      draw();
+    };
+  }
+  function closeModal() { $ov.onclick = null; $ov.innerHTML = ''; }
+
+  /* ------------------------------ grown-up area ------------------------------ */
+  let parentPid = null;
+  function pct(x) { return Math.round(x * 100) + '%'; }
+  function rParent() {
+    const ps = S.profiles(); if (!parentPid || !S.profile(parentPid)) parentPid = S.db.current || (ps[0] && ps[0].id);
+    const p = S.profile(parentPid);
+    let body = '';
+    if (!p) body = `<div class="card-a"><p>No players yet. Add one to get started.</p></div>`;
+    else {
+      const rows = D.SKILLS.map(s => {
+        const st = S.skillStats(p.id, s.id), status = S.skillStatus(p, s.id), ov = p.overrides[s.id];
+        return `<tr><td>${s.level === 'B' ? 'Beginner' : 'Kindergarten'}</td><td>${esc(s.label)}</td><td><span class="pill ${status.replace(' ', '-')}">${status}${ov ? ' (set by adult)' : ''}</span></td>
+          <td>${st.n}</td><td>${st.n ? pct(st.acc) : '–'}</td><td>${st.hints}</td><td>${st.sessions}</td>
+          <td><button class="mini" data-act="ov" data-s="${s.id}" data-v="mastered">Mark mastered</button> <button class="mini" data-act="ov" data-s="${s.id}" data-v="practicing">Needs practice</button>${ov ? ` <button class="mini" data-act="ov" data-s="${s.id}" data-v="">Clear</button>` : ''}</td></tr>`;
+      }).join('');
+      const miss = {}; S.itemsFor(p.id).filter(i => !i.ok).forEach(i => { const c = art.PICS.find(x => x.id === i.pic); const key = `${i.mode}|${i.tgt}|${i.pic}`; miss[key] = (miss[key] || 0) + 1; });
+      const conf = Object.entries(miss).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, n]) => { const [mode, tgt, pic] = k.split('|'); const c = art.PICS.find(x => x.id === pic); return `<li>Picked <b>${pic}</b> (${mode === 'fin' ? 'ends with' : 'starts with'} /${mode === 'fin' ? c.fin : c.init}/) when hunting /${tgt}/ × ${n}</li>`; }).join('') || '<li>No mix-ups yet.</li>';
+      const days = [...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - i); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); });
+      const week = Math.round(days.reduce((s, d) => s + (p.time[d] || 0), 0) / 60), todayM = Math.round(S.usedToday(p) / 60);
+      const hist = S.db.history.filter(h => h.p === p.id).map(h => `<li>${h.d}: ${h.level === 'K' ? 'Kindergarten' : 'Beginner'} unlocked (${h.by})</li>`).join('') || '<li>No level changes yet.</li>';
+      body = `<div class="card-a"><h3>Sound Hunt progress for ${esc(S.fullName(p))}</h3>
+          <div class="table-wrap"><table><thead><tr><th>Level</th><th>Skill</th><th>Status</th><th>Items</th><th>First-try</th><th>Hints</th><th>Sessions</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+          <p class="note">Mastered = 85% first-try over at least 20 items in at least 2 sessions (LVL-003). Answers right after a hint count as practice.</p>
+          <label class="row">Sound Hunt level <select data-act="setlevel"><option value="B" ${!p.unlocked.K ? 'selected' : ''}>Beginner only</option><option value="K" ${p.unlocked.K ? 'selected' : ''}>Beginner + Kindergarten unlocked</option></select></label></div>
+        <div class="card-a"><h3>Mix-ups to watch</h3><ul>${conf}</ul></div>
+        <div class="card-a"><h3>Play time</h3><p>Today <b>${todayM} min</b> of ${p.settings.dailyMin ? p.settings.dailyMin + (p.extra[S.today()] || 0) : 'no limit'} · last 7 days <b>${week} min</b> · stickers ${p.stickers.length}/12 · stars ${p.stars}</p>
+          <button class="mini" data-act="extend">+10 minutes today</button></div>
+        <div class="card-a"><h3>Settings for ${esc(S.fullName(p))}</h3>
+          <label class="row"><input type="checkbox" data-set="sfx" ${p.settings.sfx ? 'checked' : ''}> Sound effects</label>
+          <label class="row"><input type="checkbox" data-set="slow" ${p.settings.slow ? 'checked' : ''}> Slower speech</label>
+          <label class="row"><input type="checkbox" data-set="reduceMotion" ${p.settings.reduceMotion ? 'checked' : ''}> Reduce motion and animation</label>
+          <label class="row"><input type="checkbox" data-set="bigText" ${p.settings.bigText ? 'checked' : ''}> Bigger text</label>
+          <label class="row">Daily play limit <select data-set="dailyMin">${[0, 10, 15, 20, 30, 45, 60].map(m => `<option value="${m}" ${p.settings.dailyMin === m ? 'selected' : ''}>${m ? m + ' minutes' : 'No limit'}</option>`).join('')}</select></label></div>
+        <div class="card-a"><h3>Whole app</h3>
+          <label class="row"><input type="checkbox" data-gset="storiesGate" ${S.db.storiesGate ? 'checked' : ''}> Ask a grown-up check before opening Stories (leaves the games)</label>
+          <div class="row"><button class="mini" data-act="passcode">${S.db.passcode ? 'Change or clear passcode' : 'Set a passcode (instead of the math question)'}</button></div></div>
+        <div class="card-a"><h3>Level history</h3><ul>${hist}</ul></div>
+        <div class="card-a"><h3>Player names</h3>
+          <label class="row col">Full name (kept only on this device)<input id="pname" maxlength="40" autocomplete="off" value="${esc(p.name || '')}" placeholder="Optional, e.g. Evelyn"></label>
+          <label class="row col">Short name (on the profile card and in greetings)<input id="pnick" maxlength="12" autocomplete="off" value="${esc(p.nick || '')}" placeholder="e.g. EV"></label>
+          <p class="note">The short name is what the child sees and hears (“Hi EV!”). The full name stays on this device and is only shown in the grown-up area.</p>
+          <button class="mini" data-act="save-names">Save names</button></div>
+        <div class="card-a"><h3>What is stored (PRIV-008)</h3><p class="note">Only on this device: short name, optional full name, picture, levels, stars, stickers, and one record per answer (which sound, which picture, right or not, hint used, date). No photo, location, or recordings. Nothing is sent anywhere.</p>
+          <button class="mini" data-act="export">Download backup (JSON)</button> <button class="mini danger" data-act="delete">Delete ${esc(S.fullName(p))} and all their data</button></div>`;
+    }
+    $app.innerHTML = `<section class="parent"><header class="p-top"><button class="btn round" data-act="home-final" aria-label="Back" style="--c:#4d96ff;--cd:#2f6fd6">${UI.back}</button><h1>Grown-up area</h1></header>
+      <div class="p-body"><div class="chips">${ps.map(x => `<button class="chip ${x.id === parentPid ? 'on' : ''}" data-act="ppick" data-id="${x.id}"><span>${avatarSvg(x.avatar)}</span>${esc(S.shortName(x))}</button>`).join('')}<button class="chip add" data-act="newplayer">+ Add player</button></div>${body}</div></section>`;
+  }
+  function rNewPlayer() {
+    const st = { av: 'cat', lv: 'B' };
+    $app.innerHTML = `<section class="parent"><header class="p-top"><button class="btn round" data-act="back-profiles" aria-label="Back" style="--c:#4d96ff;--cd:#2f6fd6">${UI.back}</button><h1>New player</h1></header>
+      <div class="p-body"><div class="card-a"><label class="row col">Nickname <input id="nick" maxlength="12" autocomplete="off" placeholder="A nickname, not a full name"></label>
+      <p class="note">Only a nickname, a picture, and a starting level are needed (PROF-002). Using a nickname instead of a full real name is recommended (PROF-003).</p>
+      <div class="row col">Picture<div class="av-pick">${AV.map((a, i) => `<button class="av ${a === 'cat' ? 'on' : ''}" data-act="avpick" data-av="${a}" style="--bg:${AV_BG[i]}">${avatarSvg(a)}</button>`).join('')}</div></div>
+      <div class="row col">Start Sound Hunt at<div class="lv-pick"><button class="chip on" data-act="lvpick" data-lv="B">Beginner</button><button class="chip" data-act="lvpick" data-lv="K">Kindergarten</button></div></div>
+      <button class="btn wide" data-act="create" style="--c:#3fc46a;--cd:#25963f">Create player</button></div></div></section>`;
+    rNewPlayer.st = st;
+  }
+
+  /* ------------------------------ events ------------------------------ */
+  function onClick(e) {
+    const t = e.target.closest('[data-act]'); if (!t) return; const act = t.dataset.act;
+    const p = S.current();
+    switch (act) {
+      case 'pick': S.setCurrent(t.dataset.id); nav('hub'); say({ k: 'hello', t: 'Hi ' + S.shortName(S.current()) + '! Pick a game.' }); break;
+      case 'gate-new': openGate(() => nav('newplayer')); break;
+      case 'gate-parent': openGate(() => { parentPid = S.db.current; nav('parent'); }); break;
+      case 'switch': S.setCurrent(null); nav('profiles'); break;
+      case 'tile': tileTap(t.dataset.id); break;
+      case 'stories': {
+        if (S.db.storiesGate) { e.preventDefault(); openGate(() => window.open(STORIES_URL, '_blank', 'noopener')); } else { say({ k: 'stories', t: 'Stories' }); }
+        break;
+      }
+      case 'stickers': nav('stickers'); break;
+      case 'sticker-tap': say({ k: 'ok', t: 'Nice sticker!' }); sfx('ok'); break;
+      case 'level': closeModal(); startRound(t.dataset.l); break;
+      case 'close-modal': closeModal(); break;
+      case 'home': case 'home-final': G = null; nav('hub', true); break;
+      case 'again': startRound(G.level); break;
+      case 'replay': promptScene(false); break;
+      case 'help': if (G && !G.lock) nextHint(true); break;
+      case 'card': e.stopPropagation(); cardTap(t.dataset.pic); break;
+      case 'ppick': parentPid = t.dataset.id; render(); break;
+      case 'newplayer': nav('newplayer'); break;
+      case 'back-profiles': nav('profiles'); break;
+      case 'avpick': document.querySelectorAll('.av').forEach(x => x.classList.toggle('on', x === t)); rNewPlayer.st.av = t.dataset.av; break;
+      case 'lvpick': document.querySelectorAll('[data-act=lvpick]').forEach(x => x.classList.toggle('on', x === t)); rNewPlayer.st.lv = t.dataset.lv; break;
+      case 'create': {
+        const nick = document.getElementById('nick').value.trim(); if (!nick) { toast('Please type a nickname'); break; }
+        const np = S.addProfile({ nick, avatar: rNewPlayer.st.av, level: rNewPlayer.st.lv }); S.setCurrent(null); parentPid = np.id; nav('profiles', false); history.replaceState({ s: 'profiles' }, ''); break;
+      }
+      case 'ov': { const pp = S.profile(parentPid); if (t.dataset.v) pp.overrides[t.dataset.s] = t.dataset.v; else delete pp.overrides[t.dataset.s]; S.db.history.push({ p: pp.id, d: S.today(), game: 'sh', level: D.SKILLS.find(s => s.id === t.dataset.s).level, by: 'adult override: ' + (t.dataset.v || 'cleared') + ' ' + t.dataset.s }); S.checkUnlock(pp); S.save(); render(); break; }
+      case 'extend': { const pp = S.profile(parentPid); pp.extra[S.today()] = (pp.extra[S.today()] || 0) + 10; S.save(); render(); toast('Added 10 minutes'); break; }
+      case 'gate-extend': openGate(() => { p.extra[S.today()] = (p.extra[S.today()] || 0) + 10; S.save(); toast('Added 10 minutes'); }); break;
+      case 'save-names': {
+        const pp = S.profile(parentPid); if (!pp) break;
+        S.saveNames(pp, { nick: (document.getElementById('pnick') || {}).value, name: (document.getElementById('pname') || {}).value });
+        render(); toast('Names saved'); break;
+      }
+      case 'export': { const pp = S.profile(parentPid), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([S.exportJSON(pp)], { type: 'application/json' })); a.download = `learning-games-${S.shortName(pp)}-${S.today()}.json`; document.body.appendChild(a); a.click(); a.remove(); break; }
+      case 'delete': confirmBox('Delete this player and all their progress? This cannot be undone.', () => { S.removeProfile(parentPid); parentPid = null; render(); }); break;
+      case 'passcode': setPasscode(); break;
+    }
+  }
+  function confirmBox(text, yes) {
+    $ov.innerHTML = `<div class="modal"><div class="panel"><h2>Are you sure?</h2><p>${esc(text)}</p><div class="cel-btns"><button class="btn wide" data-c="no" style="--c:#4d96ff;--cd:#2f6fd6">Cancel</button><button class="btn wide" data-c="yes" style="--c:#e0525a;--cd:#b0343c">Delete</button></div></div></div>`;
+    $ov.onclick = e => { const c = e.target.closest('[data-c]'); if (!c) return; closeModal(); if (c.dataset.c === 'yes') yes(); };
+  }
+  function setPasscode() {
+    $ov.innerHTML = `<div class="modal"><div class="panel"><h2>Passcode</h2><p>Type 4 to 6 digits. Leave empty and press Save to go back to the math question.</p><input id="pc" inputmode="numeric" maxlength="6" class="pcin"><div class="cel-btns"><button class="btn wide" data-c="save" style="--c:#3fc46a;--cd:#25963f">Save</button><button class="btn wide" data-c="no" style="--c:#4d96ff;--cd:#2f6fd6">Cancel</button></div></div></div>`;
+    $ov.onclick = e => { const c = e.target.closest('[data-c]'); if (!c) return; if (c.dataset.c === 'save') { const v = document.getElementById('pc').value.replace(/\D/g, ''); if (v && v.length < 4) { toast('Use at least 4 digits'); return; } S.db.passcode = v || null; S.save(); toast(v ? 'Passcode saved' : 'Passcode cleared'); } closeModal(); render(); };
+  }
+  function onChange(e) {
+    const t = e.target, p = S.profile(parentPid);
+    if (t.dataset.set && p) { p.settings[t.dataset.set] = t.type === 'checkbox' ? t.checked : Number(t.value); S.save(); applySettings(); }
+    else if (t.dataset.gset) { S.db[t.dataset.gset] = t.checked; S.save(); }
+    else if (t.dataset.act === 'setlevel' && p) { p.unlocked.K = t.value === 'K'; S.db.history.push({ p: p.id, d: S.today(), game: 'sh', level: t.value, by: 'adult override' }); S.save(); render(); }
+  }
+  $app.addEventListener('click', onClick); $ov.addEventListener('click', onClick); $app.addEventListener('change', onChange);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { AU.stop(); S.save(); } });
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  history.replaceState({ s: 'profiles' }, '');
+  render();
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
+  LG.app = { makeScene: (lvl) => makeScene(S.current(), lvl), nav, get G() { return G; }, get screen() { return screen; } };   // handy for tests
+})(window.LG = window.LG || {});

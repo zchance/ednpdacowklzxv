@@ -1,0 +1,6 @@
+KidReader-Regular.woff2 and KidReader-Bold.woff2 are Latin subsets of the font "Andika"
+(Copyright (c) 2004-2022 SIL International, http://www.sil.org/), renamed "Kid Reader" because
+the Reserved Font Names "Andika" and "SIL" may not be used by modified versions.
+Licensed under the SIL Open Font License, Version 1.1: https://scripts.sil.org/OFL
+The font is free to use, embed and redistribute (including in a published app) as long as this
+notice stays with it and the font is not sold by itself.

@@ -1,9 +1,8 @@
-/* Audio layer.
-   PLACEHOLDER VOICE: speechSynthesis is used only so the prototype can talk. It cannot make pure phonemes
-   (AUD-003: /m/ must be "mmm", not "muh"). The real build must ship recorded clips. Every spoken line is
-   requested by a stable KEY (see spec section 5); if LG.audioPack[key] holds a URL, that clip plays instead of TTS. */
+/* Audio layer: recorded Samara clips in LG.audioPack. The only planned device-TTS
+   use is the player's short name in the hub greeting. speechSynthesis is otherwise
+   used only if a clip fails to load, and that failure is logged. */
 (function (LG) {
-  LG.audioPack = LG.audioPack || {};            // e.g. { ph_m: 'audio/ph_m.mp3', name_moon: 'audio/name_moon.mp3' }
+  LG.audioPack = LG.audioPack || {};
   const A = { enabled: true, rate: 0.85, token: 0, log: [] };
   const ss = window.speechSynthesis;
   let voice = null;
@@ -14,27 +13,52 @@
   if (ss) { pickVoice(); ss.onvoiceschanged = pickVoice; }
 
   let curAudio = null;
+
+  function speakTts(text, done) {
+    if (!ss || !A.enabled || !text) { done(); return; }
+    const u = new SpeechSynthesisUtterance(text);
+    // Keep the name snappy so it sits tightly between the Samara "Hi" and "Pick a game!" clips.
+    const slow = LG.rateOverride && LG.rateOverride < 0.8;
+    u.rate = slow ? 0.8 : 1.0; u.pitch = 1.1; if (voice) u.voice = voice;
+    let fin = false; const end = () => { if (!fin) { fin = true; clearTimeout(tm); done(); } };
+    const tm = setTimeout(end, 700 + text.length * 80);
+    u.onend = end; u.onerror = end; ss.speak(u);
+  }
+
   function playOne(part, token) {
     return new Promise(res => {
-      A.log.push(part.k || part.t);
-      const url = part.k && LG.audioPack[part.k];
       const done = () => res();
+      A.log.push(part.name ? ('name:' + (part.t || '')) : (part.k || part.t));
+      if (part.name) { speakTts(part.t || '', done); return; }
+      const url = part.k && LG.audioPack[part.k];
       if (url) {
-        curAudio = new Audio(url); curAudio.onended = done; curAudio.onerror = done; curAudio.play().catch(done); return;
+        const a = new Audio(url); curAudio = a;
+        let settled = false;
+        const finish = () => { if (!settled) { settled = true; done(); } };
+        const fail = why => {
+          console.warn('[LG.audio] clip failed to ' + why + '; falling back to device TTS', part.k, url);
+          speakTts(part.t || '', finish);
+        };
+        a.onended = finish;
+        a.onerror = () => fail('load');
+        a.play().catch(() => fail('play'));
+        return;
       }
-      if (!ss || !A.enabled) { setTimeout(done, 350 + part.t.length * 25); return; }
-      const u = new SpeechSynthesisUtterance(part.t);
-      u.rate = (LG.rateOverride || A.rate) * (part.slow ? 0.8 : 1); u.pitch = 1.15; if (voice) u.voice = voice;
-      let fin = false; const end = () => { if (!fin) { fin = true; clearTimeout(tm); done(); } };
-      const tm = setTimeout(end, 900 + part.t.length * 140); // safety net: some browsers never fire onend
-      u.onend = end; u.onerror = end; ss.speak(u);
+      if (part.k) console.warn('[LG.audio] missing clip for key', part.k);
+      else console.warn('[LG.audio] say() part has no pack key and is not a name', part);
+      done();
     });
   }
-  /* say([{k:'key', t:'fallback text'}...]) plays parts in order; a newer say() cancels the older one. */
+
+  /* say([{k:'key', t:'fallback if the mp3 fails'}, {name:true, t:'EV'}, ...])
+     plays parts in order; a newer say() cancels the older one. */
   A.say = async function (parts) {
     if (!Array.isArray(parts)) parts = [parts];
     A.stop(); const my = ++A.token;
-    for (const p of parts) { if (my !== A.token) return false; await playOne(typeof p === 'string' ? { t: p } : p, my); }
+    for (const p of parts) {
+      if (my !== A.token) return false;
+      await playOne(typeof p === 'string' ? { t: p } : p, my);
+    }
     return my === A.token;
   };
   A.stop = function () { A.token++; try { ss && ss.cancel(); } catch (e) {} if (curAudio) { try { curAudio.pause(); } catch (e) {} } };

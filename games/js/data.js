@@ -2,7 +2,7 @@
 (function (LG) {
   const SOUNDS = {
     m: { tts: 'mmmm', cont: true }, s: { tts: 'ssss', cont: true }, f: { tts: 'ffff', cont: true }, n: { tts: 'nnnn', cont: true },
-    b: { tts: 'buh' }, p: { tts: 'puh' }, t: { tts: 'tuh' }, d: { tts: 'duh' }, k: { tts: 'kuh', letters: 'c k' }, h: { tts: 'huh' }, g: { tts: 'guh' },
+    b: { tts: 'buh' }, p: { tts: 'puh' }, t: { tts: 'tuh' }, d: { tts: 'duh' }, k: { tts: 'kuh', letters: 'c k' }, h: { tts: 'huh' }, g: { tts: 'guh' }, sh: { tts: 'shhh', cont: true },
   };
   /* Ordered skills per level (LVL-001). mode: 'init' = starts with, 'fin' = ends with. */
   const SKILLS = [

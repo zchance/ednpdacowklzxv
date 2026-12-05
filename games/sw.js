@@ -1,26 +1,27 @@
 /* Offline support: precache the app shell, then stale-while-revalidate. Bump VERSION when you change files. */
-const VERSION = 'pip-v5';
+const VERSION = 'pip-v6';
 const FILES = ['./', 'index.html', 'styles.css', 'manifest.json', 'js/art.js', 'js/data.js',
   'js/store.js', 'js/audio.js', 'js/audiopack.js', 'js/app.js', 'fonts/KidReader-Regular.woff2', 'fonts/KidReader-Bold.woff2',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'audio/cel_dup.mp3', 'audio/cel_great.mp3',
-  'audio/cel_limit.mp3', 'audio/cel_sticker.mp3', 'audio/coming_soon.mp3', 'audio/fb_ends.mp3', 'audio/fb_starts.mp3', 'audio/fb_try.mp3',
-  'audio/fb_yes.mp3', 'audio/game_cd.mp3', 'audio/game_mt.mp3', 'audio/game_nlr.mp3', 'audio/game_rt.mp3', 'audio/game_sh.mp3',
-  'audio/game_snk.mp3', 'audio/game_spy.mp3', 'audio/game_ss.mp3', 'audio/game_sw.mp3', 'audio/game_wb.mp3', 'audio/hint2.mp3',
-  'audio/hint3.mp3', 'audio/hint3b.mp3', 'audio/like.mp3', 'audio/limit_soon.mp3', 'audio/my_stickers.mp3', 'audio/name_ball.mp3',
-  'audio/name_bee.mp3', 'audio/name_bus.mp3', 'audio/name_cat.mp3', 'audio/name_cow.mp3', 'audio/name_dog.mp3', 'audio/name_donut.mp3',
-  'audio/name_duck.mp3', 'audio/name_fan.mp3', 'audio/name_fish.mp3', 'audio/name_fork.mp3', 'audio/name_frog.mp3', 'audio/name_gift.mp3',
-  'audio/name_goat.mp3', 'audio/name_guitar.mp3', 'audio/name_hat.mp3', 'audio/name_hen.mp3', 'audio/name_house.mp3', 'audio/name_kite.mp3',
-  'audio/name_milk.mp3', 'audio/name_moon.mp3', 'audio/name_mouse.mp3', 'audio/name_nail.mp3', 'audio/name_nest.mp3', 'audio/name_net.mp3',
-  'audio/name_pear.mp3', 'audio/name_pig.mp3', 'audio/name_pizza.mp3', 'audio/name_sailboat.mp3', 'audio/name_sock.mp3', 'audio/name_sun.mp3',
-  'audio/name_teapot.mp3', 'audio/name_tent.mp3', 'audio/name_turtle.mp3', 'audio/ok.mp3', 'audio/ph_b.mp3', 'audio/ph_d.mp3',
-  'audio/ph_f.mp3', 'audio/ph_g.mp3', 'audio/ph_h.mp3', 'audio/ph_k.mp3', 'audio/ph_m.mp3', 'audio/ph_n.mp3',
-  'audio/ph_p.mp3', 'audio/ph_s.mp3', 'audio/ph_t.mp3', 'audio/prompt_end.mp3', 'audio/prompt_start.mp3', 'audio/stories.mp3',
+  'audio/cel_limit.mp3', 'audio/cel_sounds.mp3', 'audio/cel_sounds_sticker.mp3', 'audio/cel_sticker.mp3', 'audio/cel_unlock.mp3', 'audio/coming_soon.mp3',
+  'audio/fb_ends.mp3', 'audio/fb_starts.mp3', 'audio/fb_try.mp3', 'audio/fb_yes.mp3', 'audio/game_cd.mp3', 'audio/game_mt.mp3',
+  'audio/game_nlr.mp3', 'audio/game_rt.mp3', 'audio/game_sh.mp3', 'audio/game_snk.mp3', 'audio/game_spy.mp3', 'audio/game_ss.mp3',
+  'audio/game_sw.mp3', 'audio/game_wb.mp3', 'audio/hi.mp3', 'audio/hint2.mp3', 'audio/hint3.mp3', 'audio/hint3b.mp3',
+  'audio/like.mp3', 'audio/limit_soon.mp3', 'audio/my_stickers.mp3', 'audio/name_ball.mp3', 'audio/name_bee.mp3', 'audio/name_bus.mp3',
+  'audio/name_cat.mp3', 'audio/name_cow.mp3', 'audio/name_dog.mp3', 'audio/name_donut.mp3', 'audio/name_duck.mp3', 'audio/name_fan.mp3',
+  'audio/name_fish.mp3', 'audio/name_fork.mp3', 'audio/name_frog.mp3', 'audio/name_gift.mp3', 'audio/name_goat.mp3', 'audio/name_guitar.mp3',
+  'audio/name_hat.mp3', 'audio/name_hen.mp3', 'audio/name_house.mp3', 'audio/name_kite.mp3', 'audio/name_milk.mp3', 'audio/name_moon.mp3',
+  'audio/name_mouse.mp3', 'audio/name_nail.mp3', 'audio/name_nest.mp3', 'audio/name_net.mp3', 'audio/name_pear.mp3', 'audio/name_pig.mp3',
+  'audio/name_pizza.mp3', 'audio/name_sailboat.mp3', 'audio/name_sock.mp3', 'audio/name_sun.mp3', 'audio/name_teapot.mp3', 'audio/name_tent.mp3',
+  'audio/name_turtle.mp3', 'audio/ok.mp3', 'audio/ph_b.mp3', 'audio/ph_d.mp3', 'audio/ph_f.mp3', 'audio/ph_g.mp3',
+  'audio/ph_h.mp3', 'audio/ph_k.mp3', 'audio/ph_m.mp3', 'audio/ph_n.mp3', 'audio/ph_p.mp3', 'audio/ph_s.mp3',
+  'audio/ph_sh.mp3', 'audio/ph_t.mp3', 'audio/pick_a_game.mp3', 'audio/prompt_end.mp3', 'audio/prompt_start.mp3', 'audio/stories.mp3',
   'audio/stretch_ball.mp3', 'audio/stretch_bee.mp3', 'audio/stretch_bus.mp3', 'audio/stretch_cat.mp3', 'audio/stretch_cow.mp3', 'audio/stretch_dog.mp3',
   'audio/stretch_donut.mp3', 'audio/stretch_duck.mp3', 'audio/stretch_fan.mp3', 'audio/stretch_fish.mp3', 'audio/stretch_fork.mp3', 'audio/stretch_frog.mp3',
   'audio/stretch_gift.mp3', 'audio/stretch_goat.mp3', 'audio/stretch_guitar.mp3', 'audio/stretch_hat.mp3', 'audio/stretch_hen.mp3', 'audio/stretch_house.mp3',
   'audio/stretch_kite.mp3', 'audio/stretch_milk.mp3', 'audio/stretch_moon.mp3', 'audio/stretch_mouse.mp3', 'audio/stretch_nail.mp3', 'audio/stretch_nest.mp3',
   'audio/stretch_net.mp3', 'audio/stretch_pear.mp3', 'audio/stretch_pig.mp3', 'audio/stretch_pizza.mp3', 'audio/stretch_sailboat.mp3', 'audio/stretch_sock.mp3',
-  'audio/stretch_sun.mp3', 'audio/stretch_teapot.mp3', 'audio/stretch_tent.mp3', 'audio/stretch_turtle.mp3'];
+  'audio/stretch_sun.mp3', 'audio/stretch_teapot.mp3', 'audio/stretch_tent.mp3', 'audio/stretch_turtle.mp3', 'audio/tap_end.mp3', 'audio/tap_start.mp3'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));

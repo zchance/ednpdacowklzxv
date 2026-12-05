@@ -10,7 +10,7 @@
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1);[a[i], a[j]] = [a[j], a[i]]; } return a; };
   const UI = {
     home: `<svg viewBox="0 0 48 48" class="ui"><path d="M6 24L24 8l18 16" fill="none" stroke-width="5"/><path d="M12 22v18h24V22" fill="#fff" stroke-width="0"/><path d="M12 22v18h24V22" fill="none" stroke-width="5"/><rect x="20" y="28" width="8" height="12" fill="#fff" stroke-width="0"/></svg>`,
-    speaker: `<svg viewBox="0 0 48 48" class="ui"><path d="M6 18h8l10-8v28l-10-8H6z" fill="#fff" stroke-width="0"/><path d="M30 17q6 7 0 14M35 12q11 12 0 24" fill="none" stroke-width="4.5"/></svg>`,
+    speaker: `<svg viewBox="0 0 48 48" class="ui" aria-hidden="true"><path d="M6 18h8l10-8v28l-10-8H6z" fill="#fff" stroke="none"/><path d="M30 17q6 7 0 14M35 12q11 12 0 24" fill="none" stroke="#fff" stroke-width="4.5"/></svg>`,
     bulb: `<svg viewBox="0 0 48 48" class="ui"><path d="M24 5a13 13 0 00-7 24c2 2 2 4 2 6h10c0-2 0-4 2-6A13 13 0 0024 5z" fill="#fff" stroke-width="0"/><path d="M19 40h10M20 44h8" fill="none" stroke-width="4.5"/></svg>`,
     lock: `<svg viewBox="0 0 48 48" class="ui"><rect x="10" y="21" width="28" height="22" rx="5" fill="#fff" stroke-width="0"/><path d="M16 21v-6a8 8 0 0116 0v6" fill="none" stroke-width="5"/></svg>`,
     grown: `<svg viewBox="0 0 48 48" class="ui"><circle cx="24" cy="15" r="8" fill="#fff" stroke-width="0"/><path d="M8 42c0-12 8-16 16-16s16 4 16 16z" fill="#fff" stroke-width="0"/></svg>`,
@@ -19,6 +19,15 @@
     plus: `<svg viewBox="0 0 48 48" class="ui"><path d="M24 8v32M8 24h32" fill="none" stroke-width="8"/></svg>`,
     x: `<svg viewBox="0 0 48 48" class="ui"><path d="M10 10l28 28M38 10L10 38" fill="none" stroke-width="7"/></svg>`,
     back: `<svg viewBox="0 0 48 48" class="ui"><path d="M30 8L14 24l16 16" fill="none" stroke-width="8"/></svg>`,
+    /* Original pointing hand for the first-round demo. */
+    hand: `<svg viewBox="0 0 80 80" class="ui hand-svg" aria-hidden="true">
+      <path d="M32 74c-8 0-14-5-14-14V38c0-3.2 2.4-5.6 5.4-5.6s5.4 2.4 5.4 5.6v4" fill="#ffd0a8"/>
+      <path d="M29 42V22.5c0-3.4 2.4-6 5.6-6s5.6 2.6 5.6 6V38" fill="#ffd0a8"/>
+      <path d="M40 40V16.5c0-3.6 2.6-6.4 6-6.4s6 2.8 6 6.4V38" fill="#ffd0a8"/>
+      <path d="M52 40V20.5c0-3.2 2.4-5.8 5.6-5.8s5.6 2.6 5.6 5.8V42" fill="#ffd0a8"/>
+      <path d="M63 43v-8.4c0-3 2.4-5.4 5.4-5.4 2.8 0 5 2.2 5 5.2V50c0 14-9 24-22 24H32" fill="#ffd0a8"/>
+      <path d="M18 38c0-3.2 2.4-5.6 5.4-5.6s5.4 2.4 5.4 5.6v16c0 9 6 14 14 14h9c13 0 22-10 22-24V35.8c0-3-2.2-5.2-5-5.2-3.2 0-5.6 2.6-5.6 5.8M29 22.5c0-3.4 2.4-6 5.6-6s5.6 2.6 5.6 6V38M40 16.5c0-3.6 2.6-6.4 6-6.4s6 2.8 6 6.4V38M52 20.5c0-3.2 2.4-5.8 5.6-5.8s5.6 2.6 5.6 5.8V42" fill="none" stroke-width="3.4"/>
+    </svg>`,
   };
   const star = (c) => art.star(c);
   const avatarSvg = id => art.pic(id);
@@ -139,7 +148,8 @@
   function newScene() {
     const p = S.current(); G.scene = makeScene(p, G.level); G.lastTarget = G.scene.target;
     G.sel = null; G.hint = 0; G.hintReq = false; G.wrong = 0; G.lock = false;
-    drawGame(); setTimeout(() => promptScene(true), 350);
+    clearIdle();
+    drawGame(); setTimeout(() => { if (G && screen === 'game') { if (needsDemo()) runDemo(); else promptScene(true); } }, 350);
   }
   function promptParts(sc, withModel = true) {
     const end = sc.mode === 'fin';
@@ -150,7 +160,7 @@
   function promptScene(withModel) {
     const sc = G.scene; if (!sc || screen !== 'game') return;
     setGCap(`Find things that ${sc.mode === 'fin' ? 'end' : 'start'} with /${sc.target}/ ${withModel ? ' like ' + sc.model.name : ''}`);
-    pulse('.target'); say(promptParts(sc, withModel));
+    pulse('.target'); say(promptParts(sc, withModel)).then(() => armIdle());
   }
   function setGCap(t) { const c = document.getElementById('gcap'); if (c) { c.textContent = t; } }
   function setMood(m) { const el = document.querySelector('.g-target .pip'); if (el) { el.innerHTML = art.mascot(m); el.classList.remove('hop'); void el.offsetWidth; if (m === 'cheer') el.classList.add('hop'); } }
@@ -182,18 +192,61 @@
           <span class="mdl" aria-hidden="true">${art.pic(sc.model.id)}</span>
         </button>
       </aside>
-      <div class="cards">${sc.cards.map(c => `<button class="card" data-act="card" data-pic="${c.id}" data-match="${sc.matches.includes(c.id) ? 1 : 0}" aria-label="${c.name}">
-          <span class="pic">${art.pic(c.id)}</span><span class="chk" data-act="card" data-pic="${c.id}">${UI.check}</span><span class="fnd">${star('#ffd93d')}</span></button>`).join('')}</div>
+      <div class="cards">${sc.cards.map(c => `<div class="card" role="button" tabindex="0" data-act="card" data-pic="${c.id}" data-match="${sc.matches.includes(c.id) ? 1 : 0}" aria-label="${c.name}">
+          <span class="pic">${art.pic(c.id)}</span>
+          <button type="button" class="hear" data-act="hear" data-pic="${c.id}" aria-label="Hear ${c.name}">${UI.speaker}</button>
+          <span class="fnd">${star('#ffd93d')}</span></div>`).join('')}</div>
+      <div class="tap-hand" id="tap-hand" hidden aria-hidden="true">${UI.hand}</div>
     </section>`;
   }
   function cardEl(id) { return document.querySelector(`.card[data-pic="${id}"]`); }
+  function clearIdle() { if (G && G.idleT) { clearTimeout(G.idleT); G.idleT = null; } }
+  function armIdle() {
+    clearIdle(); if (!G || screen !== 'game') return;
+    G.idleT = setTimeout(() => {
+      if (!G || screen !== 'game' || G.lock) return;
+      document.querySelectorAll('.card:not(.found)').forEach(el => { el.classList.remove('idle-pulse'); void el.offsetWidth; el.classList.add('idle-pulse'); });
+      promptScene(true);
+    }, 5000);
+  }
+  function needsDemo() {
+    const p = S.current();
+    return !!(p && !p.shDemo && G && G.idx === 0 && G.items === 0);
+  }
+  function runDemo() {
+    const p = S.current(), sc = G.scene; if (!p || !sc) return;
+    p.shDemo = true; S.save();
+    const mid = sc.matches[0], el = cardEl(mid), hand = document.getElementById('tap-hand');
+    if (el && hand) {
+      const r = el.getBoundingClientRect();
+      hand.hidden = false;
+      hand.style.left = (r.left + r.width * 0.58) + 'px';
+      hand.style.top = (r.top + r.height * 0.52) + 'px';
+      hand.classList.remove('go'); void hand.offsetWidth; hand.classList.add('go');
+      const pressOn = setTimeout(() => { if (el) el.classList.add('demo-press'); }, 900);
+      const pressOff = setTimeout(() => { if (el) el.classList.remove('demo-press'); }, 1400);
+      setTimeout(() => { hand.classList.remove('go'); hand.hidden = true; }, 2300);
+    }
+    setMood('cheer');
+    const end = sc.mode === 'fin';
+    setGCap(`Tap the picture that ${end ? 'ends' : 'starts'} with /${sc.target}/ like ${sc.model.name}`);
+    pulse('.target');
+    say([
+      { k: end ? 'tap_end' : 'tap_start', t: end ? 'Tap the picture that ends with' : 'Tap the picture that starts with' },
+      { k: 'ph_' + sc.target, t: D.SOUNDS[sc.target].tts },
+      { k: 'like', t: 'like' },
+      { k: 'name_' + sc.model.id, t: sc.model.name }
+    ]).then(() => { if (G && screen === 'game') { setMood('happy'); armIdle(); } });
+  }
+  function hearCard(id) {
+    if (!G || G.lock) return;
+    const c = art.PICS.find(x => x.id === id); if (!c) return;
+    clearIdle(); sfx('pop'); say({ k: 'name_' + id, t: c.name }).then(() => armIdle());
+  }
   function cardTap(id) {
     if (!G || G.lock) return; const sc = G.scene, c = art.PICS.find(x => x.id === id), el = cardEl(id);
+    clearIdle();
     if (sc.found.has(id)) { say({ k: 'name_' + id, t: c.name }); return; }
-    if (G.sel !== id) {                      // SH-003: tap once to hear its name, tap again (or the check) to choose it
-      document.querySelectorAll('.card.sel').forEach(e => e.classList.remove('sel'));
-      el.classList.add('sel'); G.sel = id; sfx('pop'); setGCap(c.name); say({ k: 'name_' + id, t: c.name }); return;
-    }
     confirmPick(id, c, el);
   }
   function confirmPick(id, c, el) {
@@ -219,8 +272,14 @@
     } else {
       G.wrong++; sfx('soft'); el.classList.add('oops'); setTimeout(() => { if (G && G.scene === sc) G.lock = false; }, 450);
       const other = sc.mode === 'fin' ? c.fin : c.init;
-      setGCap(`${stretch(c.name, c.init)} ${sc.mode === 'fin' ? 'ends' : 'starts'} with ${other}. Let's find ${sc.target}.`);
-      say([{ k: 'name_' + id, t: c.name }, { k: sc.mode === 'fin' ? 'fb_ends' : 'fb_starts', t: sc.mode === 'fin' ? 'ends with' : 'starts with' }, { k: 'ph_' + other, t: (D.SOUNDS[other] || { tts: other }).tts }, { k: 'fb_try', t: "Let's try another one." }]).then(ok => {
+      const hasPh = !!(other && LG.audioPack['ph_' + other]);
+      setGCap(hasPh
+        ? `${stretch(c.name, c.init)} ${sc.mode === 'fin' ? 'ends' : 'starts'} with ${other}. Let's find ${sc.target}.`
+        : `${c.name}. Let's try another one.`);
+      const wrongParts = [{ k: 'name_' + id, t: c.name }];
+      if (hasPh) wrongParts.push({ k: sc.mode === 'fin' ? 'fb_ends' : 'fb_starts', t: sc.mode === 'fin' ? 'ends with' : 'starts with' }, { k: 'ph_' + other, t: (D.SOUNDS[other] || { tts: other }).tts });
+      wrongParts.push({ k: 'fb_try', t: "Let's try another one." });
+      say(wrongParts).then(ok => {
         el.classList.remove('oops'); if (!ok || screen !== 'game') return;
         nextHint(false);
       });
@@ -235,6 +294,7 @@
   /* SH-017 hint ladder. Wrong tap or the lightbulb moves up one rung (FB-005, FB-008). */
   function nextHint(requested) {
     if (!G || screen !== 'game') return; const sc = G.scene;
+    clearIdle();
     G.hint = Math.min(3, G.hint + 1); if (requested) G.hintReq = true;
     document.querySelectorAll('.card.sel').forEach(e => e.classList.remove('sel')); G.sel = null;
     const left = sc.matches.filter(m => !sc.found.has(m));
@@ -250,7 +310,7 @@
       setGCap(`${stretch(m.name, sc.target)}. Can you tap it?`);
       p = say([{ k: 'hint3', t: 'This one.' }, { k: 'stretch_' + m.id, t: m.name }, { k: 'hint3b', t: 'Can you tap it?' }]);
     }
-    p.then(() => { if (G && screen === 'game') setMood('happy'); });
+    p.then(() => { if (G && screen === 'game') { setMood('happy'); armIdle(); } });
   }
   function bump(sel) { const e = document.querySelector(sel); if (!e) return; e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump'); }
   function burst(el) {
@@ -287,7 +347,13 @@
           <button class="btn huge" data-act="home-final" aria-label="Home" style="--c:#4d96ff;--cd:#2f6fd6">${UI.home}</button></div>
       </div></section>`;
     sfx('win'); setTimeout(() => sfx('sticker'), 600);
-    say([{ k: 'cel_great', t: 'Great job!' }, { k: G.sticker.dup ? 'cel_dup' : 'cel_sticker', t: G.sticker.dup ? 'You found ' + G.stars + ' sounds!' : 'You found ' + G.stars + ' sounds and got a new sticker!' }].concat(lim ? [{ k: 'cel_limit', t: "That's all for today. See you tomorrow!" }] : []));
+    const six = G.stars === 6;
+    const cel = [{ k: 'cel_great', t: 'Great job!' }, G.sticker.dup
+      ? { k: six ? 'cel_dup' : 'cel_sounds', t: six ? 'You found six sounds!' : 'You found the sounds!' }
+      : { k: six ? 'cel_sticker' : 'cel_sounds_sticker', t: six ? 'You found six sounds and got a new sticker!' : 'You found the sounds and got a new sticker!' }];
+    if (G.unlocked) cel.push({ k: 'cel_unlock', t: 'New adventure unlocked!' });
+    if (lim) cel.push({ k: 'cel_limit', t: "That's all for today. See you tomorrow!" });
+    say(cel);
   }
 
   /* ------------------------------ stickers ------------------------------ */
@@ -379,7 +445,7 @@
         <div class="card-a"><h3>Player names</h3>
           <label class="row col">Full name (kept only on this device)<input id="pname" maxlength="40" autocomplete="off" value="${esc(p.name || '')}" placeholder="Optional, e.g. Evelyn"></label>
           <label class="row col">Short name (on the profile card and in greetings)<input id="pnick" maxlength="12" autocomplete="off" value="${esc(p.nick || '')}" placeholder="e.g. EV"></label>
-          <p class="note">The short name is what the child sees and hears (“Hi EV!”). The full name stays on this device and is only shown in the grown-up area.</p>
+          <p class="note">The short name is what the child sees, and it is the name spoken between the Samara “Hi” and “Pick a game!” clips. The full name stays on this device and is only shown in the grown-up area.</p>
           <button class="mini" data-act="save-names">Save names</button></div>
         <div class="card-a"><h3>What is stored (PRIV-008)</h3><p class="note">Only on this device: short name, optional full name, picture, levels, stars, stickers, and one record per answer (which sound, which picture, right or not, hint used, date). No photo, location, or recordings. Nothing is sent anywhere.</p>
           <button class="mini" data-act="export">Download backup (JSON)</button> <button class="mini danger" data-act="delete">Delete ${esc(S.fullName(p))} and all their data</button></div>`;
@@ -403,7 +469,7 @@
     const t = e.target.closest('[data-act]'); if (!t) return; const act = t.dataset.act;
     const p = S.current();
     switch (act) {
-      case 'pick': S.setCurrent(t.dataset.id); nav('hub'); say({ k: 'hello', t: 'Hi ' + S.shortName(S.current()) + '! Pick a game.' }); break;
+      case 'pick': S.setCurrent(t.dataset.id); nav('hub'); say([{ k: 'hi', t: 'Hi' }, { name: true, t: S.shortName(S.current()) }, { k: 'pick_a_game', t: 'Pick a game!' }]); break;
       case 'gate-new': openGate(() => nav('newplayer')); break;
       case 'gate-parent': openGate(() => { parentPid = S.db.current; nav('parent'); }); break;
       case 'switch': S.setCurrent(null); nav('profiles'); break;
@@ -418,8 +484,9 @@
       case 'close-modal': closeModal(); break;
       case 'home': case 'home-final': G = null; nav('hub', true); break;
       case 'again': startRound(G.level); break;
-      case 'replay': promptScene(false); break;
+      case 'replay': clearIdle(); promptScene(false); break;
       case 'help': if (G && !G.lock) nextHint(true); break;
+      case 'hear': e.stopPropagation(); hearCard(t.dataset.pic); break;
       case 'card': e.stopPropagation(); cardTap(t.dataset.pic); break;
       case 'ppick': parentPid = t.dataset.id; render(); break;
       case 'newplayer': nav('newplayer'); break;
@@ -458,6 +525,11 @@
     else if (t.dataset.act === 'setlevel' && p) { p.unlocked.K = t.value === 'K'; S.db.history.push({ p: p.id, d: S.today(), game: 'sh', level: t.value, by: 'adult override' }); S.save(); render(); }
   }
   $app.addEventListener('click', onClick); $ov.addEventListener('click', onClick); $app.addEventListener('change', onChange);
+  $app.addEventListener('keydown', e => {
+    const t = e.target.closest('.card[data-act=card]');
+    if (!t || e.target.closest('.hear')) return;
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cardTap(t.dataset.pic); }
+  });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { AU.stop(); S.save(); } });
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   history.replaceState({ s: 'profiles' }, '');

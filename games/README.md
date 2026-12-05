@@ -1,0 +1,40 @@
+# Pip's Playground — prototype (hub + Sound Hunt)
+
+Plain HTML/CSS/JS. No build step, no dependencies, no network calls. Works offline after the first visit.
+
+
+## Preset player
+The first launch creates a player with short name **EV** (shown on the profile card and in greetings such as “Hi EV!”). The full name **Evelyn** is stored only on this device and can be edited in the grown-up area. You can still add other players.
+## Run locally
+    cd prototype
+    python -m http.server 8765      # then open http://localhost:8765/
+(Opening index.html directly also works, but the service worker and "install" only run over http(s) or localhost.)
+
+## Put it on GitHub Pages (a /games/ folder in an existing Pages repo)
+1. Copy the contents of this folder into `games/` in the repo, so `games/index.html` exists.
+2. Commit and push. It will be live at `https://<user>.github.io/<repo>/games/`.
+3. All paths are relative, so any subfolder works.
+
+## Install on an Android tablet
+Open the URL in Chrome while online, wait a few seconds, then menu (three dots) > "Add to Home screen" / "Install app". Open it once more from the icon so everything is cached.
+
+## Recorded audio
+`js/audiopack.js` fills `LG.audioPack` with the Samara X clips in `audio/`. Almost every spoken line is a Samara clip. The only planned device-TTS use is the player's short name in the hub greeting, which is built as the Samara clip `hi`, then the name, then the Samara clip `pick_a_game`. If an mp3 fails to load, `js/audio.js` logs a warning and may fall back to device TTS for that part only.
+
+Celebration uses the six-sound clips when the round found six sounds, or numberless “You found the sounds…” clips otherwise. The first Sound Hunt round for a new player includes a Pip pointing-hand demo and the `tap_start` / `tap_end` clips.
+
+Stop consonants (`ph_b p t d k g`) were cut from the start of the picture-name clips; they are marked weak because a little of the vowel still comes through. Each picture has one `stretch_*` clip (an initial-style stretch, except `fro-g` for frog), shared by ending-sound hunts.
+
+The full key list is in `spec-hub-and-sound-hunt.md` section 6. If you replace clips, add or change the files in `FILES` in `sw.js` and bump `VERSION`.
+
+## Sound Hunt taps
+One tap on a picture picks it right away (the Samara name or stretch plays with the right/wrong feedback). A speaker button on the corner of each card says the word without picking it. Cards press down when tapped; there is no hover-only cue.
+
+## After you change any file
+Bump `VERSION` in `sw.js` (e.g. `pip-v3`), or devices will keep showing the cached copy.
+
+## Data and privacy
+Everything is stored in this browser only (localStorage key `lg.v1`): nickname, avatar, levels, stars, stickers, settings, per-item results, minutes played per day. No names, photos, location, recordings or accounts; nothing is sent anywhere. Parent area > Backup downloads a JSON copy; deleting a player removes all of their data.
+
+## Licenses
+All art is original inline SVG made for this project (js/art.js). Sound effects are synthesized in code. The font is a subset of Andika (SIL Open Font License 1.1), renamed "Kid Reader"; see `fonts/OFL-NOTICE.txt`.

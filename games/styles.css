@@ -99,15 +99,20 @@ svg.ui { display: block; width: 100%; height: 100%; stroke: #fff; stroke-linecap
 .cards { display: grid; gap: 2.4vmin; min-height: 0; }
 .game.n4 .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); }
 .game.n6 .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); }
-.card { container-type: size; position: relative; border: .8vmin solid #fff; background: #fff; border-radius: 4.4vmin; min-height: 0; padding: 0; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow); transition: transform .12s, border-color .12s, background .2s; }
-.card:hover { transform: translateY(-.5vmin); }
-.card .pic { display: block; width: min(80cqw, 78cqh); height: min(80cqw, 78cqh); }
-.card.sel { transform: scale(1.04); border-color: #3fc46a; background: #f2fff4; box-shadow: 0 0 0 1.2vmin rgba(63,196,106,.35), var(--shadow); }
-.chk { display: none; position: absolute; right: 3cqw; bottom: 3cqh; width: min(30cqw, 34cqh); height: min(30cqw, 34cqh); border-radius: 50%; background: #3fc46a; padding: 6cqh; box-shadow: 0 .8cqh 0 #25963f; }
-.card.sel .chk { display: block; animation: pop .35s; }
-.fnd { display: none; position: absolute; top: 3cqh; right: 3cqw; width: min(26cqw, 30cqh); height: min(26cqw, 30cqh); }
-.card.found { background: #effbe9; border-color: #9be15d; }
+.card { container-type: size; position: relative; border: .9vmin solid #fff; background: #fff; border-radius: 4.4vmin; min-height: 0; min-width: 0; padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 1.1vmin 0 rgba(40,40,80,.14), var(--shadow); transition: transform .1s, box-shadow .1s, border-color .12s, background .2s; }
+/* Press-down on a real tap/click; no hover-only motion (tablets don't hover). */
+.card:active:not(.found):not(:has(.hear:active)) { transform: scale(.95) translateY(.7vmin); box-shadow: 0 .25vmin 0 rgba(40,40,80,.14), var(--shadow); }
+.card.demo-press { transform: scale(.95) translateY(.7vmin); box-shadow: 0 .25vmin 0 rgba(40,40,80,.14), var(--shadow); }
+.card .pic { display: block; width: min(80cqw, 78cqh); height: min(80cqw, 78cqh); pointer-events: none; }
+.hear { position: absolute; left: 2.4cqw; bottom: 2.4cqh; z-index: 2; box-sizing: border-box; width: max(44px, min(15cqw, 15cqh, 56px)); height: max(44px, min(15cqw, 15cqh, 56px)); border: 0; border-radius: 50%; background: #4d96ff; padding: 0; color: #fff; box-shadow: 0 3px 0 #2f6fd6, 0 0 0 2px #fff; cursor: pointer; display: grid; place-items: center; overflow: visible; }
+.hear .ui { width: 62%; height: 62%; display: block; stroke: #fff; overflow: visible; }
+.hear:active { transform: scale(.9); box-shadow: 0 1px 0 #2f6fd6, 0 0 0 2px #fff; }
+.fnd { display: none; position: absolute; top: 3cqh; right: 3cqw; width: min(26cqw, 30cqh); height: min(26cqw, 30cqh); pointer-events: none; }
+.card.found { background: #effbe9; border-color: #9be15d; cursor: default; }
 .card.found .fnd { display: block; animation: pop .5s; }
+.card.idle-pulse { animation: idlePulse 1.1s ease-in-out 2; }
+.tap-hand { position: fixed; z-index: 40; width: min(18vmin, 140px); height: min(18vmin, 140px); pointer-events: none; transform: translate(-30%, -15%); filter: drop-shadow(0 .6vmin .8vmin rgba(40,20,0,.28)); }
+.tap-hand.go { animation: handTap 2.2s ease-in-out forwards; }
 .card.glow { border-color: #ffd93d; animation: wiggle .8s ease-in-out infinite; box-shadow: 0 0 0 1.2vmin rgba(255,217,61,.75), 0 0 4vmin rgba(255,200,40,.9); }
 .card.arrow::after { content: ''; position: absolute; top: -3.4vmin; left: 50%; margin-left: -2.2vmin; border: 2.2vmin solid transparent; border-top: 3vmin solid #ff9f43; border-bottom: 0; animation: nudge .7s ease-in-out infinite; }
 .card.oops { animation: soft .6s; }
@@ -198,6 +203,14 @@ svg.ui { display: block; width: 100%; height: 100%; stroke: #fff; stroke-linecap
 @keyframes stickerIn { 0% { transform: scale(0) rotate(-40deg); opacity: 0; } 100% { transform: scale(1) rotate(-6deg); opacity: 1; } }
 @keyframes burst { 0% { transform: translate(0, 0) scale(.3) rotate(0); opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(1.1) rotate(var(--r)); opacity: 0; } }
 @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-1.2vmin); } 75% { transform: translateX(1.2vmin); } }
+@keyframes idlePulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+@keyframes handTap {
+  0% { opacity: 0; transform: translate(-10%, 45%) scale(1.08) rotate(-18deg); }
+  22% { opacity: 1; transform: translate(-30%, -15%) scale(1) rotate(-8deg); }
+  42% { transform: translate(-30%, -2%) scale(.9) rotate(-8deg); }
+  58% { transform: translate(-30%, -15%) scale(1) rotate(-8deg); }
+  100% { opacity: 0; transform: translate(-10%, 40%) scale(1) rotate(-6deg); }
+}
 /* ACC-005: grown-up setting or the device's reduce-motion preference stops movement; glow and outlines remain as the visual cue. */
 body.rm *, body.rm *::before, body.rm *::after { animation: none !important; transition: none !important; }
 body.rm .confetti { display: none; }

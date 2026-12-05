@@ -1,10 +1,13 @@
-/* Recorded clips (Samara X, Eleven v3, stability 0.4). hello stays off this pack so the spoken short name can stay correct for every player (TTS fallback). */
+/* Recorded clips (Samara X, Eleven v3, stability 0.4). The player's short name in the hub greeting is the only planned device-TTS part; it sits between the Samara clips "hi" and "pick_a_game". */
 (function (LG) {
   const A = {};
   A.cel_dup = 'audio/cel_dup.mp3';
   A.cel_great = 'audio/cel_great.mp3';
   A.cel_limit = 'audio/cel_limit.mp3';
+  A.cel_sounds = 'audio/cel_sounds.mp3';
+  A.cel_sounds_sticker = 'audio/cel_sounds_sticker.mp3';
   A.cel_sticker = 'audio/cel_sticker.mp3';
+  A.cel_unlock = 'audio/cel_unlock.mp3';
   A.coming_soon = 'audio/coming_soon.mp3';
   A.fb_ends = 'audio/fb_ends.mp3';
   A.fb_starts = 'audio/fb_starts.mp3';
@@ -20,6 +23,7 @@
   A.game_ss = 'audio/game_ss.mp3';
   A.game_sw = 'audio/game_sw.mp3';
   A.game_wb = 'audio/game_wb.mp3';
+  A.hi = 'audio/hi.mp3';
   A.hint2 = 'audio/hint2.mp3';
   A.hint3 = 'audio/hint3.mp3';
   A.hint3b = 'audio/hint3b.mp3';
@@ -71,7 +75,9 @@
   A.ph_n = 'audio/ph_n.mp3';
   A.ph_p = 'audio/ph_p.mp3';
   A.ph_s = 'audio/ph_s.mp3';
+  A.ph_sh = 'audio/ph_sh.mp3';
   A.ph_t = 'audio/ph_t.mp3';
+  A.pick_a_game = 'audio/pick_a_game.mp3';
   A.prompt_end = 'audio/prompt_end.mp3';
   A.prompt_start = 'audio/prompt_start.mp3';
   A.stories = 'audio/stories.mp3';
@@ -109,5 +115,7 @@
   A.stretch_teapot = 'audio/stretch_teapot.mp3';
   A.stretch_tent = 'audio/stretch_tent.mp3';
   A.stretch_turtle = 'audio/stretch_turtle.mp3';
+  A.tap_end = 'audio/tap_end.mp3';
+  A.tap_start = 'audio/tap_start.mp3';
   LG.audioPack = A;
 })(window.LG = window.LG || {});

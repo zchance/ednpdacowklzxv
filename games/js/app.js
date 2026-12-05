@@ -454,11 +454,12 @@
       const conf = Object.entries(miss).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, n]) => { const [mode, tgt, pic] = k.split('|'); const c = art.PICS.find(x => x.id === pic); return `<li>Picked <b>${pic}</b> (${mode === 'fin' ? 'ends with' : 'starts with'} /${mode === 'fin' ? c.fin : c.init}/) when hunting /${tgt}/ × ${n}</li>`; }).join('') || '<li>No mix-ups yet.</li>';
       const days = [...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - i); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); });
       const week = Math.round(days.reduce((s, d) => s + (p.time[d] || 0), 0) / 60), todayM = Math.round(S.usedToday(p) / 60);
-      const hist = S.db.history.filter(h => h.p === p.id).map(h => `<li>${h.d}: ${h.game && h.game !== 'sh' ? esc((D.GAMES.find(g => g.id === h.game) || { name: h.game }).name) + ' ' : ''}${esc(LG.kit.LVN[h.level] || h.level)} ${h.by === 'mastery' ? 'unlocked' : h.level === 'B' ? 'only' : 'open'} (${h.by})</li>`).join('') || '<li>No level changes yet.</li>';
+      const hist = S.db.history.filter(h => h.p === p.id).map(h => `<li>${h.d}: ${h.game && (h.game !== 'sh' || h.by === 'adult reset') ? esc((D.GAMES.find(g => g.id === h.game) || { name: h.game }).name) + ' ' : ''}${h.by === 'adult reset' ? 'reset to ' + esc(LG.kit.LVN[h.level] || h.level) + ' (' : esc(LG.kit.LVN[h.level] || h.level) + ' ' + (h.by === 'mastery' ? 'unlocked' : h.level === 'B' ? 'only' : 'open') + ' ('}${h.by})</li>`).join('') || '<li>No level changes yet.</li>';
       body = `<div class="card-a"><h3>Sound Hunt progress for ${esc(S.fullName(p))}</h3>
           <div class="table-wrap"><table><thead><tr><th>Level</th><th>Skill</th><th>Status</th><th>Items</th><th>First-try</th><th>Hints</th><th>Sessions</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
           <p class="note">Mastered = 85% first-try over at least 20 items in at least 2 sessions (LVL-003). Answers right after a hint count as practice.</p>
-          <label class="row">Sound Hunt level <select data-act="setlevel">${S.LEVELS.filter(l => D.SKILLS.some(x => x.level === l) || l === 'B').map((l, i) => `<option value="${l}" ${S.LEVELS.filter(x => p.unlocked[x]).pop() === l ? 'selected' : ''}>${i === 0 ? 'Beginner only' : 'Up to ' + LG.kit.LVN[l]}</option>`).join('')}</select></label></div>
+          <label class="row">Sound Hunt level <select data-act="setlevel">${S.LEVELS.filter(l => D.SKILLS.some(x => x.level === l) || l === 'B').map((l, i) => `<option value="${l}" ${S.LEVELS.filter(x => p.unlocked[x]).pop() === l ? 'selected' : ''}>${i === 0 ? 'Beginner only' : 'Up to ' + LG.kit.LVN[l]}</option>`).join('')}</select></label>
+          <div class="row">Start Sound Hunt over at <select data-kreset-lv="sh" aria-label="Start Sound Hunt again at">${S.LEVELS.filter(l => D.SKILLS.some(x => x.level === l) || l === 'B').map(l => `<option value="${l}" ${l === 'B' ? 'selected' : ''}>${esc(LG.kit.LVN[l] || l)}</option>`).join('')}</select> <button class="mini danger" data-act="kreset" data-g="sh">Reset level</button></div></div>
         ${LG.kit ? LG.kit.parentCard(p) : ''}
         <div class="card-a"><h3>Mix-ups to watch</h3><ul>${conf}</ul></div>
         <div class="card-a"><h3>Play time</h3><p>Today <b>${todayM} min</b> of ${p.settings.dailyMin ? p.settings.dailyMin + (p.extra[S.today()] || 0) : 'no limit'} · last 7 days <b>${week} min</b> · stickers ${p.stickers.length}/${art.STICKER_IDS.length} · stars ${p.stars}</p>
@@ -540,10 +541,27 @@
       case 'export': { const pp = S.profile(parentPid), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([S.exportJSON(pp)], { type: 'application/json' })); a.download = `learning-games-${S.shortName(pp)}-${S.today()}.json`; document.body.appendChild(a); a.click(); a.remove(); break; }
       case 'delete': confirmBox('Delete this player and all their progress? This cannot be undone.', () => { S.removeProfile(parentPid); parentPid = null; render(); }); break;
       case 'passcode': setPasscode(); break;
+      case 'kreset': case 'kreset-all': {
+        const pp = S.profile(parentPid); if (!pp) break;
+        const all = t.dataset.act === 'kreset-all', gid = t.dataset.g, lsel = document.querySelector(`[data-kreset-lv="${all ? 'all' : gid}"]`), lv = (lsel && lsel.value) || 'B';
+        const gname = id => (D.GAMES.find(g => g.id === id) || { name: id }).name, who = S.shortName(pp) + "'s";
+        const text = all ? `Reset all of ${who} games to ${LG.kit.LVN[lv]}? Her stickers and stars stay.` : `Reset ${who} ${gname(gid)} to ${LG.kit.LVN[lv]}? Her stickers and stars stay.`;
+        confirmBox(text, () => { (all ? ['sh'].concat(Object.keys(LG.kit.games).filter(id => (D.GAMES.find(g => g.id === id) || {}).play)) : [gid]).forEach(id => resetLevel(pp, id, lv)); render(); toast(all ? 'All games reset' : gname(gid) + ' reset'); }, { title: all ? 'Reset all games?' : 'Reset this game?', yes: 'Reset', danger: true });
+        break;
+      }
     }
   }
-  function confirmBox(text, yes) {
-    $ov.innerHTML = `<div class="modal"><div class="panel"><h2>Are you sure?</h2><p>${esc(text)}</p><div class="cel-btns"><button class="btn wide" data-c="no" style="--c:#4d96ff;--cd:#2f6fd6">Cancel</button><button class="btn wide" data-c="yes" style="--c:#e0525a;--cd:#b0343c">Delete</button></div></div></div>`;
+  /* Sound Hunt keeps its own levels (p.unlocked); every other game resets through the kit. */
+  function resetLevel(p, id, lv) {
+    if (id !== 'sh') return LG.kit.resetGame(p, id, lv);
+    const ix = Math.max(0, S.LEVELS.indexOf(lv));
+    S.db.items = S.db.items.filter(i => !(i.p === p.id && (i.g || 'sh') === 'sh'));
+    D.SKILLS.forEach(sk => { delete p.overrides[sk.id]; });
+    S.LEVELS.forEach((l, i) => { p.unlocked[l] = i <= ix; });
+    S.db.history.push({ p: p.id, d: S.today(), game: 'sh', level: S.LEVELS[ix], by: 'adult reset' }); S.save();
+  }
+  function confirmBox(text, yes, o = {}) {
+    $ov.innerHTML = `<div class="modal"><div class="panel ${o.danger ? 'danger-panel' : ''}" role="alertdialog" aria-label="${esc(o.title || 'Are you sure?')}"><h2>${esc(o.title || 'Are you sure?')}</h2><p>${esc(text)}</p><div class="cel-btns"><button class="btn wide" data-c="no" style="--c:#4d96ff;--cd:#2f6fd6">Cancel</button><button class="btn wide" data-c="yes" style="--c:#e0525a;--cd:#b0343c">${esc(o.yes || 'Delete')}</button></div></div></div>`;
     $ov.onclick = e => { const c = e.target.closest('[data-c]'); if (!c) return; closeModal(); if (c.dataset.c === 'yes') yes(); };
   }
   function setPasscode() {

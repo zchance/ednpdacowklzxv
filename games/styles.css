@@ -185,6 +185,8 @@ svg.ui { display: block; width: 100%; height: 100%; stroke: #fff; stroke-linecap
 .pill { padding: .3em .8em; border-radius: 99px; font-weight: 700; font-size: .9em; background: #eef2fb; white-space: nowrap; }
 .pill.mastered { background: #c9f3d4; color: #17692f; } .pill.practicing { background: #fff0b8; color: #7a5a00; }
 .mini { border: 0; border-radius: 12px; background: #e6f0ff; padding: .7em 1.1em; font-weight: 700; min-height: 44px; margin: .2em .2em .2em 0; } .mini.danger { background: #ffd9dc; color: #8a1d27; }
+.panel.danger-panel { border-top: 10px solid #e0525a; } .panel.danger-panel h2 { color: #b0343c; }
+.kreset { white-space: nowrap; } .kreset-all { margin-top: .8em; gap: .4em; flex-wrap: wrap; align-items: center; }
 .row { display: flex; align-items: center; gap: 1.2vmin; margin: .6em 0; flex-wrap: wrap; } .row.col { flex-direction: column; align-items: flex-start; }
 .row input[type=checkbox] { width: 28px; height: 28px; } select, #nick, #pname, #pnick { font-size: 1em; padding: .5em .8em; border-radius: 12px; border: 3px solid #d9e2f5; background: #fff; } #nick, #pname, #pnick { width: min(100%, 24em); }
 .av-pick { display: flex; flex-wrap: wrap; gap: 1.2vmin; } .av { width: max(64px, 10vmin); height: max(64px, 10vmin); border-radius: 50%; border: .7vmin solid #fff; background: var(--bg); padding: 1.2vmin; box-shadow: var(--shadow); } .av.on { border-color: #4d96ff; outline: .6vmin solid #bcd5ff; }

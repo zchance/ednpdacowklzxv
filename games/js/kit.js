@@ -66,12 +66,12 @@
   }
   function mastered(p, id, level) { return levelMastered(p, id, level); }
   /* highest unlocked level index (adult setting, mastery, or the starting level) */
-  function topIdx(p, id) { const g = gp(p, id); let i = g.lv != null ? g.lv : (g.K ? 1 : 0); if (p.startLevel === 'K' && !g.hold) i = Math.max(i, 1); return Math.min(i, LV.length - 1); }
+  function topIdx(p, id) { const g = gp(p, id); let i = g.lv != null ? g.lv : (g.K ? 1 : 0); if (p.startLevel === 'K' && !g.hold && g.start == null) i = Math.max(i, 1); return Math.min(i, LV.length - 1); }
   const maxIdx = id => { let m = 1; LV.forEach((l, i) => { if (hasLevel(id, l)) m = i; }); return m; };
   function unlockedLevels(p, id) { return LV.slice(0, topIdx(p, id) + 1).filter(l => hasLevel(id, l)); }
   function kUnlocked(p, id) { return topIdx(p, id) >= 1; }
   /* the level to suggest: the highest unlocked level that is not mastered yet */
-  function recLevel(p, id) { const u = unlockedLevels(p, id); return u.slice().reverse().find((l, i, a) => !levelMastered(p, id, l) && (i === a.length - 1 || levelMastered(p, id, a[i + 1]))) || u.find(l => !levelMastered(p, id, l)) || u[u.length - 1]; }
+  function recLevel(p, id) { const g = gp(p, id), all = unlockedLevels(p, id), fl = all.filter(l => LV.indexOf(l) >= (g.start || 0)), u = fl.length ? fl : all; return u.slice().reverse().find((l, i, a) => !levelMastered(p, id, l) && (i === a.length - 1 || levelMastered(p, id, a[i + 1]))) || u.find(l => !levelMastered(p, id, l)) || u[u.length - 1]; }
   /* LVL-006/010: mastering the top level unlocks the next one (never moves down by itself). Returns the level that opened, or 'done'. */
   function checkUnlock(p, id) {
     const g = gp(p, id); if (g.hold) return null;
@@ -80,6 +80,16 @@
     if (up) { g.lv = top; g.K = top >= 1; S.save(); return up; }
     if (!g.done && top === maxIdx(id) && top >= 2 && levelMastered(p, id, LV[top])) { g.done = true; S.save(); return 'done'; }
     return null;
+  }
+  /* Grown-up reset (t54u): clear one game's mastery and item history, start again at the chosen level, back on Automatic.
+     Stickers, stars, rounds and other players are left alone; the reset is written to Level history. */
+  function resetGame(p, id, level) {
+    const ix = Math.min(Math.max(0, LV.indexOf(level)), maxIdx(id)), g = gp(p, id);
+    S.db.items = S.db.items.filter(i => !(i.p === p.id && i.g === id));
+    Object.keys(p.overrides || {}).forEach(k => { if (k.startsWith(id + ':')) delete p.overrides[k]; });
+    Object.assign(g, { lv: ix, K: ix >= 1, hold: false, done: false, start: ix, fresh: true });
+    S.db.history.push({ p: p.id, d: S.today(), game: id, level: LV[ix], by: 'adult reset' }); S.save();
+    return LV[ix];
   }
   /* LVL-007/008/009: the skill to practise next, a review of a mastered skill, and whether to ease off */
   function planSkills(p, id, game, level, total) {
@@ -104,6 +114,7 @@
     const p = S.current(); if (!p || !GAMES[id]) return;
     const up = checkUnlock(p, id);
     if (up && up !== 'done') return app().levelUpScreen({ game: id, level: up, from: LV[LV.indexOf(up) - 1] });   // progress carried over from earlier play
+    const g = gp(p, id); if (g.fresh) { g.fresh = false; S.save(); return start(id, LV[g.lv || 0]); }   // first play after a grown-up reset starts at the chosen level
     if (unlockedLevels(p, id).length > 1) chooser(id); else start(id, 'B');
   }
   /* shared by every game: one button per unlocked level, the suggested one pulses */
@@ -318,9 +329,12 @@
       }).join('');
       const opt = (v, t, sel) => `<option value="${v}" ${sel ? 'selected' : ''}>${t}</option>`;
       const sel = `<select data-kgame="${id}">${opt('auto', 'Automatic (by mastery)', !g.hold)}${LV.filter(l => hasLevel(id, l)).map((l, i) => opt(l, i === 0 ? 'Beginner only' : 'Up to ' + LVN[l], g.hold && top === LV.indexOf(l))).join('')}</select>`;
-      return `<tr><td>${esc(name)}</td>${cells}<td>${g.rounds}</td><td>${sel}</td></tr>`;
+      const rs = `<select data-kreset-lv="${id}" aria-label="Start ${esc(name)} again at">${LV.filter(l => hasLevel(id, l)).map(l => opt(l, LVN[l], l === 'B')).join('')}</select> <button class="mini danger" data-act="kreset" data-g="${id}">Reset level</button>`;
+      return `<tr><td>${esc(name)}</td>${cells}<td>${g.rounds}</td><td>${sel}</td><td class="kreset">${rs}</td></tr>`;
     }).join('');
-    return `<div class="card-a"><h3>Other games</h3><div class="table-wrap"><table><thead><tr><th>Game</th>${LV.map(l => `<th>${LVN[l]} (first-try)</th>`).join('')}<th>Rounds</th><th>Level</th></tr></thead><tbody>${rows}</tbody></table></div>
+    return `<div class="card-a"><h3>Other games</h3><div class="table-wrap"><table><thead><tr><th>Game</th>${LV.map(l => `<th>${LVN[l]} (first-try)</th>`).join('')}<th>Rounds</th><th>Level</th><th>Start over</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <div class="row kreset-all">Reset all games to <select data-kreset-lv="all" aria-label="Start every game again at">${LV.map(l => `<option value="${l}" ${l === 'B' ? 'selected' : ''}>${LVN[l]}</option>`).join('')}</select> <button class="mini danger" data-act="kreset-all">Reset all games</button></div>
+      <p class="note">Reset clears a game's mastery and answer history and starts it again at the level you pick, back on Automatic. Stickers and stars stay. Games without that level start at their highest level.</p>
       <p class="note">A skill counts as mastered at 85% first-try over its last 30 items, with at least 20 items in at least 2 sessions. When every skill in a level is mastered the next level opens by itself and she is cheered on. Levels never move down on their own; use the setting here to move her. Earlier play carries over.</p></div>`;
   }
   $app.addEventListener('change', e => {
@@ -357,7 +371,7 @@
   LG.kit = {
     register(g) { GAMES[g.id] = g; },
     has: id => !!GAMES[id], open, start, stop, render() { if (K && K.item) draw(); },
-    numParts, moneyParts, stats, mastered, kUnlocked, gp, items, api, games: GAMES, parentCard, LV, LVN, LVC, levelChoices, unlockedLevels, recLevel, levelMastered, skillMastered, skillStat, skillsOf, checkUnlock, planSkills, hasLevel,
+    numParts, moneyParts, resetGame, stats, mastered, kUnlocked, gp, items, api, games: GAMES, parentCard, LV, LVN, LVC, levelChoices, unlockedLevels, recLevel, levelMastered, skillMastered, skillStat, skillsOf, checkUnlock, planSkills, hasLevel,
     get state() { return K; },
   };
 })(window.LG = window.LG || {});

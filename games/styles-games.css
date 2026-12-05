@@ -17,3 +17,27 @@
   .game.n3 .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .kit .k-q .qpic { width: 20vmin; height: 20vmin; }
 }
+
+/* Snack Shop */
+.k-snk .snk-board { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 2vmin; min-height: 0; }
+.k-snk .snk-tray { gap: 1.6vmin; }
+.k-snk.snk6 .snk-tray { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); }
+.k-snk.snk12 .snk-tray { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); }
+.k-snk .snk-snack .pic { width: min(70cqw, 70cqh); height: min(70cqw, 70cqh); }
+.k-snk .snk-bar { display: flex; align-items: center; justify-content: center; gap: 4vmin; }
+.snk-bag { position: relative; display: flex; align-items: center; gap: 1.4vmin; border: 0; background: #fff; border-radius: 4vmin; padding: 1.2vmin 3vmin; min-height: max(88px, 15vmin); min-width: 40vmin; box-shadow: var(--shadow); }
+.snk-bag.bump { animation: bump .35s; }
+.snk-bagart { width: max(64px, 11vmin); height: max(64px, 11vmin); flex: none; }
+.snk-in { display: flex; flex-wrap: wrap; gap: .4vmin; max-width: 30vmin; }
+.snk-in i { display: block; width: max(26px, 4.6vmin); height: max(26px, 4.6vmin); animation: pop .35s; }
+.snk-count { position: absolute; top: -1.6vmin; right: -1.6vmin; min-width: max(44px, 7vmin); height: max(44px, 7vmin); border-radius: 99px; background: #ff5a5f; color: #fff; font-size: max(24px, 4.4vmin); display: flex; align-items: center; justify-content: center; box-shadow: 0 .5vmin 0 #d93f45; }
+.snk-done.glow { animation: wiggle .8s ease-in-out infinite; box-shadow: 0 0 0 1.2vmin rgba(255,217,61,.75), 0 0 4vmin rgba(255,200,40,.9); }
+.snk-done.arrow { position: relative; }
+.k-snk .snk-order { display: flex; flex-direction: column; align-items: center; gap: 1vmin; }
+.k-snk .snk-order .dots-art { width: max(90px, 16vmin); height: max(40px, 7vmin); }
+.k-snk .snk-who { width: min(17vmin, 22vh); height: min(17vmin, 22vh); }
+@media (orientation: portrait) {
+  .k-snk.snk12 .snk-tray { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); }
+}
+.snk-done.arrow::after { content: ''; position: absolute; top: -3.4vmin; left: 50%; margin-left: -2.2vmin; border: 2.2vmin solid transparent; border-top: 3vmin solid #ff9f43; border-bottom: 0; animation: nudge .7s ease-in-out infinite; }
+.snk-snack.glow { border-color: #ffd93d; }

@@ -19,7 +19,7 @@
     { id: 'wb', name: 'Word Builder', a: '#ff9f43', b: '#e0761f' },
     { id: 'sw', name: 'Sight Word Hopscotch', a: '#9be15d', b: '#5fb82b' },
     { id: 'ss', name: 'Silly Sentences', a: '#b79bff', b: '#8458e6' },
-    { id: 'snk', name: 'Snack Shop Counting', a: '#ff6f6f', b: '#d93f45' },
+    { id: 'snk', name: 'Snack Shop Counting', a: '#ff6f6f', b: '#d93f45', play: true },
     { id: 'nlr', name: 'Number Line Race', a: '#2ec4b6', b: '#1a9488' },
     { id: 'mt', name: 'Make Ten', a: '#ffd23d', b: '#e0a800' },
     { id: 'cd', name: 'Clock Detective', a: '#6fa8ff', b: '#4a74d9' },

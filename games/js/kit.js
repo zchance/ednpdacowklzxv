@@ -196,7 +196,7 @@
     if (K.hint === 1) { setCap(it.caption); pulse('.k-target'); p = say(it.prompt); }
     else if (K.hint === 2) {
       if (target) target.classList.add('glow');
-      setCap(it.hint2Caption || 'Look at the one that wiggles!'); p = say([{ k: 'hint_one', t: 'Look at the one that wiggles.' }].concat(it.hint2 || []));
+      setCap(it.hint2Caption || 'Look at the one that wiggles!'); p = say(it.hint2Replace || [{ k: 'hint_one', t: 'Look at the one that wiggles.' }].concat(it.hint2 || []));
     } else {
       if (target) target.classList.add('glow', 'arrow');
       setCap(it.hint3Caption || 'This one! Can you tap it?');

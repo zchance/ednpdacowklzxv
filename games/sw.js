@@ -1,5 +1,5 @@
 /* Offline support: precache the app shell, then stale-while-revalidate. Bump VERSION when you change files. */
-const VERSION = 'pip-v8';
+const VERSION = 'pip-v9';
 const FILES = ['./', 'index.html', 'audio/cel_dup.mp3', 'audio/cel_great.mp3', 'audio/cel_limit.mp3', 'audio/cel_new_sticker.mp3',
   'audio/cel_sounds.mp3', 'audio/cel_sounds_sticker.mp3', 'audio/cel_sticker.mp3', 'audio/cel_unlock.mp3', 'audio/coming_soon.mp3',
   'audio/fb_ends.mp3', 'audio/fb_starts.mp3', 'audio/fb_try.mp3', 'audio/fb_yes.mp3', 'audio/game_cd.mp3', 'audio/game_mt.mp3',
@@ -16,10 +16,15 @@ const FILES = ['./', 'index.html', 'audio/cel_dup.mp3', 'audio/cel_great.mp3', '
   'audio/name_pear.mp3', 'audio/name_pen.mp3', 'audio/name_pig.mp3', 'audio/name_pizza.mp3', 'audio/name_sailboat.mp3',
   'audio/name_snail.mp3', 'audio/name_snake.mp3', 'audio/name_sock.mp3', 'audio/name_spoon.mp3', 'audio/name_star.mp3',
   'audio/name_sun.mp3', 'audio/name_teapot.mp3', 'audio/name_tent.mp3', 'audio/name_tree.mp3', 'audio/name_truck.mp3',
-  'audio/name_turtle.mp3', 'audio/name_van.mp3', 'audio/ok.mp3', 'audio/ph_b.mp3', 'audio/ph_d.mp3', 'audio/ph_f.mp3',
-  'audio/ph_g.mp3', 'audio/ph_h.mp3', 'audio/ph_k.mp3', 'audio/ph_m.mp3', 'audio/ph_n.mp3', 'audio/ph_p.mp3', 'audio/ph_s.mp3',
-  'audio/ph_sh.mp3', 'audio/ph_t.mp3', 'audio/pick_a_game.mp3', 'audio/prompt_end.mp3', 'audio/prompt_start.mp3',
-  'audio/rt_how.mp3', 'audio/rt_no.mp3', 'audio/rt_prompt.mp3', 'audio/rt_rhyme.mp3', 'audio/spy_circle.mp3',
+  'audio/name_turtle.mp3', 'audio/name_van.mp3', 'audio/num_1.mp3', 'audio/num_10.mp3', 'audio/num_2.mp3', 'audio/num_3.mp3',
+  'audio/num_4.mp3', 'audio/num_5.mp3', 'audio/num_6.mp3', 'audio/num_7.mp3', 'audio/num_8.mp3', 'audio/num_9.mp3', 'audio/ok.mp3',
+  'audio/ph_b.mp3', 'audio/ph_d.mp3', 'audio/ph_f.mp3', 'audio/ph_g.mp3', 'audio/ph_h.mp3', 'audio/ph_k.mp3', 'audio/ph_m.mp3',
+  'audio/ph_n.mp3', 'audio/ph_p.mp3', 'audio/ph_s.mp3', 'audio/ph_sh.mp3', 'audio/ph_t.mp3', 'audio/pick_a_game.mp3',
+  'audio/prompt_end.mp3', 'audio/prompt_start.mp3', 'audio/rt_how.mp3', 'audio/rt_no.mp3', 'audio/rt_prompt.mp3',
+  'audio/rt_rhyme.mp3', 'audio/snk_again.mp3', 'audio/snk_apples.mp3', 'audio/snk_cookies.mp3', 'audio/snk_cupcakes.mp3',
+  'audio/snk_have_10.mp3', 'audio/snk_have_2.mp3', 'audio/snk_have_3.mp3', 'audio/snk_have_4.mp3', 'audio/snk_have_5.mp3',
+  'audio/snk_have_6.mp3', 'audio/snk_have_7.mp3', 'audio/snk_have_8.mp3', 'audio/snk_have_9.mp3', 'audio/snk_hint.mp3',
+  'audio/snk_how.mp3', 'audio/snk_strawberries.mp3', 'audio/snk_thanks.mp3', 'audio/snk_thats.mp3', 'audio/spy_circle.mp3',
   'audio/spy_diamond.mp3', 'audio/spy_fact_circle.mp3', 'audio/spy_fact_diamond.mp3', 'audio/spy_fact_heart.mp3',
   'audio/spy_fact_hexagon.mp3', 'audio/spy_fact_oval.mp3', 'audio/spy_fact_rectangle.mp3', 'audio/spy_fact_square.mp3',
   'audio/spy_fact_star.mp3', 'audio/spy_fact_triangle.mp3', 'audio/spy_find.mp3', 'audio/spy_heart.mp3', 'audio/spy_hexagon.mp3',
@@ -34,8 +39,8 @@ const FILES = ['./', 'index.html', 'audio/cel_dup.mp3', 'audio/cel_great.mp3', '
   'audio/stretch_teapot.mp3', 'audio/stretch_tent.mp3', 'audio/stretch_turtle.mp3', 'audio/tap_end.mp3', 'audio/tap_start.mp3',
   'fonts/KidReader-Bold.woff2', 'fonts/KidReader-Regular.woff2', 'icons/icon-192.png', 'icons/icon-512.png',
   'icons/icon-maskable-512.png', 'icons/icon.svg', 'js/app.js', 'js/art-more.js', 'js/art.js', 'js/audio.js',
-  'js/audiopack-games.js', 'js/audiopack.js', 'js/data.js', 'js/games/rt.js', 'js/games/spy.js', 'js/kit.js', 'js/store.js',
-  'manifest.json', 'styles-games.css', 'styles.css'];
+  'js/audiopack-games.js', 'js/audiopack.js', 'js/data.js', 'js/games/rt.js', 'js/games/snk.js', 'js/games/spy.js', 'js/kit.js',
+  'js/store.js', 'manifest.json', 'styles-games.css', 'styles.css'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));

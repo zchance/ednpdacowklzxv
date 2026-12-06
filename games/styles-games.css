@@ -117,22 +117,38 @@
 .k-cd .card .pic { width: min(90cqw, 82cqh); height: min(90cqw, 82cqh); }
 .k-cd.cd4 .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); }
 /* Word Builder */
-.k-wb .wb-board { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 3vmin; min-height: 0; align-content: center; }
-.k-wb .wb-slots { display: flex; gap: 2vmin; justify-content: center; }
-.k-wb .wb-slot { width: min(17vmin, 20vw); height: min(21vmin, 25vw); border: .8vmin dashed #8aa4d8; border-radius: 2.4vmin; background: rgba(255,255,255,.75); display: flex; align-items: center; justify-content: center; }
-.k-wb .wb-slot b { font-family: 'Kid Reader', 'Andika', sans-serif; font-size: min(15vmin, 17vw); color: #3a2f5b; line-height: 1; }
-.k-wb .wb-slot.on { background: #fff; border-style: solid; border-color: #9be15d; }
-.k-wb .wb-slot.pre { border-color: #c8d2ee; }
-.k-wb .wb-slot.pop { animation: wbpop .4s ease-out; }
-.k-wb .wb-slot.done { border-color: #ffd93d; background: #fffbe6; }
-@keyframes wbpop { 0% { transform: scale(.7); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
-.k-wb .wb-tiles { display: flex; flex-wrap: wrap; gap: 2vmin; justify-content: center; align-content: center; }
-.k-wb .wb-tile { width: min(19vmin, 24vw); height: min(19vmin, 24vw); flex: none; }
-.k-wb .wb-tile .word { font-family: 'Kid Reader', 'Andika', sans-serif; font-size: min(60cqw, 60cqh); font-weight: 700; color: #2f6fd6; line-height: 1; }
+.k-wb .wb-board { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.4vmin; min-height: 0; min-width: 0; }
+.k-wb .wb-fpic .wb-fp { display: block; width: min(13vmin, 15vh); height: min(13vmin, 15vh); }
+.k-wb .wb-fpic svg { width: 100%; height: 100%; }
+.k-wb .wb-slotwrap { display: flex; align-items: center; justify-content: center; gap: 2vmin; max-width: 100%; }
+.k-wb .wb-slots { display: flex; gap: 1.6vmin; justify-content: center; flex-wrap: nowrap; }
+.k-wb .wb-slot { min-width: min(14vmin, 16vw); height: min(16vmin, 19vw); padding: 0 1.6vmin; border: .8vmin solid #c8d2ee; border-radius: 2.2vmin; background: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 .6vmin 0 #b9c6e8; }
+.k-wb .wb-slot .word { font-family: 'Kid Reader', 'Andika', sans-serif; font-size: min(11vmin, 13vw); color: #3a2f5b; line-height: 1; font-weight: 700; }
+.k-wb .wb-many .wb-slot { min-width: min(11vmin, 12vw); padding: 0 1.2vmin; } .k-wb .wb-many .wb-slot .word { font-size: min(8.5vmin, 10vw); }
+.k-wb .wb-longw .wb-slot .word { font-size: min(6.4vmin, 8vw); } .k-wb .wb-longw .wb-slot { padding: 0 1.6vmin; }
+.k-wb .wb-slot.gap { border-style: dashed; border-color: #8aa4d8; background: rgba(255,255,255,.7); box-shadow: none; min-width: min(9vmin, 11vw); } .k-wb .wb-slot.gap .word { color: #8aa4d8; }
+.k-wb .wb-slot.sel { border-color: #ff9f43; background: #fff6e8; box-shadow: 0 0 0 .7vmin rgba(255,159,67,.35), 0 .6vmin 0 #e0a35c; }
+.k-wb .wb-slot.bad { border-color: #ff7a7a; background: #fff0f0; animation: wbshake .45s; }
+.k-wb .wb-slot.done { border-color: #9be15d; background: #f3ffe6; }
+.k-wb .wb-slots.pop .wb-slot { animation: wbpop .4s ease-out; }
+@keyframes wbpop { 0% { transform: scale(.8); } 60% { transform: scale(1.1); } 100% { transform: scale(1); } }
+@keyframes wbshake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-.8vmin); } 75% { transform: translateX(.8vmin); } }
+.k-wb .wb-hear { width: min(8vmin, 9vw); height: min(8vmin, 9vw); flex: none; border: 0; border-radius: 50%; background: #4d96ff; box-shadow: 0 .5vmin 0 #2f6fd6; padding: 1.6vmin; cursor: pointer; }
+.k-wb .wb-hear svg { width: 100%; height: 100%; display: block; }
+.k-wb .wb-tiles { display: flex; flex-wrap: wrap; gap: 1.8vmin; justify-content: center; align-content: center; max-width: 100%; }
+.k-wb .wb-tile { width: min(16vmin, 20vw); height: min(19vmin, 23vw); flex: none; }
+.k-wb .wb-tile:has(.wb-w4), .k-wb .wb-tile:has(.wb-w5) { width: min(22vmin, 27vw); }
+.k-wb .wb-tile .pic { width: 100%; height: 100%; display: flex; align-items: flex-start; justify-content: center; padding-top: 6%; box-sizing: border-box; }
+.k-wb .wb-tile .hear { width: 34%; height: 28%; min-width: 0; padding: 4%; left: 50%; right: auto; bottom: 5%; transform: translateX(-50%); }
+.k-wb .wb-tile .hear svg { width: 100%; height: 100%; }
+.k-wb .wb-tile .word { font-family: 'Kid Reader', 'Andika', sans-serif; font-size: min(46cqw, 40cqh); font-weight: 700; color: #2f6fd6; line-height: 1; display: block; text-align: center; }
+.k-wb .wb-tile .word.wb-w4 { font-size: min(30cqw, 30cqh); } .k-wb .wb-tile .word.wb-w5 { font-size: min(22cqw, 26cqh); }
+.k-wb .wb-tile.wb-mean { width: min(36vmin, 40vw); height: min(18vmin, 22vw); } .k-wb .wb-tile.wb-mean .word { font-size: min(6vmin, 7vw); } .k-wb .wb-tile.wb-mean .pic { align-items: center; padding-top: 0; padding-bottom: 22%; }
 .k-wb .wb-tile.used { opacity: .35; pointer-events: none; }
-.k-wb .wb-tile .pic { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
-.k-wb .wb-tile .word { display: block; text-align: center; }
-.k-wb .wb-tile.found { opacity: 1; }
+.k-wb .wb-found { min-height: 5vmin; display: flex; gap: 1.6vmin; font-family: 'Kid Reader', 'Andika', sans-serif; font-size: min(5vmin, 6vw); color: #3a8a3a; }
+.kit .k-q .wb-sent { font-family: 'Kid Reader', 'Andika', sans-serif; font-size: max(20px, 3.2vmin); color: #3a2f5b; max-width: 30vmin; display: block; line-height: 1.25; }
+.kit .k-q .wb-clue { display: flex; flex-wrap: wrap; justify-content: center; max-width: 30vmin; align-items: center; gap: .6vmin 1.2vmin; font-family: 'Kid Reader', 'Andika', sans-serif; font-size: max(20px, 3.6vmin); color: #3a2f5b; } .kit .k-q .wb-clue i { font-style: normal; color: #ff9f43; }
+.k-wb.wb-homo .wb-hw, .k-wb .wb-homo .wb-hw { font-family: 'Kid Reader', 'Andika', sans-serif; font-size: min(18cqw, 30cqh); font-weight: 700; color: #3a2f5b; display: block; text-align: center; }
 /* Silly Sentences */
 .kit .k-q .ss-say b { font-family: 'Kid Reader', 'Andika', sans-serif; font-size: max(22px, 3.6vmin); color: #3a2f5b; max-width: 28vmin; display: block; line-height: 1.25; }
 .k-ss .card .pic { width: min(94cqw, 90cqh); height: min(94cqw, 90cqh); }

@@ -122,6 +122,7 @@
     let pickFrom = skill;
     const earlier = D.SKILLS.slice(0, D.SKILLS.indexOf(skill)).filter(s => S.itemsFor(p.id, s.id).length || S.skillStatus(p, s.id) === 'mastered');
     if (earlier.length && Math.random() < 0.3) pickFrom = earlier[rnd(earlier.length)];       // GEN-009: about 70/30 current vs review
+    if (pickFrom.word) return makeWordScene(pickFrom, skill);
     let target;
     const pool = pickFrom.sounds.filter(s => s !== (G && G.lastTarget));
     target = pool[rnd(pool.length)];
@@ -146,6 +147,45 @@
     const set = shuffle(matches.concat(chosen));
     return { skill, target, mode, matches: matches.map(m => m.id), model, cards: set, found: new Set(), };
   }
+
+  /* ---- word hunts (1st-3rd grade): printed words instead of pictures ---- */
+  const wclip = w => { const P = LG.audioPack; for (const p of ['wb_w_', 'name_', 'rw_', 'sw_w_', 'w_']) if (P[p + w]) return { k: p + w, t: w }; return { k: 'wb_w_' + w, t: w }; };
+  const sndParts = sc => (sc.sk.say[sc.target] || []).map(k => ({ k, t: sc.target }));
+  const wCard = id => ({ id, name: id });
+  const getCard = id => (G && G.scene && G.scene.word ? wCard(id) : art.PICS.find(x => x.id === id));
+  function makeWordScene(sk, logSkill) {
+    const targets = Object.keys(sk.pools).filter(t => t !== (G && G.lastTarget)), target = targets[rnd(targets.length)] || Object.keys(sk.pools)[0];
+    const pool = sk.pools[target], nm = pool.length >= 6 && Math.random() < .4 ? 3 : 2;
+    const matches = shuffle(pool.slice()).slice(0, nm), model = shuffle(pool.filter(x => !matches.includes(x)))[0] || matches[0];
+    let others = [];
+    Object.keys(sk.pools).forEach(t => { if (t !== target) others = others.concat(sk.pools[t]); });
+    others = others.concat(sk.hard || []).filter(w => !pool.includes(w));
+    const chosen = shuffle(Array.from(new Set(others))).slice(0, 6 - nm);
+    return { skill: logSkill, target, mode: sk.kind, word: true, sk, matches, model: wCard(model), cards: shuffle(matches.concat(chosen)).map(wCard), found: new Set() };
+  }
+  function wordPrompt(sc, withModel) {
+    const sk = sc.sk, K = sc.mode, snd = sndParts(sc); let head;
+    if (K === 'init') head = [{ k: 'prompt_start', t: 'Find things that start with' }].concat(snd);
+    else if (K === 'fin') head = [{ k: 'prompt_end', t: 'Find things that end with' }].concat(snd);
+    else if (K === 'mid') head = [{ k: 'sh_midw', t: 'Find words with the middle sound' }].concat(snd);
+    else if (K === 'syl') head = [{ k: 'sh_syl' + sc.target, t: `Find words with ${sc.target} syllables` }];
+    else if (K === 'soft') head = [{ k: sc.target === 'c' ? 'sh_softc' : 'sh_softg', t: 'Find words where the letter says' }].concat(snd);
+    else head = [{ k: 'sh_findw', t: 'Find words with the sound' }].concat(snd);
+    return withModel ? head.concat([{ k: 'like', t: 'like' }, wclip(sc.model.id)]) : head;
+  }
+  function wordCaption(sc, withModel) {
+    const lab = sc.sk.tl[sc.target], what = { init: `start with ${lab}`, fin: `end with ${lab}`, mid: `have the middle sound ${lab}`, syl: `have ${lab} syllable${lab === '1' ? '' : 's'}`, soft: `say ${lab.replace(' = ', ' like ')}`, has: `have the sound ${lab}` }[sc.mode];
+    return `Find words that ${what}${withModel ? ' like ' + sc.model.id : ''}`;
+  }
+  function wordYes(sc, id) {
+    const K = sc.mode;
+    let tail;
+    if (K === 'init') tail = [{ k: 'fb_starts', t: 'starts with' }].concat(sndParts(sc));
+    else if (K === 'fin') tail = [{ k: 'fb_ends', t: 'ends with' }].concat(sndParts(sc));
+    else if (K === 'syl') tail = [{ k: 'sh_n' + sc.target, t: 'has syllables' }];
+    else tail = [{ k: 'sh_has', t: 'has the sound' }].concat(sndParts(sc));
+    return [{ k: 'fb_yes', t: 'Yes!' }, wclip(id)].concat(tail);
+  }
   function startRound(level) {
     const p = S.current();
     G = { level, scene: null, idx: 0, stars: 0, items: 0, sel: null, hint: 0, hintReq: false, wrong: 0, lock: false, lastTarget: null, startedUnlockK: p.unlocked.K };
@@ -159,6 +199,7 @@
     drawGame(); setTimeout(() => { if (G && screen === 'game') { if (needsDemo()) runDemo(); else promptScene(true); } }, 350);
   }
   function promptParts(sc, withModel = true) {
+    if (sc.word) return wordPrompt(sc, withModel);
     const end = sc.mode === 'fin';
     const parts = [{ k: end ? 'prompt_end' : 'prompt_start', t: end ? 'Find things that end with' : 'Find things that start with' }, { k: 'ph_' + sc.target, t: D.SOUNDS[sc.target].tts }];
     if (withModel) parts.push({ k: 'like', t: 'like' }, { k: 'name_' + sc.model.id, t: sc.model.name });
@@ -166,13 +207,14 @@
   }
   function promptScene(withModel) {
     const sc = G.scene; if (!sc || screen !== 'game') return;
-    setGCap(`Find things that ${sc.mode === 'fin' ? 'end' : 'start'} with /${sc.target}/ ${withModel ? ' like ' + sc.model.name : ''}`);
+    setGCap(sc.word ? wordCaption(sc, withModel) : `Find things that ${sc.mode === 'fin' ? 'end' : 'start'} with /${sc.target}/ ${withModel ? ' like ' + sc.model.name : ''}`);
     pulse('.target'); say(promptParts(sc, withModel)).then(() => armIdle());
   }
   function setGCap(t) { const c = document.getElementById('gcap'); if (c) { c.textContent = t; } }
   function setMood(m) { const el = document.querySelector('.g-target .pip'); if (el) { el.innerHTML = art.mascot(m); el.classList.remove('hop'); void el.offsetWidth; if (m === 'cheer') el.classList.add('hop'); } }
   function pulse(sel) { const e = document.querySelector(sel); if (!e) return; e.classList.remove('pulse'); void e.offsetWidth; e.classList.add('pulse'); }
   function frame(sc) {
+    if (sc.word) return '';
     const L = (D.SOUNDS[sc.target].letters || sc.target).split(' ')[0];
     const boxes = sc.mode === 'fin' ? ['', '', L] : [L, '', ''];
     return `<span class="wframe" aria-hidden="true">${boxes.map((b, i) => `<i class="${b ? 'on' : ''}">${b}</i>`).join('')}</span>`;
@@ -180,8 +222,9 @@
   function rGame() { if (G && G.scene) drawGame(); }
   function drawGame() {
     const sc = G.scene, p = S.current();
-    const L = D.SOUNDS[sc.target].letters ? D.SOUNDS[sc.target].letters.split(' ').map(x => x).join(' ') : sc.target;
-    const letters = D.SOUNDS[sc.target].letters ? 'c k' : sc.target + ' ';
+    const SN = D.SOUNDS[sc.target] || {};
+    const L = SN.letters ? SN.letters.split(' ').map(x => x).join(' ') : sc.target;
+    const letters = SN.letters ? 'c k' : sc.target + ' ';
     $app.innerHTML = `<section class="game lvl-${G.level} n${sc.cards.length}">
       <header class="g-top">
         <button class="btn round" data-act="home" aria-label="Home" style="--c:#4d96ff;--cd:#2f6fd6">${UI.home}</button>
@@ -194,13 +237,13 @@
         <div class="bubble" id="gcap" aria-live="polite"></div>
         <button class="target" data-act="replay" aria-label="Hear the sound again">
           <span class="spk">${UI.speaker}</span>
-          <span class="tl">${esc(D.SOUNDS[sc.target].letters ? 'c k' : sc.target)}</span>
+          <span class="tl ${sc.word ? 'tlw' : ''}">${esc(sc.word ? sc.sk.tl[sc.target] : SN.letters ? 'c k' : sc.target)}</span>
           ${frame(sc)}
-          <span class="mdl" aria-hidden="true">${art.pic(sc.model.id)}</span>
+          <span class="mdl" aria-hidden="true">${sc.word ? `<span class="wh-word">${sc.model.id}</span>` : art.pic(sc.model.id)}</span>
         </button>
       </aside>
-      <div class="cards">${sc.cards.map(c => `<div class="card" role="button" tabindex="0" data-act="card" data-pic="${c.id}" data-match="${sc.matches.includes(c.id) ? 1 : 0}" aria-label="${c.name}">
-          <span class="pic">${art.pic(c.id)}</span>
+      <div class="cards">${sc.cards.map(c => `<div class="card ${sc.word ? 'wcard' : ''}" role="button" tabindex="0" data-act="card" data-pic="${c.id}" data-match="${sc.matches.includes(c.id) ? 1 : 0}" aria-label="${c.name}">
+          <span class="pic">${sc.word ? `<span class="wh-word ${c.id.length > 6 ? 'wh-long' : ''}">${c.id}</span>` : art.pic(c.id)}</span>
           <button type="button" class="hear" data-act="hear" data-pic="${c.id}" aria-label="Hear ${c.name}">${UI.speaker}</button>
           <span class="fnd">${star('#ffd93d')}</span></div>`).join('')}</div>
       <div class="tap-hand" id="tap-hand" hidden aria-hidden="true">${UI.hand}</div>
@@ -235,6 +278,7 @@
       setTimeout(() => { hand.classList.remove('go'); hand.hidden = true; }, 2300);
     }
     setMood('cheer');
+    if (sc.word) { setGCap(wordCaption(sc, true)); pulse('.target'); say(promptParts(sc, true)).then(() => { if (G && screen === 'game') { setMood('happy'); armIdle(); } }); return; }
     const end = sc.mode === 'fin';
     setGCap(`Tap the picture that ${end ? 'ends' : 'starts'} with /${sc.target}/ like ${sc.model.name}`);
     pulse('.target');
@@ -247,13 +291,13 @@
   }
   function hearCard(id) {
     if (!G || G.lock) return;
-    const c = art.PICS.find(x => x.id === id); if (!c) return;
-    clearIdle(); sfx('pop'); say({ k: 'name_' + id, t: c.name }).then(() => armIdle());
+    const c = getCard(id); if (!c) return;
+    clearIdle(); sfx('pop'); say(G.scene.word ? wclip(id) : { k: 'name_' + id, t: c.name }).then(() => armIdle());
   }
   function cardTap(id) {
-    if (!G || G.lock) return; const sc = G.scene, c = art.PICS.find(x => x.id === id), el = cardEl(id);
+    if (!G || G.lock) return; const sc = G.scene, c = getCard(id), el = cardEl(id);
     clearIdle();
-    if (sc.found.has(id)) { say({ k: 'name_' + id, t: c.name }); return; }
+    if (sc.found.has(id)) { say(sc.word ? wclip(id) : { k: 'name_' + id, t: c.name }); return; }
     confirmPick(id, c, el);
   }
   function confirmPick(id, c, el) {
@@ -266,24 +310,24 @@
       sc.found.add(id); el.classList.add('found'); G.stars++; p.stars++; S.save();
       document.getElementById('sc').textContent = G.stars; bump('.big-count');
       burst(el); sfx('ok'); setMood('cheer');
-      const txt = `Yes! ${stretch(c.name, sc.target)} ${sc.mode === 'fin' ? 'ends' : 'starts'} with ${sc.target}!`;
+      const txt = sc.word ? `Yes! ${id}!` : `Yes! ${stretch(c.name, sc.target)} ${sc.mode === 'fin' ? 'ends' : 'starts'} with ${sc.target}!`;
       setGCap(txt);
       G.hint = 0; G.hintReq = false; G.wrong = 0;
       const done = sc.found.size === sc.matches.length;
       if (!done) { setTimeout(() => { if (G && G.scene === sc) G.lock = false; }, 450); setTimeout(() => { if (G && screen === 'game') setMood('happy'); }, 1700); }
-      say([{ k: 'fb_yes', t: 'Yes!' }, { k: 'stretch_' + id, t: c.name }, { k: sc.mode === 'fin' ? 'fb_ends' : 'fb_starts', t: sc.mode === 'fin' ? 'ends with' : 'starts with' }, { k: 'ph_' + sc.target, t: D.SOUNDS[sc.target].tts }]).then(ok => {
+      say(sc.word ? wordYes(sc, id) : [{ k: 'fb_yes', t: 'Yes!' }, { k: 'stretch_' + id, t: c.name }, { k: sc.mode === 'fin' ? 'fb_ends' : 'fb_starts', t: sc.mode === 'fin' ? 'ends with' : 'starts with' }, { k: 'ph_' + sc.target, t: D.SOUNDS[sc.target].tts }]).then(ok => {
         if (!ok || screen !== 'game') return;
         if (done) sceneDone();
       });
       if (done) setTimeout(() => { if (G && G.lock && G.scene === sc) sceneDone(); }, 5200);
     } else {
       G.wrong++; sfx('soft'); el.classList.add('oops'); setTimeout(() => { if (G && G.scene === sc) G.lock = false; }, 450);
-      const other = sc.mode === 'fin' ? c.fin : c.init;
+      const other = sc.word ? null : sc.mode === 'fin' ? c.fin : c.init;
       const hasPh = !!(other && LG.audioPack['ph_' + other]);
-      setGCap(hasPh
+      setGCap(sc.word ? `${id}. Let's try another one.` : hasPh
         ? `${stretch(c.name, c.init)} ${sc.mode === 'fin' ? 'ends' : 'starts'} with ${other}. Let's find ${sc.target}.`
         : `${c.name}. Let's try another one.`);
-      const wrongParts = [{ k: 'name_' + id, t: c.name }];
+      const wrongParts = [sc.word ? wclip(id) : { k: 'name_' + id, t: c.name }];
       if (hasPh) wrongParts.push({ k: sc.mode === 'fin' ? 'fb_ends' : 'fb_starts', t: sc.mode === 'fin' ? 'ends with' : 'starts with' }, { k: 'ph_' + other, t: (D.SOUNDS[other] || { tts: other }).tts });
       wrongParts.push({ k: 'fb_try', t: "Let's try another one." });
       say(wrongParts).then(ok => {
@@ -311,11 +355,11 @@
       setGCap(`Listen again: /${sc.target}/ like ${sc.model.name}`); pulse('.target'); p = say(promptParts(sc, true));
     } else if (G.hint === 2) {     // (2) two matching items wiggle or glow
       left.slice(0, 2).forEach(m => cardEl(m).classList.add('glow'));
-      setGCap('Look at the ones that wiggle!'); p = say([{ k: 'hint2', t: 'Look at the ones that wiggle.' }, { k: 'ph_' + sc.target, t: D.SOUNDS[sc.target].tts }]);
+      setGCap('Look at the ones that wiggle!'); p = say([{ k: 'hint2', t: 'Look at the ones that wiggle.' }].concat(sc.word ? sndParts(sc) : [{ k: 'ph_' + sc.target, t: D.SOUNDS[sc.target].tts }]));
     } else {                       // (3) name one match, stretch its sound, ask the learner to tap it
-      const m = art.PICS.find(x => x.id === left[0]); cardEl(m.id).classList.add('glow', 'arrow');
-      setGCap(`${stretch(m.name, sc.target)}. Can you tap it?`);
-      p = say([{ k: 'hint3', t: 'This one.' }, { k: 'stretch_' + m.id, t: m.name }, { k: 'hint3b', t: 'Can you tap it?' }]);
+      const m = getCard(left[0]); cardEl(m.id).classList.add('glow', 'arrow');
+      setGCap(sc.word ? `${m.name}. Can you tap it?` : `${stretch(m.name, sc.target)}. Can you tap it?`);
+      p = say([{ k: 'hint3', t: 'This one.' }, sc.word ? wclip(m.id) : { k: 'stretch_' + m.id, t: m.name }, { k: 'hint3b', t: 'Can you tap it?' }]);
     }
     p.then(() => { if (G && screen === 'game') { setMood('happy'); armIdle(); } });
   }

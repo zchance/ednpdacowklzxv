@@ -470,3 +470,10 @@
 .kit .k-q .rt-tw .rt-pw b { font-size: max(28px, 6vmin); }
 .kit .k-q .rt-poemq { display: block; font-family: 'Kid Reader', 'Andika', sans-serif; font-weight: 700; font-size: max(20px, 3.4vmin); color: #3a2f5b; line-height: 1.3; text-align: center; }
 .k-rt.rt-chain .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); }
+/* Sound Hunt word hunts (1st-3rd grade) */
+.card.wcard .pic { display: flex; align-items: center; justify-content: center; }
+.wh-word { font-family: 'Kid Reader', 'Andika', sans-serif; font-weight: 700; color: #3a2f5b; font-size: min(24cqw, 30cqh); line-height: 1; text-align: center; display: block; }
+.wh-word.wh-long { font-size: min(17cqw, 24cqh); }
+.mdl .wh-word { font-size: max(18px, 3.4vmin); white-space: nowrap; }
+.tl.tlw { font-size: max(40px, 10vmin); } .tl.tlw:not(:empty) { white-space: nowrap; }
+.mdl:has(.wh-word) { width: auto; height: auto; align-self: center; }

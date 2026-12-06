@@ -353,6 +353,7 @@
   A.rw_back = 'audio/rw_back.mp3';
   A.rw_bake = 'audio/rw_bake.mp3';
   A.rw_bark = 'audio/rw_bark.mp3';
+  A.rw_bead = 'audio/rw_bead.mp3';
   A.rw_beat = 'audio/rw_beat.mp3';
   A.rw_bell = 'audio/rw_bell.mp3';
   A.rw_bent = 'audio/rw_bent.mp3';
@@ -441,6 +442,7 @@
   A.rw_meat = 'audio/rw_meat.mp3';
   A.rw_met = 'audio/rw_met.mp3';
   A.rw_mill = 'audio/rw_mill.mp3';
+  A.rw_mine = 'audio/rw_mine.mp3';
   A.rw_mitten = 'audio/rw_mitten.mp3';
   A.rw_mole = 'audio/rw_mole.mp3';
   A.rw_mope = 'audio/rw_mope.mp3';

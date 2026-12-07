@@ -3,7 +3,7 @@
   const KEY = 'lg.v1';
   const D = () => LG.data;
   let db;
-  function fresh() { return { v: 1, profiles: [], items: [], current: null, passcode: null, storiesGate: false, history: [], seeded: false }; }
+  function fresh() { return { v: 1, profiles: [], items: [], current: null, passcode: null, storiesGate: false, history: [], checks: [], seeded: false }; }
   function load() { try { const r = localStorage.getItem(KEY); if (r) return Object.assign(fresh(), JSON.parse(r)); } catch (e) {} return fresh(); }
   /* Saving can fail when the browser's storage is full. Then the oldest answer records are trimmed (the newest 200 per skill are kept,
      which is far more than mastery looks at) and the save is tried again. If it still fails, saveError is set and the grown-up area says so. */
@@ -28,6 +28,7 @@
       p.settings = Object.assign({ slow: false, sfx: true, reduceMotion: false, dailyMin: 20, bigText: false, withAdult: false, moreTime: false }, p.settings || {});
       p.overrides = p.overrides || {}; p.time = p.time || {}; p.extra = p.extra || {}; p.stickers = p.stickers || [];
     });
+    d.checks = Array.isArray(d.checks) ? d.checks : [];   // results of warm-up (placement) checks, newest last
     d.mastery = Object.assign({ acc: 0, items: 20, days: 2 }, d.mastery || {});   // acc 0 = each game's own default (85%, Clock Detective 90%)
     return d;
   }
@@ -79,7 +80,7 @@
     removeProfile(id) {
       db.profiles = db.profiles.filter(p => p.id !== id);
       db.items = db.items.filter(i => i.p !== id);
-      db.history = db.history.filter(h => h.p !== id);
+      db.history = db.history.filter(h => h.p !== id); db.checks = db.checks.filter(c => c.p !== id);
       if (db.current === id) db.current = null;
       save();
     },
@@ -122,6 +123,13 @@
       if (up) save();
       return up;
     },
+    /* SKIP-028: one record per warm-up check and game. The newest 30 per player are kept. */
+    addCheck(rec) {
+      db.checks.push(rec);
+      const mine = db.checks.filter(c => c.p === rec.p); if (mine.length > 30) { const drop = new Set(mine.slice(0, mine.length - 30)); db.checks = db.checks.filter(c => !drop.has(c)); }
+      save(); return rec;
+    },
+    checksFor: (pid, g) => db.checks.filter(c => c.p === pid && (!g || c.g === g)),
     addTime(p, sec) { p.time[today()] = (p.time[today()] || 0) + sec; save(); },
     usedToday: p => p.time[today()] || 0,
     limitSec: p => (p.settings.dailyMin ? (p.settings.dailyMin + (p.extra[today()] || 0)) * 60 : Infinity),
@@ -137,19 +145,19 @@
     },
     currentBook(p) { const books = LG.art.STICKER_BOOKS, have = new Set(p.stickers), bi = books.findIndex(b => b.ids.some(id => !have.has(id))); return bi < 0 ? books.length - 1 : bi; },
     exportJSON(p) {
-      return JSON.stringify({ app: 'pips-playground', v: 1, saved: today(), profile: p, items: S.itemsFor(p.id), history: db.history.filter(h => h.p === p.id) }, null, 2);
+      return JSON.stringify({ app: 'pips-playground', v: 1, saved: today(), profile: p, items: S.itemsFor(p.id), history: db.history.filter(h => h.p === p.id), checks: db.checks.filter(c => c.p === p.id) }, null, 2);
     },
     /* Restore a player from a backup file made by exportJSON. Returns { profile, replaced } or throws an Error with a plain message. */
     readBackup(text) {
       let b; try { b = JSON.parse(text); } catch (e) { throw new Error('That file is not a backup from this app.'); }
       const p = b && b.profile;
       if (!p || typeof p !== 'object' || !p.id || !Array.isArray(b.items)) throw new Error('That file is not a backup from this app.');
-      return { profile: p, items: b.items.filter(i => i && i.p === p.id), history: (Array.isArray(b.history) ? b.history : []).filter(h => h && h.p === p.id), saved: b.saved || '' };
+      return { profile: p, items: b.items.filter(i => i && i.p === p.id), history: (Array.isArray(b.history) ? b.history : []).filter(h => h && h.p === p.id), checks: (Array.isArray(b.checks) ? b.checks : []).filter(c => c && c.p === p.id), saved: b.saved || '' };
     },
     restoreBackup(b) {
       const replaced = db.profiles.some(x => x.id === b.profile.id);
-      db.profiles = db.profiles.filter(x => x.id !== b.profile.id); db.items = db.items.filter(i => i.p !== b.profile.id); db.history = db.history.filter(h => h.p !== b.profile.id);
-      db.profiles.push(b.profile); db.items = db.items.concat(b.items); db.history = db.history.concat(b.history);
+      db.profiles = db.profiles.filter(x => x.id !== b.profile.id); db.items = db.items.filter(i => i.p !== b.profile.id); db.history = db.history.filter(h => h.p !== b.profile.id); db.checks = db.checks.filter(c => c.p !== b.profile.id);
+      db.profiles.push(b.profile); db.items = db.items.concat(b.items); db.history = db.history.concat(b.history); db.checks = db.checks.concat(b.checks || []);
       tidy(db); save(); return { profile: S.profile(b.profile.id), replaced };
     },
     get saveError() { return saveError; }, get trimmed() { return trimmed; },

@@ -3,6 +3,7 @@
    Kindergarten: she reads a short sentence herself (4 or 5 words, every word a c-v-c word or a first sight word, 4 pictures);
      Pip reads it only as the first hint. 1st to 3rd: longer sentences, questions, who/where, time words, plurals, joined sentences.
    With a grown-up alongside (Kindergarten and up) about one question in three asks her to read the sentence aloud (SS-004).
+   About once a round she builds her own sentence from card piles (Who, Did What, Where), sees and hears it, and answers one question about it.
    Every picture is built from the shared drawings, so the pictures differ only in who, what or where.
    Wrong pictures prefer words with the same first letter as the right one (cat / cow, bed / box), so looking at one letter is not enough. */
 (function (LG) {
@@ -30,12 +31,39 @@
     van: [6, 26, 88, 55], bus: [8, 26, 84, 59], jet: [8, 16, 85, 68], wig: [17, 17, 66, 75], top: [11.5, 6, 77, 84], fan: [16, 8, 68, 86], bun: [10, 26, 80, 54], sun: [1, 1, 98, 98],
     house: [8, 12, 84, 76], nest: [10, 32, 80, 58], tent: [1.5, 4, 97, 86.5], fish: [10, 11, 84, 63], fork: [30, 12, 32, 76], pear: [18, 2, 64, 88], moon: [26, 10, 64, 82], ball: [12, 12, 76, 76], cake: [10, 26, 80, 66], sock: [28.5, 12, 62, 77], star: [8, 8, 84, 80] };
   const GROUND = 91;
-  function item(pic, cx, bottom, h, z, maxW) {
+  /* IN: an open object is drawn as two layers with the animal between them, so the animal sits INSIDE it and not behind it.
+     hole = the opening, painted dark on top of the whole object (back layer); front = only what is nearer than the opening (front layer);
+     cx / w = the middle and the width of the opening, rim = how high its near edge is (the box edge is a V from 40 down to 54) (all in the 100x100 drawing) */
+  const OPEN = {
+    box: { cx: 50, w: 72, rim: 47, hole: '<path d="M14 40l36-14 36 14-36 14z" fill="#8a5a30"/>',
+      front: '<path d="M14 40l36 14 36-14v40L50 94 14 80z" fill="#d9a066"/><path d="M50 54v40" fill="none"/>',
+      shut: '<path d="M14 40l36-14 36 14v40L50 94 14 80z" fill="#d9a066"/><path d="M14 40l36-14 36 14-36 14z" fill="#e8b97f"/><path d="M50 54v40" fill="none"/><path d="M32 33l36 14" fill="none" stroke-width="2"/>' },   // shut = the box with its lid closed, for standing ON it
+    cup: { cx: 46, w: 52, rim: 35, hole: '<ellipse cx="46" cy="30" rx="26" ry="5" fill="#a9561a"/>',
+      front: `<path d="M70 40c14 0 14 26 0 26" fill="none" stroke-width="7"/><path d="M70 40c14 0 14 26 0 26" fill="none" stroke-width="3" stroke="#ff9f43"/><path d="M20 30a26 5 0 0 0 52 0l-6 54H26z" fill="#ff9f43"/>` },
+    can: { cx: 50, w: 52, rim: 30, hole: '<ellipse cx="50" cy="22" rx="26" ry="8" fill="#7d859e"/>',
+      front: '<ellipse cx="50" cy="82" rx="26" ry="8" fill="#b8bfd6"/><path d="M24 22a26 8 0 0 0 52 0v60H24z" fill="#d8dcea"/><path d="M24 36h52v32H24z" fill="#ff5a5f"/><circle class="ns" cx="50" cy="52" r="8" fill="#ffd93d"/>' },
+    net: { cx: 50, w: 56, rim: 45, hole: '<ellipse cx="50" cy="36" rx="28" ry="9" fill="#a9c4da" stroke-width="5.5"/>',
+      front: '<path d="M22 36a28 9 0 0 0 56 0c2 26-10 46-28 50-18-4-30-24-28-50z" fill="#eaf6ff"/><path d="M26 50h48M28 62h44M34 74h32M37.4 45l6.6 39M50 46v40M62.6 45l-6.6 39" stroke-width="2" opacity=".45" fill="none"/><path d="M22 36a28 9 0 0 0 56 0" fill="none" stroke-width="5.5"/>' },
+  };
+  const shutOf = b => (OPEN[b] && OPEN[b].shut ? 'shut' : undefined);   // what an animal stands ON is closed, so ON never looks like IN
+  function item(pic, cx, bottom, h, z, maxW, part) {
     const [x, y, w, hh] = BB[pic], ar = (w + 4) / (hh + 4);
     let H = h, W = H * ar; if (W > maxW) { H = maxW / ar; W = maxW; }
-    const svg = LG.art.pic(pic).replace(/<path class="ns"[^>]*\/>/g, '').replace(/<path d="M\d+ \d+q\d+-6 \d+ 0t[^"]*"[^>]*stroke="#4d96ff"[^>]*\/>/g, '').replace('viewBox="0 0 100 100"', `viewBox="${x - 2} ${y - 2} ${w + 4} ${hh + 4}"`);
+    const whole = LG.art.pic(pic), layer = part === 'front' || part === 'shut' ? whole.slice(0, whole.indexOf('>') + 1) + OPEN[pic][part] + '</svg>' : part === 'back' ? whole.replace('</svg>', OPEN[pic].hole + '</svg>') : whole;
+    const svg = layer.replace(/<path class="ns"[^>]*\/>/g, '').replace(/<path d="M\d+ \d+q\d+-6 \d+ 0t[^"]*"[^>]*stroke="#4d96ff"[^>]*\/>/g, '').replace('viewBox="0 0 100 100"', `viewBox="${x - 2} ${y - 2} ${w + 4} ${hh + 4}"`);
     const yAt = d => (bottom - H) + (d - (y - 2)) / (hh + 4) * H;
-    return { yAt, html: `<span class="sc-i" style="left:${(cx - W / 2).toFixed(1)}%;top:${(bottom - H).toFixed(1)}%;width:${W.toFixed(1)}%;height:${H.toFixed(1)}%;z-index:${z}">${svg}</span>`, top: bottom - H, W, H };
+    const xAt = d => (cx - W / 2) + (d - (x - 2)) / (w + 4) * W, wOf = d => d / (w + 4) * W;
+    return { yAt, xAt, wOf, html: `<span class="sc-i${part ? ' sc-' + part : ''}" style="left:${(cx - W / 2).toFixed(1)}%;top:${(bottom - H).toFixed(1)}%;width:${W.toFixed(1)}%;height:${H.toFixed(1)}%;z-index:${z}">${svg}</span>`, top: bottom - H, W, H };
+  }
+  /* where everything goes when a is IN b: the back layer, the front layer, and the animal's middle, feet, height and widest width.
+     The animal is no wider than the opening, and HIDE of it is below the near edge, so most of it shows above the rim. */
+  const HIDE = 0.12;
+  function inside(a, b, sc) {
+    const O = OPEN[b], k = Math.min(sc, 1.15), bh = INH[b] || 54, h = 38 * k;
+    if (!O) { const B = item(b, 50, GROUND, bh, 2, 80), mw = Math.min(40 * k, B.W * 0.88); return { back: '', front: B.html, cx: 50, base: B.yAt(INS[b]) + 0.4 * body(a, 50, 0, h, 1, mw).H, h, mw }; }
+    const B = item(b, 50, GROUND, bh, 1, 80, 'back'), F = item(b, 50, GROUND, bh, 3, 80, 'front'), mw = Math.min(40 * k, B.wOf(O.w) * 0.94);
+    const H = body(a, 50, 0, h, 1, mw).H;
+    return { back: B.html, front: F.html, cx: B.xAt(O.cx), base: B.yAt(O.rim) + HIDE * H, h, mw, H, rim: B.yAt(O.rim), x0: B.xAt(O.cx - O.w / 2), x1: B.xAt(O.cx + O.w / 2) };
   }
   /* where an animal sits when it is IN or ON each object (y in the 100x100 drawing); INH = how tall the object is drawn when something is in it */
   const INS = { cup: 28, box: 22, boat: 42, can: 16, net: 31 }, INH = { can: 60, net: 62 };
@@ -53,12 +81,11 @@
     } else if (p === 'has') {   // the animal with a small thing in front of it ("The pig has a wig.")
       const A = item(a, flip ? 63 : 37, GROUND, 50, 1, 56), B = item(b, flip ? 21 : 79, GROUND + 1, 28, 2, 34); s = A.html + B.html;
     } else if (p === 'on') {   // fully visible, standing on top of the object, with a little shadow on it
-      const B = item(b, 50, GROUND, b === 'chair' ? 50 : 40, 1, 78), y = B.yAt(SURF[b]) + 1;
+      const B = item(b, 50, GROUND, b === 'chair' ? 50 : 40, 1, 78, shutOf(b)), y = B.yAt(SURF[b]) + 1;
       const xs = n === 1 ? [50] : n === 2 ? [34, 66] : [24, 50, 76], h = n === 1 ? 32 * sc : n === 2 ? 25 : 20, mw = n === 1 ? 40 * sc : n === 2 ? 28 : 22;
       s = B.html + xs.map(x => { const A = item(a, x, y, h, 3, mw); return `<span class="sc-shadow" style="left:${(x - A.W * 0.4).toFixed(1)}%;top:${(y - 2.2).toFixed(1)}%;width:${(A.W * 0.8).toFixed(1)}%;height:4.4%"></span>` + A.html; }).join('');
-    } else if (p === 'in') {   // behind the front of the object, only the top half peeks out
-      const B = item(b, 50, GROUND, INH[b] || 46, 2, 80), Ah = (b === 'box' ? 36 : 40) * Math.min(sc, 1.15), mw = Math.min(40 * Math.min(sc, 1.15), B.W * 0.88);
-      const A = item(a, 50, B.yAt(INS[b]) + 0.4 * item(a, 50, 0, Ah, 1, mw).H, Ah, 1, mw); s = A.html + B.html;   // 60% of the animal as drawn (wide animals are drawn shorter) shows above the rim
+    } else if (p === 'in') {   // inside the object: in front of its opening, behind its front
+      const I = inside(a, b, sc); s = I.back + item(a, I.cx, I.base, I.h, 2, I.mw).html + I.front;
     } else if (p === 'under') { const B = item(b, 50, GROUND, 66, 1, 84), xs = n === 1 ? [50] : n === 2 ? [36, 64] : [28, 50, 72], h = n === 1 ? 22 * sc : n === 2 ? 18 : 15, mw = n === 1 ? 30 * sc : n === 2 ? 24 : 20; s = B.html + xs.map(x => item(a, x, GROUND + 1, h, 3, mw).html).join(''); }
     else { const B = item(b, flip ? 68 : 32, GROUND, 44, 1, 50), A = item(a, flip ? 24 : 76, GROUND, 34 * sc, 2, Math.min(38 * sc, 44)); s = B.html + A.html; }
     return `<span class="scene${o.tm ? ' has-tm' : ''}">${o.tm ? SKY[o.tm] : ''}<span class="sc-ground"></span>${s}</span>`;
@@ -170,6 +197,7 @@
       hint2: clue.parts, hint2Caption: clue.caption, hint2Drop: true,
       hint3: S.parts, hint3Caption: `${S.text} Can you tap it?`,
       extraKeys: ['ss_r1', 'ss_t1'],
+      desc: `${silent ? 'Read' : 'Listen to'} "${S.text}" and pick the picture${mode === 'q' ? ' that says yes' : ''}`,
     };
   }
   /* "The pig is on the bed." and its longer forms (Beginner, 1st and 2nd grade) */
@@ -229,6 +257,7 @@
       hint2: q, hint2Caption: qText, hint2Drop: true,
       hint3: S.parts, hint3Caption: `${S.text} Can you tap it?`,
       extraKeys: ['ss_r1', 'ss_t1'],
+      desc: `Read "${S.text}" then: ${who ? 'who is it about?' : 'which place?'}`,
     };
   }
 
@@ -262,6 +291,7 @@
       hint2: say(s1).parts, hint2Caption: 'Listen to the first part.', hint2Drop: true,
       hint3: parts, hint3Caption: `${text} Can you tap it?`,
       extraKeys: ['ss_r1', 'ss_t1'],
+      desc: `Read "${text}" and pick the picture that shows both parts`,
     };
   }
 
@@ -290,6 +320,7 @@
       hint2: [FIRST].concat(say(s1).parts), hint2Caption: 'What happened first?', hint2Drop: true,
       hint3: parts, hint3Caption: `${text} Can you tap it?`,
       extraKeys: ['ss_r1', 'ss_t1'],
+      desc: `Read "${text}" and pick the two pictures in the right order`,
     };
   }
 
@@ -312,6 +343,7 @@
       hint2Drop: true,
       hint3: S.parts, hint3Caption: `${S.text} Can you tap it?`,
       extraKeys: ['ss_r1', 'ss_t1'],
+      desc: `Look at the picture and pick the missing word in "${blank}"`,
     };
   }
 
@@ -333,13 +365,14 @@
       right: fb.right, again: fb.again,
     });
     it.read = R; it.fb = fb; it.extraKeys = ['ss_r3', 'ss_r6', 'sw_echo'];
+    it.desc = `Read "${R.text}" out loud to a grown-up`;
     return it;
   }
   /* about one question in three, never two in a row, never the first question of a round, never at Beginner */
   function wantsRead(level, c) {
     if (!c.adult || !SILENT[level] || !c.idx) return false;
     const prev = c.round && c.round.item, lastKey = c.recent.length ? c.recent[c.recent.length - 1] : '';
-    if ((prev && prev.say) || /^R\|/.test(lastKey)) return false;
+    if ((prev && prev.say) || /^[RB]\|/.test(lastKey)) return false;   // not straight after another read-aloud, nor after a sentence she built (that one is read aloud too)
     return c.rnd(2) === 0;
   }
 
@@ -365,14 +398,337 @@
     2: [{ id: 'time', label: 'Time and weather words' }, { id: 'plural', label: 'Two or three (plurals)' }, { id: 'excl', label: 'Exclamations and questions' }],
     3: [{ id: 'joined', label: 'Two sentences joined (and, but)' }, { id: 'order', label: 'First and then' }, { id: 'cloze', label: 'The word that makes sense' }],
   };
+  /* ================= Card piles (SS-001..009, SS-018) =================
+     About once a round she makes her own silly sentence. One kit item with three phases:
+       1 choose: one card from each pile (Who, Did What, Where; from 2nd grade also Describing Word and When), or the spin button
+         picks for her. Every card is a picture with a speaker. A free choice: nothing is logged and nothing is ever wrong.
+       2 the sentence: shown in full with its picture, which acts the sentence out (the reward), and read aloud word by word.
+         With a grown-up alongside (Kindergarten and up) she is asked to read it aloud first; the speaker button always reads it.
+         The heart saves it as a favourite.
+       3 one question about it, answered by choosing a picture. This is the scored part and goes through api.right / api.wrong.
+     Only skills that a who / where / which-picture question can honestly test get a build item (BUILD_Q). */
+  const ACTS = {
+    jump: { w: 'jumping', k: 'wb_w_jumping' }, sing: { w: 'singing', k: 'wb_w_singing' },
+    sleep: { w: 'sleeping', k: 'new_ss_sleeping' }, dance: { w: 'dancing', k: 'new_ss_dancing' }, spin: { w: 'spinning', k: 'new_ss_spinning' },
+  };
+  const actPart = id => ({ k: ACTS[id].k, t: ACTS[id].w });
+  /* SS-008: what cannot be drawn is never offered (no room to jump under a chair; a spin shows nothing when half of it is hidden) */
+  const NO_ACT = { in: ['spin'], under: ['jump', 'spin'] };
+  const canDo = (act, p) => !(NO_ACT[p] || []).includes(act);
+  const PILE = {
+    B: { who: ANIMALS, obj: OBJ, preps: ['on', 'in'] }, K: { who: K_AN, obj: K_OBJ, preps: ['on', 'in'] },
+    1: { who: ANIMALS, obj: OBJ, preps: P4 }, 2: { who: ANIMALS, obj: OBJ, preps: P4, more: true }, 3: { who: ANIMALS, obj: OBJ, preps: P4, more: true },
+  };
+  /* the question each skill can be asked about a built sentence. Skills that are not here never get a build item:
+     big / little, "has", question marks, plurals, joined sentences, first / then and the missing word are not in a who-did-what-where sentence. */
+  const BUILD_Q = { b_who: ['who'], b_where: ['where'], k_where: ['where'], comp: ['who', 'where'], time: ['when'] };
+  const HEAD = {
+    who: { t: 'Who', hear: [{ k: 'sw_w_who', t: 'who' }] }, act: { t: 'Did what', hear: [{ k: 'sw_w_did', t: 'did' }, { k: 'sw_w_what', t: 'what' }] },
+    where: { t: 'Where', hear: [{ k: 'sw_w_where', t: 'where' }] },
+    adj: { t: 'Describing word', hear: [ADJ.big, { k: 'sw_w_or', t: 'or' }, ADJ.little] }, when: { t: 'When', hear: [{ k: 'sw_w_when', t: 'when' }] },
+  };
+  const MAKE = { k: 'new_ss_make', t: "Let's make a silly sentence!" }, PICK = { k: 'new_ss_pick', t: 'Pick one card from each pile.' };
+  const THENCHECK = { k: 'spy_thencheck', t: 'Then tap the check.' }, SILLY = { k: 'ss_silly', t: 'Ha ha, how silly!' };
+  const WHO = { k: 'ss_who', t: 'Who' }, WHERE = { k: 'ss_where', t: 'Where is the' };
+  const bid = s => [s.a, s.act, s.p, s.b, s.adj || '', s.tm || ''].join('|');
+  /* the built sentence: its words (one group per recorded clip, so each can light up as it is said), its text and its clips */
+  function built(s) {
+    const ch = [];
+    if (s.tm) ch.push([TM[s.tm].t, TM[s.tm]]);
+    ch.push([s.tm ? 'the' : 'The', THE]);
+    if (s.adj) ch.push([s.adj, ADJ[s.adj]]);
+    ch.push([s.a, name(s.a)], ['is', IS], [ACTS[s.act].w, actPart(s.act)], [QP[s.p].t, QP[s.p]], [s.b, name(s.b)]);
+    return { words: ch.map(x => x[0]), parts: ch.map(x => x[1]), text: ch.map(x => x[0]).join(' ') + '.' };
+  }
+  const drawable = s => !!s && typeof s === 'object' && (ANIMALS.includes(s.a) || K_AN.includes(s.a)) && typeof s.act === 'string' && ACTS.hasOwnProperty(s.act)
+    && typeof s.p === 'string' && QP.hasOwnProperty(s.p) && ((OBJ[s.p] || []).includes(s.b) || (K_OBJ[s.p] || []).includes(s.b)) && canDo(s.act, s.p)
+    && (!s.adj || s.adj === 'big' || s.adj === 'little') && (!s.tm || (typeof s.tm === 'string' && TM.hasOwnProperty(s.tm)));
+
+  /* ---------- pictures: the same drawings, with the animal posed for what it is doing ----------
+     Each action has a still pose and still marks (lifted with lines, notes, lying down with Zzz, tilted with sparkles, upside down in a ring),
+     so the picture says what is happening without any movement. The big picture in phase 2 also moves (css/ss.css, .ss-live). */
+  const OWL = '@owl';
+  const SPOT = '<svg viewBox="0 0 100 100" class="ns"><circle cx="50" cy="50" r="41" fill="#fff6c8" stroke="#ff9f43" stroke-width="7" stroke-dasharray="14 10"/></svg>';
+  const FXS = {
+    jump: '<g fill="none" stroke="#8b93b5" stroke-width="5" stroke-linecap="round"><path d="M9 52v30M21 62v24M79 62v24M91 52v30"/></g>',
+    sing: '<g fill="#3a2f5b"><ellipse cx="26" cy="76" rx="11" ry="8" transform="rotate(-20 26 76)"/><ellipse cx="64" cy="64" rx="11" ry="8" transform="rotate(-20 64 64)"/></g><path d="M36 74V30l38-12v44" fill="none" stroke="#3a2f5b" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>',
+    sleep: '<g fill="none" stroke="#4d6fd6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 58h30L8 92h30" stroke-width="7"/><path d="M48 32h22L48 58h22" stroke-width="6"/><path d="M78 8h15L78 26h15" stroke-width="5"/></g>',
+    dance: '<g fill="none" stroke="#ff7ab8" stroke-width="5" stroke-linecap="round"><path d="M12 34q-9 9 0 18t0 18"/><path d="M88 34q9 9 0 18t0 18"/></g><g fill="#ffd93d"><path d="M22 6l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/><path d="M80 4l2.4 5.6 5.6 2.4-5.6 2.4L80 20l-2.4-5.6-5.6-2.4 5.6-2.4z"/></g>',
+    spin: '<g fill="none" stroke="#7a5cc4" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 38a40 40 0 0 1 66-18"/><path d="M68 16l13 5-3-14"/><path d="M86 62a40 40 0 0 1-66 18"/><path d="M32 84l-13-5 3 14"/></g>',
+  };
+  const pc = n => n.toFixed(1) + '%';
+  function fxBox(kind, cx, cy, size, z) {
+    size = Math.min(size, 96);
+    const l = Math.max(1, Math.min(99 - size, cx - size / 2)), t = Math.max(1, Math.min(99 - size, cy - size / 2));
+    return `<span class="sc-i ss-fx ss-fx-${kind}" style="left:${pc(l)};top:${pc(t)};width:${pc(size)};height:${pc(size)};z-index:${z}"><svg viewBox="0 0 100 100" class="ns">${FXS[kind]}</svg></span>`;
+  }
+  /* who stands there: an animal, the owl (on the Did What cards) or an empty dotted spot (on the Where cards) */
+  function body(a, cx, base, h, z, mw) {
+    if (a && a !== OWL) return item(a, cx, base, h, z, mw);
+    const H = a === OWL ? h : Math.min(h, mw) * 0.8, W = a === OWL ? h * 0.98 : H;
+    return { W, H, top: base - H, html: `<span class="sc-i" style="left:${pc(cx - W / 2)};top:${pc(base - H)};width:${pc(W)};height:${pc(H)};z-index:${z}">${a === OWL ? LG.art.mascot('happy') : SPOT}</span>` };
+  }
+  function posed(a, act, p, cx, base, h, z, mw) {
+    let A = body(a, cx, base, h, z, mw), tf = '', fx = '', more = '';
+    const big = Math.max(A.W, A.H), side = cx > 55 ? -1 : 1, note = Math.max(13, Math.min(24, big * 0.55));
+    if (act === 'jump') {
+      const lift = Math.max(0, Math.min(A.H * (p === 'in' ? 0.22 : 0.42), A.top - 3));
+      A = body(a, cx, base - lift, h, z, mw); fx = fxBox('jump', cx, A.top + A.H / 2, big * 1.5, z); more = `--ss-lift:${pc(lift / A.H * 100)};`;   // the moving picture comes down exactly this far
+    } else if (act === 'sing') fx = fxBox('sing', cx + side * (A.W / 2 + note * 0.3), A.top + note * 0.1, note, z);
+    else if (act === 'sleep') {
+      const lying = p !== 'in';   // in a cup or a box only the head shows: it nods to one side
+      tf = lying ? `translateY(${pc((A.H - A.W) / 2 / A.H * 100)}) rotate(90deg)` : 'rotate(24deg)';
+      fx = fxBox('sleep', cx + side * ((lying ? A.H : A.W) / 2 + note * 0.25), (lying ? base - A.W : A.top) - note * 0.35, note, z);
+    } else if (act === 'dance') { tf = 'rotate(-10deg)'; fx = fxBox('dance', cx, A.top + A.H / 2, big * 1.5, z); }
+    else if (act === 'spin') { tf = 'rotate(180deg)'; fx = fxBox('spin', cx, A.top + A.H / 2, big * 1.45, z); }
+    return { A, html: A.html.replace('class="sc-i" style="', `class="sc-i ss-who${act ? ' ss-a-' + act : ''}" style="${more}${tf ? 'transform:' + tf + ';' : ''}`) + fx };
+  }
+  /* s = { a, act, p, b, adj, tm }; the places are the ones scene() uses */
+  function actScene(s, o) {
+    o = o || {}; const sc = s.adj === 'big' ? 1.3 : s.adj === 'little' ? 0.68 : 1, flip = !!o.flip;
+    let B, I, cx = 50, base, h, mw, z = 3;
+    if (s.p === 'on') { B = item(s.b, 50, GROUND, s.b === 'chair' ? 50 : 40, 1, 78, shutOf(s.b)); base = B.yAt(SURF[s.b]) + 1; h = 32 * sc; mw = 40 * sc; }
+    else if (s.p === 'in') { I = inside(s.a, s.b, sc); cx = I.cx; base = I.base + (s.act === 'jump' && I.H ? 0.12 * I.H : 0); h = I.h; mw = I.mw; z = 2; }   // a jumper starts lower, so its feet stay inside at the top of the jump else if (s.p === 'under') { B = item(s.b, 50, GROUND, 66, 1, 84); base = GROUND + 1; h = 22 * sc; mw = 30 * sc; }
+    else { B = item(s.b, flip ? 68 : 32, GROUND, 44, 1, 50); cx = flip ? 24 : 76; base = GROUND; h = 34 * sc; mw = Math.min(38 * sc, 44); z = 2; }
+    const P = posed(s.a, s.act, s.p, cx, base, h, z, mw);
+    const sh = s.p === 'on' ? `<span class="sc-shadow" style="left:${pc(cx - P.A.W * 0.4)};top:${pc(base - 2.2)};width:${pc(P.A.W * 0.8)};height:4.4%"></span>` : '';
+    return `<span class="scene ss-act${o.live ? ' ss-live' : ''}${s.tm ? ' has-tm' : ''}">${s.tm ? SKY[s.tm] : ''}<span class="sc-ground"></span>${I ? I.back + P.html + I.front : B.html + sh + P.html}</span>`;
+  }
+  const actPic = act => `<span class="scene ss-act"><span class="sc-ground"></span>${posed(OWL, act, 'next', 50, GROUND, 52, 2, 60).html}</span>`;
+  const sizePic = adj => `<span class="scene"><span class="sc-ground"></span>${body(OWL, 50, GROUND, adj === 'big' ? 80 : 30, 1, 90).html}</span>`;
+  const skyPic = tm => `<span class="scene has-tm">${SKY[tm]}<span class="sc-ground"></span></span>`;
+  const IC = {
+    spin: '<svg viewBox="0 0 48 48" class="ss-ic" aria-hidden="true"><circle cx="24" cy="26" r="17" fill="#fff"/><path d="M24 26V9a17 17 0 0 1 17 17z" fill="#ffd93d"/><path d="M24 26h17a17 17 0 0 1-17 17z" fill="#6fcf5a"/><path d="M24 26v17A17 17 0 0 1 7 26z" fill="#ff8fc7"/><circle cx="24" cy="26" r="17" fill="none" stroke="#fff" stroke-width="3"/><circle cx="24" cy="26" r="4" fill="#3b2f63"/><path d="M19 2h10l-5 9z" fill="#3b2f63"/></svg>',
+    heart: '<svg viewBox="0 0 48 48" class="ss-ic" aria-hidden="true"><path d="M24 41C10 31 5 24 5 16.5 5 10.7 9.4 7 14.4 7c3.9 0 7.4 2.2 9.6 5.6C26.2 9.2 29.7 7 33.6 7 38.6 7 43 10.7 43 16.5 43 24 38 31 24 41z" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg>',
+    next: '<svg viewBox="0 0 48 48" class="ss-ic" aria-hidden="true"><path d="M9 24h28M26 11l13 13-13 13" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    piles: '<svg viewBox="0 0 100 60" class="ss-qpiles" aria-hidden="true"><rect x="4" y="8" width="26" height="44" rx="6" fill="#ffe9a8" stroke="#3b2f63" stroke-width="3"/><rect x="37" y="8" width="26" height="44" rx="6" fill="#ffd0e4" stroke="#3b2f63" stroke-width="3"/><rect x="70" y="8" width="26" height="44" rx="6" fill="#cfe6ff" stroke="#3b2f63" stroke-width="3"/></svg>',
+  };
+
+  /* ---------- favourites (SS-007): small plain objects made only of the fixed card words, newest first, at most 12 ---------- */
+  const FAV_MAX = 12;
+  const favList = p => { const g = p ? LG.kit.gp(p, 'ss') : null; return g && Array.isArray(g.favs) ? g.favs.filter(drawable).slice(0, FAV_MAX) : []; };
+  const isFav = (p, s) => favList(p).some(x => bid(x) === bid(s));
+  /* saves the sentence, or takes it out again when it was already saved; returns true when it is now saved */
+  function toggleFav(p, s) {
+    if (!p || !drawable(s)) return false;
+    const g = LG.kit.gp(p, 'ss'), f = { a: s.a, act: s.act, p: s.p, b: s.b, adj: s.adj || '', tm: s.tm || '' }, list = favList(p), had = list.some(x => bid(x) === bid(f));
+    g.favs = (had ? list.filter(x => bid(x) !== bid(f)) : [f].concat(list)).slice(0, FAV_MAX);
+    LG.store.save(); return !had;
+  }
+
+  /* three cards for each pile, chosen so that every combination she can pick can be drawn */
+  function makePiles(level, c) {
+    const L = PILE[level] || PILE.B, open = L.preps.filter(p => !NO_ACT[p]);
+    /* one build in three keeps to the places where every action fits, so jumping and spinning get their turn */
+    const preps = c.shuffle(c.rnd(3) === 0 ? open : L.preps), bag = {}, where = [];
+    preps.forEach(p => { bag[p] = c.shuffle(L.obj[p]); });
+    for (let i = 0; where.length < 3 && i < 12; i++) { const p = preps[i % preps.length]; if (bag[p].length) where.push(p + ':' + bag[p].pop()); }
+    const act = c.shuffle(Object.keys(ACTS).filter(a => where.every(w => canDo(a, w.split(':')[0])))).slice(0, 3);
+    const first = c.pick(L.who), rest = L.who.filter(x => x !== first);
+    const who = c.shuffle([first].concat((level === 'B' && !c.easy ? c.shuffle(rest) : byLetter(c, rest, first)).slice(0, 2)));
+    return { who, act, where: c.shuffle(where), adj: ['big', 'little'], when: c.shuffle(['night', 'morning', 'rain']) };
+  }
+
+  function buildItem(level, c, sk) {
+    const L = PILE[level] || PILE.B, UI = LG.kit.api.UI, esc = LG.kit.api.esc, qk = c.pick(BUILD_Q[sk]);
+    const piles = makePiles(level, c), shown = ['who', 'act', 'where'].concat(L.more ? ['adj', 'when'] : []);
+    const need = ['who', 'act', 'where'].concat(qk === 'when' ? ['when'] : []);   // a question about the time word needs a When card; otherwise the two extra piles are optional
+    const flip = c.rnd(2) === 1, askRead = !!c.adult && !!SILENT[level], words = level !== 'B';
+    const sel = {}; let phase = 1, spec = null, S = null, Q = null, told = false, laughed = false, tick = 0, run = 0, flag = '';
+    const CARD = {
+      who: id => ({ label: id, hear: [name(id)], html: LG.art.pic(id) }),
+      act: id => ({ label: ACTS[id].w, hear: [actPart(id)], html: actPic(id) }),
+      where: id => { const [p, b] = id.split(':'); return { label: `${QP[p].w} the ${b}`, hear: [QP[p], name(b)], html: actScene({ a: '', act: '', p, b, adj: '', tm: '' }) }; },
+      adj: id => ({ label: id, hear: [ADJ[id]], html: sizePic(id) }),
+      when: id => ({ label: TM[id].t.toLowerCase(), hear: [TM[id]], html: skyPic(id) }),
+    };
+    const ready = () => need.every(k => sel[k]);
+    const specOf = x => { const [p, b] = x.where.split(':'); return { a: x.who, act: x.act, p, b, adj: x.adj || '', tm: x.when || '' }; };
+    const mine = api => !!api.live() && api.K.item === it;
+    const alt2 = (s, ch) => Object.assign({}, s, ch);
+    /* every sentence she can make from these piles */
+    function combos() {
+      const adjs = L.more ? [''].concat(piles.adj) : [''], whens = L.more ? (need.includes('when') ? [] : ['']).concat(piles.when) : [''], out = [];
+      piles.who.forEach(who => piles.act.forEach(act => piles.where.forEach(where => adjs.forEach(adj => whens.forEach(when => out.push(specOf({ who, act, where, adj, when })))))));
+      return out;
+    }
+    /* the question about the sentence s. Every wrong picture differs from hers in one thing: the animal, the place, or the time. */
+    function ask(s) {
+      const B = built(s); let wrongs, q, qText;
+      if (qk === 'who') { wrongs = piles.who.filter(x => x !== s.a).map(x => alt2(s, { a: x })); q = [WHO, PREP[s.p], name(s.b)]; qText = `Who is ${PREP[s.p].w} the ${s.b}?`; }
+      else if (qk === 'where') {
+        const pv = c.shuffle(L.preps.filter(x => x !== s.p && L.obj[x].includes(s.b) && canDo(s.act, x)).map(x => alt2(s, { p: x })));
+        const bv = byLetter(c, L.obj[s.p].filter(x => x !== s.b), s.b).map(x => alt2(s, { b: x }));
+        wrongs = (c.easy ? bv.concat(pv) : pv.slice(0, 1).concat(bv, pv.slice(1))).slice(0, 2); q = [WHERE, name(s.a)]; qText = `Where is the ${s.a}?`;
+      } else { wrongs = c.shuffle(['night', 'morning', 'rain', ''].filter(x => x !== s.tm)).slice(0, 2).map(x => alt2(s, { tm: x })); q = [READ]; qText = READ.t; }
+      const byId = {}; [s].concat(wrongs).forEach(x => { byId[bid(x)] = x; });
+      const cards = c.shuffle([s].concat(wrongs)).map(x => ({ id: bid(x), label: built(x).text, ok: bid(x) === bid(s), html: actScene(x, { flip }) }));
+      return {
+        kind: qk, cards, answer: bid(s), prompt: q, caption: qText, text: B.text, parts: B.parts,
+        target: `<span class="ss-say"><b>${B.text}</b>${qk === 'when' ? '' : `<i>${qText}</i>`}</span>`,
+        right: () => ({ caption: `Yes! ${B.text}`, parts: [varied(RIGHT_ANY, 'r')] }),
+        wrong: card => { const W = built(byId[card.id] || s); return { caption: `${W.text} Look again.`, parts: W.parts.concat([varied(TRY_ANY, 't')]) }; },
+        hint2: B.parts, hint2Caption: 'Listen to the sentence again.', hint3: B.parts, hint3Caption: `${B.text} Can you tap it?`,
+      };
+    }
+
+    /* ----- phase 1: the piles ----- */
+    function pilesHTML() {
+      const fl = flag; flag = '';
+      const favs = favList(c.p);
+      return `<div class="ss-build ss-p1${fl}" style="--n:${shown.length}">
+        <div class="ss-piles">${shown.map(k => `<div class="ss-pile ss-pile-${k}${sel[k] ? ' has' : ''}${need.includes(k) ? '' : ' opt'}" data-pile="${k}">
+          <button type="button" class="ss-ph" data-act="ss-head" data-pile="${k}" aria-label="Hear: ${HEAD[k].t}"><span class="ss-phs">${UI.speaker}</span><b>${HEAD[k].t}</b></button>
+          ${piles[k].map(id => { const d = CARD[k](id), on = sel[k] === id; return `<div class="ss-pc${on ? ' on' : ''}" role="button" tabindex="0" data-act="ss-pick" data-pile="${k}" data-id="${id}" aria-pressed="${on}" aria-label="${esc(d.label)}"><span class="pic">${d.html}</span>${words ? `<span class="ss-lab">${esc(d.label)}</span>` : ''}<button type="button" class="hear" data-act="ss-hear" data-pile="${k}" data-id="${id}" aria-label="Hear ${esc(d.label)}">${UI.speaker}</button></div>`; }).join('')}
+        </div>`).join('')}</div>
+        <div class="ss-bar">
+          <button type="button" class="ss-rb ss-spin" data-act="ss-spin" aria-label="Spin: pick the cards for me">${IC.spin}</button>
+          <div class="ss-favs" role="group" aria-label="My sentences">${favs.map((f, i) => `<button type="button" class="ss-favb" data-act="ss-favplay" data-i="${i}" aria-label="Hear: ${esc(built(f).text)}">${actScene(f)}</button>`).join('')}</div>
+          <button type="button" class="ss-rb ss-go${ready() ? ' ready' : ''}" data-act="ss-go" aria-label="Make the sentence">${UI.check}</button>
+        </div></div>`;
+    }
+    /* ----- phase 2: the sentence, its picture, the read-aloud ----- */
+    function sentenceHTML() {
+      const n = S.words.length, saved = isFav(c.p, spec);
+      return `<div class="ss-build ss-p2">
+        <div class="ss-bigscene ss-in">${actScene(spec, { live: true, flip })}</div>
+        <div class="ss-sent${S.text.length > 34 ? ' ss-long' : ''}" aria-label="${esc(S.text)}">${S.words.map((w, i) => `<span class="ss-w">${esc(i ? w : cap(w))}${i === n - 1 ? '.' : ''}</span>`).join(' ')}</div>
+        <div class="ss-bar">
+          <button type="button" class="ss-rb ss-read" data-act="ss-read" aria-label="Hear the sentence">${UI.speaker}</button>
+          <button type="button" class="ss-rb ss-heart${saved ? ' on' : ''}" data-act="ss-fav" aria-pressed="${saved}" aria-label="Save this sentence">${IC.heart}</button>
+          ${askRead ? `<div class="say-strip" role="group" aria-label="For the grown-up"><span class="say-lab">Grown-up: was every word read correctly?</span>
+            <button type="button" class="say-btn yes" data-act="ss-heard" aria-label="Yes, go on">${UI.check}</button>
+            <button type="button" class="say-btn no" data-act="ss-again" aria-label="Not yet, read it together">${UI.again}</button></div>`
+            : `<button type="button" class="ss-rb ss-next" data-act="ss-next" aria-label="Go on to the question">${IC.next}</button>`}
+        </div></div>`;
+    }
+    const redraw = api => { const b = document.querySelector('.k-ss .ss-build'); if (b) b.outerHTML = it.board(); else api.draw(); api.setCap(it.caption); };
+    const talk = (api, parts) => { api.clearIdle(); return api.say(parts).then(ok => { if (ok && mine(api) && phase < 3) api.armIdle(); return ok; }); };
+    function choose(api, pile, id) {
+      if (!shown.includes(pile) || !piles[pile].includes(id)) return;
+      sel[pile] = !need.includes(pile) && sel[pile] === id ? null : id;   // an extra card can be put back
+      api.sfx('pop'); redraw(api);
+      const first = ready() && !told; if (first) told = true;
+      talk(api, CARD[pile](id).hear.concat(first ? [THENCHECK] : []));
+    }
+    function spin(api) {
+      shown.forEach(k => { sel[k] = c.pick(piles[k]); });
+      flag = ' ss-spun'; api.sfx('pop'); redraw(api);
+      const first = !told; told = true;
+      talk(api, shown.reduce((m, k) => m.concat(CARD[k](sel[k]).hear), []).concat(first ? [THENCHECK] : []));   // Pip names the cards the spin landed on
+    }
+    function go(api) {
+      if (!ready()) { flag = ' ss-nudge'; api.sfx('pop'); redraw(api); return talk(api, [PICK]); }
+      spec = specOf(sel); S = built(spec); phase = 2; tick++; api.K.idleN = 0;
+      api.clearIdle(); api.draw(); api.setCap(it.caption); api.setMood('cheer'); api.sfx('pop');
+      if (askRead) api.prompt(); else speak(api, false);
+    }
+    /* Pip reads the sentence, and each word lights up while it is said */
+    function speak(api, lead) {
+      const my = ++run; tick++; api.clearIdle();
+      const mark = i => document.querySelectorAll('.k-ss .ss-sent .ss-w').forEach((w, j) => w.classList.toggle('on', j === i));
+      let p = lead ? api.say([LETME]) : Promise.resolve(true);
+      S.parts.forEach((part, i) => { p = p.then(ok => { if (!ok || run !== my || phase !== 2 || !mine(api)) return false; mark(i); return api.say([part]); }); });
+      return p.then(ok => {
+        if (run !== my || phase !== 2 || !mine(api)) return;
+        mark(-1);
+        if (askRead) { if (ok) api.armIdle(); return; }
+        if (ok && !laughed) { laughed = true; return api.say([SILLY]).then(() => { if (run === my && phase === 2 && mine(api)) linger(api, 1); }); }
+        linger(api, ok ? 1 : 2);   // cut short (she asked to hear it again): wait longer before the question
+      });
+    }
+    /* she has a moment to enjoy the picture, hear it again or save it; then the question comes by itself */
+    function linger(api, times) {
+      const tk = ++tick, slow = c.p && c.p.settings && c.p.settings.moreTime ? 2 : 1;
+      setTimeout(() => { if (tick === tk && phase === 2 && mine(api)) toQuestion(api); }, 4500 * slow * (times || 1));
+    }
+    function fav(api) {
+      const saved = toggleFav(c.p, spec), b = document.querySelector('.k-ss .ss-heart');
+      api.sfx(saved ? 'ok' : 'pop'); if (b) { b.classList.toggle('on', saved); b.setAttribute('aria-pressed', String(saved)); }
+      if (!askRead) linger(api, 1);
+    }
+    function playFav(api, i) {
+      const f = favList(c.p)[i]; if (!f) return;
+      const B = built(f); api.sfx('pop'); api.setCap(B.text); talk(api, B.parts);
+    }
+    function toQuestion(api) {
+      if (phase !== 2) return;
+      phase = 3; tick++; run++; Q = ask(spec);
+      api.K.hint = 0; api.K.idleN = 0;   // the ladder for the question starts at its first step; the kit still remembers any help asked for while building
+      api.clearIdle(); api.draw(); api.setMood('happy'); api.prompt();
+    }
+
+    const P1 = () => (ready() ? [THENCHECK] : [MAKE, PICK]);
+    const it = {
+      key: 'B|' + sk + '|' + qk + '|' + piles.who.join('.') + '|' + piles.act.join('.') + '|' + piles.where.join('.'),
+      skill: sk, build: true, kind: qk, silent: !!SILENT[level],
+      extraKeys: ['ss_r1', 'ss_t1', MAKE.k, PICK.k, THENCHECK.k, SILLY.k, LETME.k, ALOUD.k],
+      get cls() { return phase === 3 ? 'ss n3' : 'ss ssb'; },
+      get cards() { return phase === 3 ? Q.cards : []; },
+      get answer() { return phase === 3 ? Q.answer : ''; },
+      get target() { return phase === 3 ? Q.target : `<span class="ss-qp">${IC.piles}</span>`; },
+      get caption() { return phase === 3 ? Q.caption : phase === 2 ? (askRead ? ALOUD.t : S.text) : ready() ? 'Now tap the check.' : `${PICK.t} Then tap the check.`; },
+      get prompt() { return phase === 3 ? Q.prompt : phase === 2 ? (askRead ? [ALOUD] : S.parts) : P1(); },
+      get promptShort() { return phase === 3 ? Q.prompt : phase === 2 ? (askRead ? [ALOUD] : S.parts) : ready() ? [THENCHECK] : [PICK]; },
+      /* the hint ladder: for the question, step 1 repeats it, step 2 takes a wrong picture away and Pip reads her sentence again, step 3 shows the picture.
+         While she is still building there is nothing to get wrong: the lightbulb says what to do and, at the last step, shows where to tap. */
+      get hint2() { return phase === 3 ? Q.hint2 : undefined; },
+      get hint2Replace() { return phase === 3 ? undefined : phase === 2 ? (askRead ? [LETME].concat(S.parts) : S.parts) : P1(); },
+      get hint2Caption() { return phase === 3 ? Q.hint2Caption : this.caption; },
+      get hint2Drop() { return phase === 3; },
+      get hint3() { return phase === 3 ? Q.hint3 : undefined; },
+      get hint3Replace() { return phase === 3 ? undefined : this.hint2Replace; },
+      get hint3Caption() { return phase === 3 ? Q.hint3Caption : this.caption; },
+      hintEl() { return phase === 3 ? LG.kit.api.el(Q.answer) : document.querySelector(phase === 2 ? '.k-ss .ss-next, .k-ss .say-btn.yes' : ready() ? '.k-ss .ss-go' : '.k-ss .ss-pile:not(.has):not(.opt)'); },
+      get desc() {
+        const tail = qk === 'who' ? 'who was in it?' : qk === 'where' ? 'which place?' : 'which picture has the right time or sky?';
+        return spec ? `Built "${built(spec).text}" then: ${tail}` : `Built a silly sentence from the card piles, then: ${tail}`;
+      },
+      board() { return phase === 3 ? `<div class="cards">${Q.cards.map(x => LG.kit.api.cardHTML(x)).join('')}</div>` : phase === 2 ? sentenceHTML() : pilesHTML(); },
+      tap(id, api) {
+        if (phase !== 3) return;
+        const cd = Q.cards.find(x => String(x.id) === String(id)), e = api.el(id); if (!cd || (e && e.classList.contains('gone'))) return;
+        if (cd.ok) api.right(e, Q.right(cd)); else api.wrong(e, Q.wrong(cd), { pic: String(id) });
+      },
+      act(a, el, api) {
+        const K = api.K; if (!K || K.item !== it || K.done || K.lock) return;
+        const d = (el && el.dataset) || {};
+        if (phase === 1) {
+          if (a === 'ss-pick') choose(api, d.pile, d.id);
+          else if (a === 'ss-hear') { if (shown.includes(d.pile) && piles[d.pile].includes(d.id)) { api.sfx('pop'); talk(api, CARD[d.pile](d.id).hear); } }
+          else if (a === 'ss-head') { if (shown.includes(d.pile)) { api.sfx('pop'); talk(api, HEAD[d.pile].hear); } }
+          else if (a === 'ss-spin') spin(api);
+          else if (a === 'ss-go') go(api);
+          else if (a === 'ss-favplay') playFav(api, +d.i);
+        } else if (phase === 2) {
+          if (a === 'ss-read') { api.sfx('pop'); speak(api, false); }
+          else if (a === 'ss-again') speak(api, true);
+          else if (a === 'ss-fav') fav(api);
+          else if (a === 'ss-next' || a === 'ss-heard') toQuestion(api);
+        }
+      },
+      /* for the checks in tools/t-ss.js */
+      pile: { piles, shown, need, askRead, combos, ask, cardOf: (k, id) => CARD[k](id), state: () => ({ phase, sel: Object.assign({}, sel), spec, sentence: S, question: Q }) },
+    };
+    return it;
+  }
+  /* About one question a round, and only one: never the first question of a round, never two in a row, never in a warm-up check.
+     Question 2 of a five-question round has one chance in four, the last question takes it if no earlier one did. */
+  function wantsBuild(level, c, sk) {
+    if (c.check || !BUILD_Q[sk] || !c.idx || (c.recent || []).some(r => /^B\|/.test(r))) return false;
+    const total = (c.round && c.round.total) || (level === 'B' || level === 'K' ? 5 : 6), left = total - c.idx;
+    return left <= 1 || c.rnd(left) === 0;
+  }
+
   const wrapScene = it => `<div class="ss-wrap"><div class="ss-bigscene">${it.scene}</div><div class="cards">${it.cards.map(c => LG.kit.api.cardHTML(c)).join('')}</div></div>`;
   LG.kit.register({
     id: 'ss', total: lv => (lv === 'B' || lv === 'K' ? 5 : 6), __scene: scene,
     __words: { K_AN, K_HAS, K_OBJ, K_NOUN, K_SIGHT, LOOK_AN, LOOK_TH },
+    __build: { make: buildItem, wants: wantsBuild, Q: BUILD_Q, ACTS: Object.keys(ACTS), canDo, built, drawable, scene: actScene, pic: scene, inside, OPEN: Object.keys(OPEN), fav: toggleFav, favs: favList, FAV_MAX },
     skills: SKILLS,
     how: silentHow,
     check(it) {
-      if (it.say) return '';
+      if (it.say || it.build) return '';
       const n = it.cards.length; if (new Set(it.cards.map(c => c.id)).size !== n) return 'duplicate card';
       if (it.cards.filter(c => c.ok).length !== 1) return 'right answers';
       if (it.cards.find(c => c.ok).id !== it.answer) return 'answer mismatch';
@@ -385,9 +741,11 @@
     },
     make(level, c) {
       const list = SKILLS[level] || SKILLS.B, sk = list.some(s => s.id === c.skill) ? c.skill : list[0].id;
+      if (wantsBuild(level, c, sk)) return buildItem(level, c, sk);
       let it = GEN[sk](level, c);
       for (let t = 0; t < 8 && c.recent.some(r => bareKey(r) === bareKey(it.key)); t++) it = GEN[sk](level, c);
-      return wantsRead(level, c) ? readItem(it) : it;
+      /* a warm-up check (c.check) gets plain one-answer picture questions only: nothing to build, nothing to read aloud */
+      return !c.check && wantsRead(level, c) ? readItem(it) : it;
     },
     board(it) { return it.scene ? wrapScene(it) : `<div class="cards">${it.cards.map(c => LG.kit.api.cardHTML(c)).join('')}</div>`; },
   });

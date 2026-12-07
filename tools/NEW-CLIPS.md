@@ -1,10 +1,31 @@
 # Spoken lines that still need recording
 
-83 lines were added after the last recording session. Until each one is recorded, the device voice says it; every other line is the recorded voice.
+102 lines were added after the last recording session. Until each one is recorded, the device voice says it; every other line is the recorded voice.
 
 To finish one: record the words, save the file as `games/audio/<key>.mp3`, and add the line `A.<key> = 'audio/<key>.mp3';` to `games/js/audiopack-games.js`. No other change is needed: a key that is in the pack plays its clip. The same lists are kept per game as JSON in `tools/new-clips/`.
 
 Some lines are sentence parts that are joined to a recorded number, word or name (for example "Say a word that rhymes with" + "cat"), so record them with a level, unfinished tone where they end mid-sentence.
+
+## Sound Hunt (5)
+
+| Key | Words |
+|---|---|
+| `new_sh_say_start` | What sound does it start with? Say the sound. |
+| `new_sh_say_end` | What sound does it end with? Say the sound. |
+| `new_sh_listen_start` | Listen to the start. |
+| `new_sh_listen_end` | Listen to the end. |
+| `new_sh_real` | Real-world hunt! Find something near you that starts with |
+
+## All games: the warm-up check (6)
+
+| Key | Words |
+|---|---|
+| `new_kit_chk_intro` | Let's go on a warm-up adventure! Just try your best. |
+| `new_kit_chk_a` | Okay! |
+| `new_kit_chk_b` | Got it! |
+| `new_kit_chk_c` | Thank you! |
+| `new_kit_chk_d` | Keep going! |
+| `new_kit_chk_done` | Great adventure! You did it! |
 
 ## Rhyme Time (1)
 
@@ -31,11 +52,16 @@ Some lines are sentence parts that are joined to a recorded number, word or name
 | `new_sw_read_s` | Read this sentence out loud. |
 | `new_sw_read_x` | Read it out loud. Make your voice match the mark at the end. |
 
-## Silly Sentences (1)
+## Silly Sentences (6)
 
 | Key | Words |
 |---|---|
 | `new_ss_aloud` | Read the sentence out loud. |
+| `new_ss_make` | Let's make a silly sentence! |
+| `new_ss_pick` | Pick one card from each pile. |
+| `new_ss_sleeping` | sleeping |
+| `new_ss_dancing` | dancing |
+| `new_ss_spinning` | spinning |
 
 ## Snack Shop Counting (12)
 
@@ -72,7 +98,7 @@ Some lines are sentence parts that are joined to a recorded number, word or name
 | `new_nlr_last` | last |
 | `new_nlr_front` | The front of the line is by the flag. |
 
-## Make Ten (5)
+## Make Ten (8)
 
 | Key | Words |
 |---|---|
@@ -81,6 +107,9 @@ Some lines are sentence parts that are joined to a recorded number, word or name
 | `new_mt_hide_lead` | dots. Some are hiding under the cup. |
 | `new_mt_hide_q` | How many are hiding? |
 | `new_mt_hide_see` | That is how many you can see. |
+| `new_mt_same` | The same three numbers go in every fact. |
+| `new_mt_rows` | Count the rows. Count how many in each row. |
+| `new_mt_groups` | Count the groups. Count how many in each group. |
 
 ## Clock Detective (7)
 

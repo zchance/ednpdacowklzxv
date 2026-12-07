@@ -3,5 +3,8 @@
   "new_mt_fdown": "Count the fingers that are down.",
   "new_mt_hide_lead": "dots. Some are hiding under the cup.",
   "new_mt_hide_q": "How many are hiding?",
-  "new_mt_hide_see": "That is how many you can see."
+  "new_mt_hide_see": "That is how many you can see.",
+  "new_mt_same": "The same three numbers go in every fact.",
+  "new_mt_rows": "Count the rows. Count how many in each row.",
+  "new_mt_groups": "Count the groups. Count how many in each group."
 }

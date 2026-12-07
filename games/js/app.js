@@ -109,7 +109,8 @@
   function setCap(t) { const c = document.getElementById('cap'); if (c) c.textContent = t; }
   function levelChooser() {
     const p = S.current(), lv = S.LEVELS.filter(l => p.unlocked[l] && D.SKILLS.some(x => x.level === l));
-    const rec = lv.slice().reverse().find((l, i, arr) => !S.levelComplete(p, l) && (i === arr.length - 1 || S.levelComplete(p, arr[i + 1]))) || lv.find(l => !S.levelComplete(p, l)) || lv[lv.length - 1];
+    const demo = (p.shPlace && p.shPlace.demo) || [], done = l => S.levelComplete(p, l) || demo.includes(l);   // a level shown in a warm-up check is not suggested again
+    const rec = lv.slice().reverse().find((l, i, arr) => !done(l) && (i === arr.length - 1 || done(arr[i + 1]))) || lv.find(l => !done(l)) || lv[lv.length - 1];
     $ov.innerHTML = `<div class="modal"><div class="panel choose" role="dialog" aria-modal="true" aria-label="Which level?"><h2>Which adventure?</h2>${LG.kit.levelChoices(lv, rec, 'data-act="level"')}
       <button class="btn round close" data-act="close-modal" aria-label="Close">${UI.x}</button></div></div>`;
   }
@@ -199,6 +200,28 @@
     else tail = [{ k: 'sh_has', t: 'has the sound' }].concat(sndParts(sc));
     return [{ k: 'fb_yes', t: 'Yes!' }, wclip(id)].concat(tail);
   }
+  /* A one-answer Sound Hunt question for the warm-up check (js/kit.js): one picture or word matches, the others do not. */
+  function shCheckItem(level, c) {
+    const sk = D.SKILLS.find(x => x.id === c.skill) || D.SKILLS.find(x => x.level === level), none = () => ({ caption: '', parts: [] });
+    let sc, cards, m, target, caption, desc;
+    if (sk.word) {
+      sc = makeWordScene(sk, sk); m = sc.matches[0];
+      const others = shuffle(sc.cards.filter(x => !sc.matches.includes(x.id))).slice(0, 3);
+      cards = shuffle([wCard(m)].concat(others)).map(x => ({ id: x.id, label: x.id, ok: x.id === m, html: `<span class="wh-word ${x.id.length > 6 ? 'wh-long' : ''}">${x.id}</span>`, hear: [wclip(x.id)] }));
+      target = `<span class="tl tlw">${esc(sk.tl[sc.target])}</span>`; caption = wordCaption(sc, true); desc = `${caption.replace(/^Find words that/, 'Which word should')} (answer: ${m})`.replace('should start', 'starts').replace('should end', 'ends').replace('should have', 'has').replace('should say', 'says');
+    } else {
+      const mode = sk.mode, B = level === 'B', tg = sk.sounds[rnd(sk.sounds.length)], end = mode === 'fin';
+      const all = end ? art.PICS : art.PICS.filter(x => x.init.length === 1), hit = x => (end ? x.fin === tg && !x.cl : x.init === tg);
+      const ms = shuffle(all.filter(hit)), model = ms[1] || ms[0];
+      const dis = shuffle(all.filter(x => !(end ? x.fin === tg : x.init === tg) && (!end || (x.init !== tg && !x.cl)) && (!B || (x.init !== CONFUSE[tg] && x.fin !== tg))));
+      const seen = new Set(), pk = []; for (const d of dis) { if (pk.length >= (B ? 2 : 3)) break; if (!seen.has(d.init)) { seen.add(d.init); pk.push(d); } }
+      m = ms[0].id; sc = { skill: sk, target: tg, mode, model, matches: [m] };
+      cards = shuffle([ms[0]].concat(pk)).map(x => ({ id: x.id, label: x.name, ok: x.id === m, html: art.pic(x.id), hear: [{ k: 'name_' + x.id, t: x.name }] }));
+      target = `<span class="tl">${esc(D.SOUNDS[tg].letters ? 'c k' : tg)}</span><span class="mdl" aria-hidden="true">${art.pic(model.id)}</span>`;
+      caption = `Find the one that ${end ? 'ends' : 'starts'} with /${tg}/ like ${model.name}`; desc = `Which picture ${end ? 'ends' : 'starts'} with /${tg}/ (answer: ${ms[0].name})`;
+    }
+    return { key: sk.id + ':' + sc.target + ':' + m, skill: sk.id, target, caption, prompt: promptParts(sc, true), cards, answer: m, right: none, wrong: none, desc };
+  }
   function startRound(level) {
     const p = S.current();
     G = { level, scene: null, idx: 0, stars: 0, items: 0, sel: null, hint: 0, hintReq: false, wrong: 0, lock: false, lastTarget: null, startedUnlockK: p.unlocked.K };
@@ -231,7 +254,7 @@
     const boxes = sc.mode === 'fin' ? ['', '', L] : [L, '', ''];
     return `<span class="wframe" aria-hidden="true">${boxes.map((b, i) => `<i class="${b ? 'on' : ''}">${b}</i>`).join('')}</span>`;
   }
-  function rGame() { if (G && G.scene) drawGame(); }
+  function rGame() { if (G && G.say) drawSay(); else if (G && G.scene) drawGame(); }
   function drawGame() {
     const sc = G.scene, p = S.current();
     const SN = D.SOUNDS[sc.target] || {};
@@ -365,7 +388,98 @@
   function sceneDone() {
     if (!G || G.sceneClosed === G.scene) return; G.sceneClosed = G.scene;
     G.idx++; clearTimeout(sceneTimer);
-    sceneTimer = setTimeout(() => { if (screen !== 'game') return; if (G.idx >= 3) endRound(); else newScene(); }, 700);
+    sceneTimer = setTimeout(() => { if (screen !== 'game') return; if (G.idx >= 3) endRound(); else if (G.idx === 2 && !G.sayDone && S.current().settings.withAdult) sayStep(); else newScene(); }, 700);
+  }
+  /* ---- Sound Hunt with a grown-up playing along (AUD-007, ROLE-006, SH-008) ----
+     Once a round, after the second hunt, there is one thing to SAY instead of tap, and the grown-up answers with the tick or the round arrow.
+     Two kinds take turns:
+       sound: Pip shows a picture and asks for its first (or last) sound; from 1st grade on she reads a word aloud instead. It is scored like any
+              other answer: the arrow is a miss and walks the hint ladder (the question again, then the word stretched, then Pip says it and she echoes).
+       real:  a real-world hunt: find something nearby that starts with the sound. A bonus: a star for the tick, the arrow skips it, nothing is scored. */
+  const SAYQ = { init: { k: 'new_sh_say_start', t: 'What sound does it start with? Say the sound.' }, fin: { k: 'new_sh_say_end', t: 'What sound does it end with? Say the sound.' } };
+  const SAYCLUE = { init: { k: 'new_sh_listen_start', t: 'Listen to the start.' }, fin: { k: 'new_sh_listen_end', t: 'Listen to the end.' } };
+  const REAL = { k: 'new_sh_real', t: 'Real-world hunt! Find something near you that starts with' }, READW = { k: 'new_sw_read_w', t: 'Read this word out loud.' };
+  function sayStep() {
+    const p = S.current(), sc = G.scene; G.sayDone = true; clearIdle();
+    const real = !sc.word && sc.mode === 'init' && (p.shSayN || 0) % 2 === 1; p.shSayN = (p.shSayN || 0) + 1; S.save();
+    let pic = sc.model;   // a picture (or word) with the sound that was not one of the answers just found
+    if (!sc.word) { const pool = shuffle(art.PICS.filter(x => (sc.mode === 'fin' ? x.fin === sc.target && !x.cl : x.init === sc.target) && !sc.matches.includes(x.id) && x.id !== sc.model.id)); pic = pool[0] || sc.model; }
+    G.say = { kind: real ? 'real' : sc.word ? 'read' : 'sound', sc, pic, hint: 0, wrong: 0, hintReq: false, lock: false, done: false };
+    drawSay(); setTimeout(() => { if (G && G.say && screen === 'game') promptSay(false); }, 350);
+  }
+  function sayParts(st) {
+    const sc = st.sc, snd = { k: 'ph_' + sc.target, t: (D.SOUNDS[sc.target] || {}).tts || sc.target };
+    if (st.kind === 'real') return [REAL, snd, { k: 'like', t: 'like' }, { k: 'name_' + sc.model.id, t: sc.model.name }];
+    if (st.kind === 'read') return [READW];
+    return [{ k: 'name_' + st.pic.id, t: st.pic.name }, SAYQ[sc.mode]];
+  }
+  function sayCaption(st) {
+    const sc = st.sc;
+    if (st.kind === 'real') return `Real-world hunt! Find something near you that starts with /${sc.target}/ like ${sc.model.name}.`;
+    if (st.kind === 'read') return 'Read this word out loud.';
+    return `${st.pic.name}. What sound does it ${sc.mode === 'fin' ? 'end' : 'start'} with? Say the sound.`;
+  }
+  function promptSay(slow) { const st = G && G.say; if (!st || screen !== 'game') return; setGCap(sayCaption(st)); pulse('.target'); return say(sayParts(st), slow ? { slow: true } : undefined); }
+  function drawSay() {
+    const st = G.say, sc = st.sc, end = sc.mode === 'fin', L = sc.word ? '' : (D.SOUNDS[sc.target].letters ? 'c or k' : sc.target);
+    const ask = st.kind === 'real' ? `Grown-up: tick when something that starts with /${sc.target}/ is found. The round arrow skips it.`
+      : st.kind === 'read' ? `Grown-up: was the word read correctly? It is "${st.pic.id}".`
+      : `Grown-up: was it the sound /${sc.target}/ (the letter ${L})? ${end ? 'The last' : 'The first'} sound of "${st.pic.name}".`;
+    const stim = st.kind === 'read' ? `<div class="say-stim">${esc(st.pic.id)}</div>` : st.kind === 'real' ? `<div class="say-stim sh-real"><b>${esc(L)}</b>${art.pic(sc.model.id)}</div>` : `<div class="say-stim">${art.pic(st.pic.id)}</div>`;
+    $app.innerHTML = `<section class="game kit say k-sh lvl-${G.level}">
+      <header class="g-top">
+        <button class="btn round" data-act="home" aria-label="Home" style="--c:#4d96ff;--cd:#2f6fd6">${UI.home}</button>
+        <div class="dots" aria-label="Progress">${[0, 1, 2].map(i => `<span class="dot ${i < G.idx ? 'done' : i === G.idx ? 'now' : ''}">${star(i < G.idx ? '#ffd93d' : '#ffffff')}</span>`).join('')}</div>
+        <div class="count big-count">${star('#ffd93d')}<b id="sc">${G.stars}</b></div>
+        ${st.kind === 'real' ? '<span class="btn round chk-nohelp" aria-hidden="true"></span>' : `<button class="btn round" data-act="sh-say-help" aria-label="Help" style="--c:#ff9f43;--cd:#d97a1a">${UI.bulb}</button>`}
+      </header>
+      <aside class="g-target">
+        <div class="pip">${art.mascot('happy')}</div>
+        <div class="bubble" id="gcap" aria-live="polite"></div>
+        <button class="target k-target" data-act="sh-say-replay" aria-label="Hear it again"><span class="spk">${UI.speaker}</span></button>
+      </aside>
+      <div class="say-board">${stim}
+        <div class="say-strip" role="group" aria-label="For the grown-up"><span class="say-lab">${esc(ask)}</span>
+          <button class="say-btn yes" data-act="sh-say-yes" aria-label="${st.kind === 'real' ? 'Found one' : 'Yes, I heard it'}">${UI.check}</button>
+          <button class="say-btn no" data-act="sh-say-no" aria-label="${st.kind === 'real' ? 'Skip' : 'Not yet, try again'}">${UI.again}</button></div></div>
+    </section>`;
+  }
+  function sayHint(requested) {
+    const st = G && G.say; if (!st || st.lock || st.done || st.kind === 'real') return; const sc = st.sc;
+    st.hint = Math.min(3, st.hint + 1); if (requested) st.hintReq = true; setMood('think'); sfx('hint');
+    if (st.hint === 1) return promptSay(true);
+    if (st.kind === 'read') {   // a word to read: the sound it is about first, then Pip reads it and she echoes
+      if (st.hint === 2) { setGCap('Look at each letter. Say the sounds, then the word.'); return say(sndParts(sc).length ? sndParts(sc) : [READW], { slow: true }); }
+      setGCap(`${st.pic.id}. Say it with me!`); return say([wclip(st.pic.id), { k: 'sw_echo', t: 'Say it with me!' }]);
+    }
+    if (st.hint === 2) { setGCap(`${stretch(st.pic.name, sc.target, sc.mode)}. Listen to the ${sc.mode === 'fin' ? 'end' : 'start'}.`); return say([{ k: 'stretch_' + st.pic.id, t: st.pic.name }, SAYCLUE[sc.mode]], { slow: true }); }
+    setGCap(`/${sc.target}/. Say it with me!`); const el = document.querySelector('.say-stim'); if (el) el.classList.add('glow');
+    return say([{ k: 'ph_' + sc.target, t: (D.SOUNDS[sc.target] || {}).tts || sc.target }, { k: 'sw_echo', t: 'Say it with me!' }]);
+  }
+  function sayAnswer(yes) {
+    const st = G && G.say; if (!st || st.lock || st.done || screen !== 'game') return; const p = S.current(), sc = st.sc;
+    const onward = () => { if (G && G.say === st) { G.say = null; newScene(); } };
+    if (st.kind === 'real') {   // the bonus hunt: a star for a find, never a miss
+      st.done = true;
+      if (!yes) return onward();
+      sfx('ok'); setMood('cheer'); G.stars++; p.stars++; S.save(); const c = document.getElementById('sc'); if (c) c.textContent = G.stars; bump('.big-count');
+      setGCap('You found one!'); let moved = false; const go = () => { if (!moved) { moved = true; onward(); } };
+      say([{ k: 'fb_yes', t: 'Yes!' }, { k: 'cel_great', t: 'Great job!' }]).then(go); setTimeout(go, 4000); return;
+    }
+    const item = { l: G.level, s: sc.skill.id, tgt: sc.target, mode: sc.mode, pic: st.pic.id, say: 1, ok: yes, ft: yes && st.hint === 0 && st.wrong === 0, h: st.hint, hr: st.hintReq };
+    if (yes) { if (st.wrong) item.w = st.wrong; } else item.a = st.wrong;
+    S.logItem(p, item); G.items++;
+    if (yes) {
+      st.done = true; sfx('ok'); setMood('cheer');
+      if (st.wrong === 0 && st.hint <= 1) { G.stars++; p.stars++; S.save(); const c = document.getElementById('sc'); if (c) c.textContent = G.stars; bump('.big-count'); }
+      setGCap(st.kind === 'read' ? `Yes! ${st.pic.id}!` : `Yes! ${stretch(st.pic.name, sc.target, sc.mode)} ${sc.mode === 'fin' ? 'ends' : 'starts'} with ${sc.target}!`);
+      let moved = false; const go = () => { if (!moved) { moved = true; onward(); } };
+      say(st.kind === 'read' ? [{ k: 'fb_yes', t: 'Yes!' }, wclip(st.pic.id)] : [{ k: 'fb_yes', t: 'Yes!' }, { k: 'stretch_' + st.pic.id, t: st.pic.name }, { k: sc.mode === 'fin' ? 'fb_ends' : 'fb_starts', t: sc.mode === 'fin' ? 'ends with' : 'starts with' }, { k: 'ph_' + sc.target, t: (D.SOUNDS[sc.target] || {}).tts || sc.target }]).then(go);
+      setTimeout(go, 6000); return;
+    }
+    st.wrong++; sfx('soft');   // "try again": the next hint step follows, exactly as after a wrong tap, and the buttons wait until Pip has said it
+    const p2 = sayHint(false) || Promise.resolve(); let over = false; const un = () => { if (!over) { over = true; st.lock = false; if (G && G.say === st) setMood('happy'); } };
+    st.lock = true; p2.then(un); setTimeout(un, 9000);
   }
   /* SH-017 hint ladder. Wrong tap or the lightbulb moves up one rung (FB-005, FB-008). */
   function nextHint(requested) {
@@ -433,22 +547,22 @@
     $app.innerHTML = `<section class="celebrate"><div class="confetti" aria-hidden="true">${confetti()}</div>
       <div class="cel-pip">${art.mascot('cheer')}</div>
       <div class="cel-main">
-        <div class="bubble">${G.unlocked ? 'Level up!' : st.dup ? 'Great job!' : 'You got a sticker!'}</div>
+        <div class="bubble">${G.check ? 'Great adventure!' : G.unlocked ? 'Level up!' : st.dup ? 'Great job!' : 'You got a sticker!'}</div>
         <div class="sticker-pop"><span class="rays"></span>${art.sticker(st.id)}</div>
         ${bookBanner}
         <div class="cel-stars">${Array.from({ length: Math.min(G.stars, 10) }, (_, i) => `<span style="--i:${i}">${star('#ffd93d')}</span>`).join('')}</div>
         ${G.unlocked ? `<div class="levelup-big">${medal(G.unlocked)}<span>${G.unlocked === 'done' ? 'Every level mastered!' : esc(LG.kit.LVN[G.unlocked]) + ' is open'}</span></div>` : ''}
-        <div class="cel-btns">${lim ? '' : G.unlocked && G.unlocked !== 'done' ? playNext(G, G.unlocked) : `<button class="btn huge" data-act="again" aria-label="Play again" style="--c:#3fc46a;--cd:#25963f">${UI.again}</button>`}
+        <div class="cel-btns">${G.check ? (G.more ? `<button class="btn huge play-next" data-act="k-chk-next" aria-label="Next adventure" style="--c:#ffb800;--cd:#d98f00"><svg viewBox="0 0 48 48" class="ui"><path d="M14 8l26 16-26 16z" fill="#fff" stroke-width="0"/></svg></button>` : '') : lim ? '' : G.unlocked && G.unlocked !== 'done' ? playNext(G, G.unlocked) : `<button class="btn huge" data-act="again" aria-label="Play again" style="--c:#3fc46a;--cd:#25963f">${UI.again}</button>`}
           <button class="btn huge" data-act="home-final" aria-label="Home" style="--c:#4d96ff;--cd:#2f6fd6">${UI.home}</button></div>
       </div></section>`;
     sfx('win'); setTimeout(() => sfx('sticker'), 600);
     const six = G.stars === 6;
-    let cel = G.mini ? [{ k: 'cel_great', t: 'Great job!' }].concat(st.dup ? [] : [{ k: 'cel_new_sticker', t: 'You got a new sticker!' }]) : [{ k: 'cel_great', t: 'Great job!' }, st.dup
+    let cel = G.check ? [{ k: 'new_kit_chk_done', t: 'Great adventure! You did it!' }].concat(st.dup ? [] : [{ k: 'cel_new_sticker', t: 'You got a new sticker!' }]) : G.mini ? [{ k: 'cel_great', t: 'Great job!' }].concat(st.dup ? [] : [{ k: 'cel_new_sticker', t: 'You got a new sticker!' }]) : [{ k: 'cel_great', t: 'Great job!' }, st.dup
       ? { k: six ? 'cel_dup' : 'cel_sounds', t: six ? 'You found six sounds!' : 'You found the sounds!' }
       : { k: six ? 'cel_sticker' : 'cel_sounds_sticker', t: six ? 'You found six sounds and got a new sticker!' : 'You found the sounds and got a new sticker!' }];
     if (st.bookDone) cel.push(st.allDone ? { k: 'book_all', t: 'You have every sticker in every book! You are amazing!' } : { k: 'cel_bookdone', t: 'You filled a whole sticker book!' }, ...(st.allDone ? [] : [{ k: 'cel_booknext', t: 'A brand new sticker book is ready!' }, { k: bk[st.nextBook].say, t: bk[st.nextBook].name }]));
     if (G.unlocked) cel = cel.concat(lvlLine(G.mini || 'sh', G.unlocked));
-    if (lim) cel.push({ k: 'cel_limit', t: "That's all for today. See you tomorrow!" });
+    if (lim && !G.check) cel.push({ k: 'cel_limit', t: "That's all for today. See you tomorrow!" });
     say(cel);
   }
 
@@ -478,7 +592,12 @@
   ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, () => { lastInput = Date.now(); }, true));
   setInterval(() => {
     if ((screen !== 'game' && screen !== 'mini') || document.hidden || Date.now() - lastInput > 90000) return; const p = S.current(); if (!p) return;
-    tickBuf++; p.time[S.today()] = (p.time[S.today()] || 0) + 1; if (tickBuf % 5 === 0) S.save();
+    tickBuf++; p.time[S.today()] = (p.time[S.today()] || 0) + 1;
+    /* PROG-005: seconds per game per day (the last 60 days are kept) */
+    const gid = screen === 'game' ? 'sh' : (LG.kit.state && LG.kit.state.id) || 'sh', gt = p.gtime = p.gtime || {};
+    if (!gt[S.today()]) { gt[S.today()] = {}; Object.keys(gt).sort().slice(0, -60).forEach(d => delete gt[d]); }
+    gt[S.today()][gid] = (gt[S.today()][gid] || 0) + 1;
+    if (tickBuf % 5 === 0) S.save();
     const left = S.limitSec(p) - S.usedToday(p), key = p.id + '|' + S.today() + '|' + (p.extra[S.today()] || 0);   // one heads-up per player, per day, per extension
     if (left <= 120 && left > 0 && warned !== key) { warned = key; toast('Almost time to finish!', 3000); say({ k: 'limit_soon', t: 'Almost time to finish. Let us finish this round.' }); }
   }, 1000);
@@ -517,7 +636,7 @@
   function closeModal() { $ov.onclick = null; $ov.innerHTML = ''; }
 
   /* ------------------------------ grown-up area ------------------------------ */
-  let parentPid = null;
+  let parentPid = null, reportGame = null;
   function pct(x) { return Math.round(x * 100) + '%'; }
   function rParent() {
     const ps = S.profiles(); if (!parentPid || !S.profile(parentPid)) parentPid = S.db.current || (ps[0] && ps[0].id);
@@ -531,7 +650,7 @@
           <td>${st.n}</td><td>${st.scored ? pct(st.acc) : '–'}</td><td>${st.hints}</td><td>${st.sessions}</td>
           <td><button class="mini" data-act="ov" data-s="${s.id}" data-v="mastered">Mark mastered</button> <button class="mini" data-act="ov" data-s="${s.id}" data-v="practicing">Needs practice</button>${ov ? ` <button class="mini" data-act="ov" data-s="${s.id}" data-v="">Clear</button>` : ''}</td></tr>`;
       }).join('');
-      const miss = {}; S.itemsFor(p.id).filter(i => !i.ok && (i.g || 'sh') === 'sh' && i.pic).forEach(i => { const key = `${i.mode}|${i.tgt}|${i.pic}`; miss[key] = (miss[key] || 0) + 1; });
+      const miss = {}; S.itemsFor(p.id).filter(i => !i.ok && (i.g || 'sh') === 'sh' && i.pic && !i.say).forEach(i => { const key = `${i.mode}|${i.tgt}|${i.pic}`; miss[key] = (miss[key] || 0) + 1; });
       const conf = Object.entries(miss).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, n]) => { const [mode, tgt, pic] = k.split('|'); const c = art.PICS.find(x => x.id === pic);   // c is a picture; the word hunts of 1st to 3rd grade have no picture, only the word
         const what = { init: 'words that start with', fin: 'words that end with', mid: 'the middle sound', has: 'the sound', syl: 'syllables:', soft: 'soft' }[mode] || '';
         return c && (mode === 'init' || mode === 'fin')
@@ -539,8 +658,8 @@
           : `<li>Picked the word <b>${esc(pic)}</b> when hunting ${what} ${esc(tgt)} × ${n}</li>`; }).join('') || '<li>No mix-ups yet.</li>';
       const days = [...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - i); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); });
       const week = Math.round(days.reduce((s, d) => s + (p.time[d] || 0), 0) / 60), todayM = Math.round(S.usedToday(p) / 60);
-      const hist = S.db.history.filter(h => h.p === p.id).map(h => h.note ? `<li>${h.d}: ${esc(h.note)}</li>` : `<li>${h.d}: ${h.game && (h.game !== 'sh' || h.by === 'adult reset') ? esc((D.GAMES.find(g => g.id === h.game) || { name: h.game }).name) + ' ' : ''}${h.by === 'adult reset' ? 'reset to ' + esc(LG.kit.LVN[h.level] || h.level) + ' (' : esc(LG.kit.LVN[h.level] || h.level) + ' ' + (h.by === 'mastery' ? 'unlocked' : h.level === 'B' ? 'only' : 'open') + ' ('}${h.by})</li>`).join('') || '<li>No level changes yet.</li>';
-      body = `<div class="card-a"><h3>Sound Hunt progress for ${esc(S.fullName(p))}</h3>
+      const hist = S.db.history.filter(h => h.p === p.id).map(h => `<li>${LG.report.histLine(h)}</li>`).join('') || '<li>No level changes yet.</li>';
+      body = `${LG.report.summaryCard(p, reportGame)}${LG.report.checkCard(p)}<div class="card-a"><h3>Sound Hunt progress for ${esc(S.fullName(p))}</h3>
           <div class="table-wrap"><table><thead><tr><th>Level</th><th>Skill</th><th>Status</th><th>Found</th><th>First-try</th><th>With a hint</th><th>Days played</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
           <p class="note">First-try means found with no hint and no wrong tap first. Finds made after a hint are practice: they count neither for nor against. The mastery numbers are under "Mastery rule" below.</p>
           <label class="row">Sound Hunt level <select data-act="setlevel"><option value="auto" ${p.shHold ? '' : 'selected'}>Automatic (by mastery)</option>${S.LEVELS.filter(l => D.SKILLS.some(x => x.level === l) || l === 'B').map((l, i) => `<option value="${l}" ${p.shHold && S.LEVELS.filter(x => p.unlocked[x]).pop() === l ? 'selected' : ''}>${i === 0 ? 'Beginner only' : 'Up to ' + LG.kit.LVN[l]}</option>`).join('')}</select></label>
@@ -589,6 +708,7 @@
     $app.innerHTML = `<section class="parent"><header class="p-top"><button class="btn round" data-act="back-profiles" aria-label="Back" style="--c:#4d96ff;--cd:#2f6fd6">${UI.back}</button><h1>New player</h1></header>
       <div class="p-body"><div class="card-a"><label class="row col">Nickname <input id="nick" maxlength="12" autocomplete="off" placeholder="A nickname, not a full name"></label>
       <p class="note">Only a nickname, a picture, and a starting level are needed (PROF-002). Using a nickname instead of a full real name is recommended (PROF-003).</p>
+      <p class="note">Not sure of the level? Create the player, then open the grown-up area and start a warm-up check: it finds the level for each game.</p>
       <div class="row col">Picture<div class="av-pick">${AV.map((a, i) => `<button class="av ${a === 'cat' ? 'on' : ''}" data-act="avpick" data-av="${a}" aria-label="${a}" style="--bg:${AV_BG[i]}">${avatarSvg(a)}</button>`).join('')}</div></div>
       <div class="row col">Start Sound Hunt at<div class="lv-pick"><button class="chip on" data-act="lvpick" data-lv="B">Beginner</button><button class="chip" data-act="lvpick" data-lv="K">Kindergarten</button></div></div>
       <button class="btn wide" data-act="create" style="--c:#3fc46a;--cd:#25963f">Create player</button></div></div></section>`;
@@ -621,6 +741,24 @@
       case 'hear': e.stopPropagation(); hearCard(t.dataset.pic); break;
       case 'card': e.stopPropagation(); cardTap(t.dataset.pic); break;
       case 'ppick': parentPid = t.dataset.id; render(); break;
+      case 'sh-say-yes': sayAnswer(true); break;
+      case 'sh-say-no': sayAnswer(false); break;
+      case 'sh-say-help': sayHint(true); break;
+      case 'sh-say-replay': promptSay(false); break;
+      case 'rep-open': { reportGame = reportGame === t.dataset.g ? null : t.dataset.g; render(); const c = document.getElementById(reportGame ? 'rep-game' : 'rep-summary'); if (c && c.scrollIntoView) c.scrollIntoView({ block: 'start' }); break; }
+      case 'rep-download': { const pp = S.profile(parentPid); if (!pp) break; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([LG.report.text(pp)], { type: 'text/plain' })); a.download = `progress-${S.shortName(pp)}-${S.today()}.txt`; document.body.appendChild(a); a.click(); a.remove(); break; }
+      case 'chk-start': {   // SKIP-001: a grown-up starts the warm-up check for one game or all of them
+        const pp = S.profile(parentPid); if (!pp) break;
+        const gsel = document.getElementById('chk-game'), lsel = document.getElementById('chk-level'), gid = (gsel && gsel.value) || 'all';
+        S.setCurrent(pp.id); G = null;
+        if (!LG.kit.startCheck(gid === 'all' ? LG.kit.checkGames() : [gid], (lsel && lsel.value) || null)) toast('That game cannot be checked yet');
+        break;
+      }
+      case 'chk-apply': {   // the grown-up accepts a level a check showed that is below the level in use
+        const pp = S.profile(parentPid); if (!pp) break; const gid = t.dataset.g, lv = t.dataset.l, nm = (D.GAMES.find(g => g.id === gid) || { name: gid }).name;
+        confirmBox(`Set ${nm} to ${LG.kit.LVN[lv]} for ${S.shortName(pp)}? Answer history, stars and stickers stay.`, () => { LG.kit.applyPlacement(pp, gid, lv, true); S.db.checks.filter(c => c.p === pp.id && c.g === gid && c.placed === lv).forEach(c => { c.applied = true; }); S.save(); render(); toast(nm + ' set to ' + LG.kit.LVN[lv]); }, { title: 'Use this level?', yes: 'Set level' });
+        break;
+      }
       case 'newplayer': nav('newplayer'); break;
       case 'back-profiles': nav('profiles'); break;
       case 'avpick': document.querySelectorAll('.av').forEach(x => x.classList.toggle('on', x === t)); rNewPlayer.st.av = t.dataset.av; break;
@@ -750,5 +888,12 @@
     G = { mini: res.game, level: res.level, stars: res.stars, sticker, unlocked: res.unlocked, levelDone: false };
     nav('celebrate', false);
   }
-  LG.app = { levelUpScreen, makeScene: (lvl) => makeScene(S.current(), lvl), nav, get G() { return G; }, get screen() { return screen; }, limitReached, wrapUp, burst, toast, finishMini };   // handy for tests
+  /* finishCheck: the end of one game's warm-up check (js/kit.js). Always a happy ending and a sticker; "more" = another game is waiting. */
+  function finishCheck(res) {
+    const p = S.current(), sticker = S.awardSticker(p);
+    G = { check: true, mini: res.game, level: null, stars: res.stars, sticker, unlocked: null, more: !!res.more };
+    nav('celebrate', false);
+  }
+  LG.app = { levelUpScreen, shCheckItem, finishCheck, makeScene: (lvl) => makeScene(S.current(), lvl), nav, get G() { return G; }, get screen() { return screen; }, limitReached, wrapUp, burst, toast, finishMini,
+    _sh: { startRound, sceneDone, sayAnswer, sayHint } };   // handy for tests
 })(window.LG = window.LG || {});

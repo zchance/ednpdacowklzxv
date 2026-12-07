@@ -2,3 +2,87 @@
 /* the sentence she reads aloud to the grown-up (SS-004): big, but small enough to stay on two or three lines */
 .k-ss .say-stim.ss-read { font-size: clamp(1.9rem, 7.2vw, 4.8rem); padding: 0 4vw; line-height: 1.3; word-spacing: .18em; }
 .k-ss .say-stim.ss-read.ss-long { font-size: clamp(1.4rem, 4.6vw, 3.2rem); }
+
+/* ---------- card piles (SS-001..009, SS-018) ---------- */
+.k-ss .ss-build { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 1.6vmin; min-height: 0; min-width: 0; width: 100%; height: 100%; }
+.k-ss .ss-qp { display: block; width: min(20vmin, 24vh); }
+.k-ss .ss-qpiles { display: block; width: 100%; height: auto; }
+
+/* phase 1: one column per pile, three picture cards in each */
+.k-ss .ss-piles { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 1.4vmin; min-height: 0; }
+.k-ss .ss-pile { display: grid; grid-template-rows: auto repeat(3, minmax(0, 1fr)); gap: 1.1vmin; min-height: 0; min-width: 0; padding: 1.1vmin; border-radius: 3.4vmin; background: #ffe9a8; }
+.k-ss .ss-pile-act { background: #ffd0e4; } .k-ss .ss-pile-where { background: #cfe6ff; } .k-ss .ss-pile-adj { background: #dcf5cf; } .k-ss .ss-pile-when { background: #e3d8ff; }
+.k-ss .ss-pile.opt { background-image: repeating-linear-gradient(135deg, rgba(255, 255, 255, .45) 0 1.2vmin, transparent 1.2vmin 2.4vmin); }
+.k-ss .ss-ph { display: flex; align-items: center; justify-content: center; gap: .8vmin; border: 0; background: transparent; padding: .2vmin 0; min-height: max(44px, 6vmin); cursor: pointer; font: inherit; color: #3a2f5b; }
+.k-ss .ss-ph b { font-size: max(15px, 2.5vmin); line-height: 1.05; text-align: left; }
+.k-ss .ss-phs { flex: none; display: grid; place-items: center; width: max(30px, 4.6vmin); height: max(30px, 4.6vmin); border-radius: 50%; background: #4d96ff; box-shadow: 0 2px 0 #2f6fd6; }
+.k-ss .ss-phs .ui { width: 62%; height: 62%; }
+.k-ss .ss-pc { container-type: size; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 0; min-width: 0; border: .7vmin solid #fff; background: #fff; border-radius: 3vmin; cursor: pointer; box-shadow: 0 .8vmin 0 rgba(40, 40, 80, .14); transition: transform .1s, border-color .12s, opacity .15s; }
+.k-ss .ss-pc:active { transform: scale(.96); }
+.k-ss .ss-pc .pic { display: block; width: min(84cqw, 84cqh); height: min(84cqw, 84cqh); pointer-events: none; }
+.k-ss .ss-pc .ss-lab { position: absolute; right: 3cqw; bottom: 2cqh; max-width: 70cqw; font-family: 'Kid Reader', 'Andika', sans-serif; font-weight: 700; font-size: max(12px, min(13cqh, 11cqw)); line-height: 1; color: #3a2f5b; background: rgba(255, 255, 255, .86); border-radius: 1vmin; padding: .2vmin .6vmin; pointer-events: none; }
+.k-ss .ss-pc .hear { width: max(44px, min(24cqw, 28cqh, 52px)); height: max(44px, min(24cqw, 28cqh, 52px)); left: 2cqw; bottom: 2cqh; }
+/* a short, wide card with a word (a phone on its side): the picture sits next to the speaker so the word does not cover it */
+@container (min-aspect-ratio: 2/1) { .k-ss .ss-pc:has(.ss-lab) .pic { align-self: flex-start; margin-left: calc(max(44px, min(24cqw, 28cqh, 52px)) + 2cqw); width: min(84cqh, 26cqw); height: min(84cqh, 26cqw); } }
+.k-ss .ss-pc.on { border-color: #3fc46a; background: #effbe9; box-shadow: 0 0 0 .5vmin #3fc46a, 0 .8vmin 0 rgba(40, 40, 80, .14); }
+.k-ss .ss-pile.has .ss-pc:not(.on) { opacity: .55; }
+.k-ss .ss-spun .ss-pc.on { animation: ssLand .5s; }
+.k-ss .ss-nudge .ss-pile:not(.has):not(.opt) { animation: pulse .7s ease-in-out 2; }
+.k-ss .ss-pile.glow, .k-ss .ss-rb.glow, .k-ss .say-btn.glow { animation: wiggle .8s ease-in-out infinite; box-shadow: 0 0 0 1.2vmin rgba(255, 217, 61, .75), 0 0 4vmin rgba(255, 200, 40, .9); }
+
+/* the bar under the piles and under the sentence: round buttons, and her saved sentences in between */
+.k-ss .ss-bar { display: flex; align-items: center; justify-content: space-between; gap: 2vmin; min-width: 0; }
+.k-ss .ss-rb { flex: none; display: grid; place-items: center; width: max(64px, 11vmin); height: max(64px, 11vmin); border: 0; border-radius: 50%; padding: 0; cursor: pointer; background: #8458e6; box-shadow: 0 .8vmin 0 #5f3bc0; }
+.k-ss .ss-rb:active { transform: translateY(.5vmin); box-shadow: 0 .3vmin 0 rgba(0, 0, 0, .25); }
+.k-ss .ss-rb .ui, .k-ss .ss-rb .ss-ic { display: block; width: 62%; height: 62%; }
+.k-ss .ss-go { background: #b8bdcc; box-shadow: 0 .8vmin 0 #8e94a6; }
+.k-ss .ss-go.ready, .k-ss .ss-next { background: #3fc46a; box-shadow: 0 .8vmin 0 #2a9a4d; }
+.k-ss .ss-go.ready, .k-ss .ss-next { animation: pulse 1s ease-in-out infinite; }
+.k-ss .ss-read { background: #4d96ff; box-shadow: 0 .8vmin 0 #2f6fd6; }
+.k-ss .ss-heart { background: #fff; box-shadow: 0 .8vmin 0 #e3c2d2, inset 0 0 0 .5vmin #ff5a8a; }
+.k-ss .ss-heart .ss-ic path { fill: #fff; stroke: #ff5a8a; }
+.k-ss .ss-heart.on { background: #ff5a8a; box-shadow: 0 .8vmin 0 #d93a6b; animation: bump .35s; }
+.k-ss .ss-heart.on .ss-ic path { fill: #fff; stroke: #fff; }
+.k-ss .ss-favs { flex: 1; display: flex; align-items: center; gap: 1.2vmin; min-width: 0; overflow-x: auto; padding: .6vmin; }
+.k-ss .ss-favb { flex: none; width: max(52px, 9vmin); height: max(52px, 9vmin); padding: .4vmin; border: .5vmin solid #ff9fbd; border-radius: 2.2vmin; background: #fff; cursor: pointer; overflow: hidden; }
+.k-ss .ss-favb:active { transform: scale(.94); }
+.k-ss .ss-p2 .ss-bar { flex-wrap: wrap; justify-content: center; row-gap: 1.2vmin; }
+.k-ss .ss-p2 .say-strip { flex: 0 1 auto; min-width: 0; }
+.k-ss .ss-p2 .say-lab { max-width: 20vw; }
+
+/* phase 2: the big picture and the sentence; the word being said lights up */
+.k-ss .ss-p2 { grid-template-rows: minmax(0, 1fr) auto auto; }
+.k-ss .ss-bigscene.ss-in { animation: ssPopIn .55s; }
+.k-ss .ss-sent { text-align: center; font-family: 'Kid Reader', 'Andika', sans-serif; font-weight: 700; font-size: clamp(1.5rem, 5.4vmin, 3.4rem); line-height: 1.3; color: #3a2f5b; background: #fff; border-radius: 3vmin; padding: 1vmin 2vmin; box-shadow: var(--shadow); }
+.k-ss .ss-sent.ss-long { font-size: clamp(1.2rem, 4.2vmin, 2.6rem); }
+.k-ss .ss-w { display: inline-block; padding: 0 .8vmin; border-radius: 1.4vmin; transition: background .12s, transform .12s; }
+.k-ss .ss-w.on { background: #ffe27a; transform: scale(1.08); }
+
+/* what the animal is doing: the still pose and marks are drawn by the game; the big picture also moves */
+.k-ss .scene .ss-who, .k-ss .scene .ss-who > svg { transform-origin: 50% 50%; }
+.k-ss .ss-live .ss-a-jump > svg { animation: ssJump .62s ease-in-out infinite; }
+.k-ss .ss-live .ss-a-sing > svg { animation: ssSway 1.1s ease-in-out infinite; }
+.k-ss .ss-live .ss-a-sleep > svg { animation: ssBreathe 2.4s ease-in-out infinite; }
+.k-ss .ss-live .ss-a-dance > svg { animation: ssDance .9s ease-in-out infinite; }
+.k-ss .ss-live .ss-a-spin > svg { animation: ssSpin 1.3s linear infinite; }
+.k-ss .ss-live .ss-fx-sing > svg, .k-ss .ss-live .ss-fx-sleep > svg { animation: ssFloat 1.8s ease-in-out infinite; }
+.k-ss .ss-live .ss-fx-jump > svg { animation: ssBlink .62s ease-in-out infinite; }
+.k-ss .ss-live .ss-fx-dance > svg { animation: ssBlink .9s ease-in-out infinite; }
+.k-ss .ss-live .ss-fx-spin > svg { animation: ssSpin 2.6s linear infinite; }
+@keyframes ssJump { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(var(--ss-lift, 38%)); } }
+@keyframes ssSway { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+@keyframes ssBreathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+@keyframes ssDance { 0%, 100% { transform: translateX(-8%) rotate(-6deg); } 25% { transform: translateY(-7%) rotate(6deg); } 50% { transform: translateX(8%) rotate(24deg); } 75% { transform: translateY(-7%) rotate(8deg); } }
+@keyframes ssSpin { to { transform: rotate(360deg); } }
+@keyframes ssFloat { 0%, 100% { transform: translateY(8%) scale(.9); opacity: .55; } 50% { transform: translateY(-10%) scale(1.08); opacity: 1; } }
+@keyframes ssBlink { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+@keyframes ssPopIn { 0% { transform: scale(.4) rotate(-8deg); opacity: 0; } 70% { transform: scale(1.05) rotate(2deg); opacity: 1; } 100% { transform: none; } }
+@keyframes ssLand { 0% { transform: translateY(-18%) rotate(-6deg); } 60% { transform: translateY(4%) rotate(3deg); } 100% { transform: none; } }
+
+@media (orientation: portrait) {
+  .k-ss .ss-ph b { font-size: max(13px, 2.2vmin); }
+  .k-ss .ss-p2 .say-lab { max-width: 44vw; }
+}
+/* ACC-005: no movement when the grown-up setting or the device asks for less motion. The poses and marks stay, so every picture still reads. */
+body.rm .k-ss .ss-build *, body.rm .k-ss .ss-live * { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .k-ss .ss-build, .k-ss .ss-build *, .k-ss .ss-live, .k-ss .ss-live * { animation: none !important; } }

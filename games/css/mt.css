@@ -1,0 +1,70 @@
+/* mt: styles added with the December 2026 fixes. */
+
+/* ---- number bond (whole on top, two parts below) ---- */
+.kit.k-mt .k-q .mtf.mt-bondq { width: min(27vmin, 30vh); }
+.k-mt .mt-bond { display: block; width: 100%; height: auto; }
+.k-mt .mt-bond .mt-bl { stroke-width: 3.5; }
+.k-mt .mt-bond text { fill: #3b2f63; }
+.k-mt .mt-bn.whole circle { fill: #fff3c4; }
+.k-mt .mt-bn.pa circle { fill: #ffd9da; }
+.k-mt .mt-bn.pb circle { fill: #d9e8ff; }
+.k-mt .mt-bn.empty circle { fill: #fff; stroke-dasharray: 5 4; }
+.k-mt .mt-bn.new { animation: pop .5s both; transform-box: fill-box; transform-origin: center; }
+.k-mt .mt-bop { fill: #ff8a3d; }
+.k-mt .mt-famb { display: block; width: min(21vmin, 23vh); margin: 0 auto; }
+.k-mt.mt-famq .mt-bn.pa circle, .k-mt.mt-famq .mt-bn.pb circle { fill: #e9e2ff; }
+.k-mt.mt-famq .mt-bn.empty circle { fill: #fff; }
+
+/* ---- the stage: the frame, the hands or the cup, above the answer cards or the check ---- */
+.k-mt .mt-stage { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; min-height: 0; }
+.k-mt .mt-stage .frame-art { width: min(100%, 76vmin); height: auto; max-height: 44vh; }
+.k-mt.mt-pick .mt-stage .frame-art { width: min(92%, 56vmin); max-height: 26vh; }
+.k-mt .mt-board .cards { align-self: stretch; }
+
+/* ---- a frame she fills herself ---- */
+.k-mt .mt-buildb { align-items: center; gap: 3.5vmin; }
+.k-mt .mt-buildb .mt-stage { width: 100%; }
+.k-mt .mt-box { cursor: pointer; outline: none; }
+.k-mt .mt-box .mt-ctr { opacity: 0; }
+.k-mt .mt-box.on .mt-ctr { opacity: 1; animation: mtput .3s ease both; transform-box: fill-box; transform-origin: center; }
+@keyframes mtput { from { transform: scale(0); } 60% { transform: scale(1.25); } to { transform: scale(1); } }
+.k-mt .mt-build.clue .mt-box:not(.on) rect { fill: #fff3c4; stroke: #ffb020; stroke-width: 3; }
+.k-mt .mt-build.model .mt-box:not(.on) .mt-ctr { opacity: .3; stroke-dasharray: 4 3; }
+.k-mt .mt-box.glow rect { fill: #ffe9a8; stroke: #ffb020; stroke-width: 4; }
+.k-mt .mt-box:focus-visible rect { stroke: #2f6fd6; stroke-width: 4; }
+.k-mt .mt-check { flex: none; position: relative; }
+.k-mt .mt-check.oops { animation: soft .6s; }
+.k-mt .mt-check.glow { animation: wiggle .8s ease-in-out infinite; box-shadow: 0 0 0 1.2vmin rgba(255,217,61,.75), 0 0 4vmin rgba(255,200,40,.9); }
+.k-mt .mt-check.arrow::after { content: ''; position: absolute; top: -3.4vmin; left: 50%; margin-left: -2.2vmin; border: 2.2vmin solid transparent; border-top: 3vmin solid #ff9f43; border-bottom: 0; animation: nudge .7s ease-in-out infinite; }
+
+/* ---- finger tool: the fingers she put up are blue ---- */
+.k-mt .mt-finger.mt-add rect:not(.hit) { fill: #8fbcff; }
+.k-mt.mt-fing .mt-hands.tool { padding: 1.4vmin 3vmin; gap: 2vmin; }
+.k-mt.mt-fing .mt-hands.tool .mt-hand { width: min(23vmin, 24vh); height: min(25.3vmin, 26.4vh); }
+.k-mt.mt-fing .mt-fcount { font-size: max(34px, 7vmin); }
+
+/* ---- how many are hiding? ---- */
+.k-mt .mt-hidesvg { width: min(100%, 70vmin); height: auto; max-height: 32vh; }
+.k-mt .mt-hbox { opacity: 0; stroke-width: 2.5; transition: opacity .5s; }
+.k-mt .mt-hidesvg.clue .mt-hbox { opacity: 1; }
+.k-mt .mt-hidesvg.clue .mt-hbox.e { fill: #fff3c4; stroke: #ffb020; stroke-width: 3; }
+.k-mt .mt-cup.up { animation: mtlift .7s ease-out both; transform-box: fill-box; transform-origin: 100% 100%; }
+@keyframes mtlift { to { transform: translateY(-34px) rotate(13deg); } }
+
+/* ---- dots at a glance: the clue lights the dots one after another ---- */
+.k-mt .mt-dice.count circle { animation: mtcount .6s ease both; transform-box: fill-box; transform-origin: center; }
+.k-mt .mt-dice.count circle:nth-child(2) { animation-delay: .6s; }
+.k-mt .mt-dice.count circle:nth-child(3) { animation-delay: 1.2s; }
+.k-mt .mt-dice.count circle:nth-child(4) { animation-delay: 1.8s; }
+.k-mt .mt-dice.count circle:nth-child(5) { animation-delay: 2.4s; }
+@keyframes mtcount { 50% { transform: scale(1.45); } }
+
+/* ---- pair match, easier form: four cards ---- */
+.k-mt .mt-deck.mt-deck4 { grid-template-columns: repeat(2, 1fr); }
+
+/* ---- short cards (a phone on its side): number and dots sit side by side, clear of the speaker button ---- */
+@container (max-height: 170px) {
+  .kit.k-mt .card .num { flex-direction: row; gap: 5cqw; padding-left: max(50px, 17cqw); box-sizing: border-box; width: 100%; }
+  .kit.k-mt .card .num b { font-size: min(30cqw, 62cqh); }
+  .kit.k-mt .card .num .dots-art { width: 42cqw; height: 46cqh; }
+}

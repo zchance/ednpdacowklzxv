@@ -1,0 +1,23 @@
+/* cd: styles added with the December 2026 fixes. */
+
+/* Kindergarten set-the-clock: one big green check beside the clock (tapping a number only moves the hand). */
+.k-cd .cd-set1 .cd-ctl { display: flex; align-items: center; justify-content: center; }
+.k-cd .cd-set1 .cd-check { width: auto; min-width: max(84px, 15vmin); min-height: max(84px, 15vmin); }
+
+/* After the model (hint step 3) the next control to tap is lit. */
+.k-cd .cd-ctl button.glow { outline: 1vmin solid #ffb020; outline-offset: .4vmin; animation: wiggle .8s ease-in-out infinite; }
+
+/* 3rd grade: the read-out of the learner's own clock stays hidden until hint step 2. */
+.k-cd .cd-now[hidden] { display: none; }
+
+/* Hint step 2 on drawn clocks: the hand to look at lights up on every clock in view. */
+.k-cd path.cd-hl { filter: drop-shadow(0 0 2.5px #ffb020) drop-shadow(0 0 1px #ffb020); animation: cd-hl 1.1s ease-in-out 3; }
+.k-cd path.cd-hl[stroke="#ff5a5f"] { stroke: #ff2f6e; }
+@keyframes cd-hl { 50% { filter: drop-shadow(0 0 5px #ff9f43) drop-shadow(0 0 2px #ffb020); } }
+
+/* Beginner "find the number": the count-with-me clue shows where counting starts. */
+.k-cd .cd-num.cd-start .hit { fill: #e3f0ff; stroke: #4d96ff; stroke-width: 2; }
+
+@media (orientation: portrait) {
+  .k-cd .cd-set1 .cd-check { min-width: max(72px, 22vw); }
+}

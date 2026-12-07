@@ -1,0 +1,9 @@
+{
+  "new_cd_startend": "Is it at the start of the day, or at the end of the day?",
+  "new_cd_lightdark": "Is it light outside, or is it dark?",
+  "new_cd_countclock": "Count around the clock with me.",
+  "new_cd_earlier_c": "Earlier means it comes first.",
+  "new_cd_later_c": "Later means it comes after.",
+  "new_cd_after_c": "After means the short hand moves on to the next number.",
+  "new_cd_before_c": "Before means the short hand goes back one number."
+}

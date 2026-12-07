@@ -1,0 +1,11 @@
+/* rt: styles added with the December 2026 fixes. */
+/* "Say a rhyme" (grown-up alongside): the target picture or word shown big; at the model step the rhyming one joins it. */
+.k-rt .say-stim .rt-saypic { display: block; flex: none; width: min(34vh, 36vw); height: min(34vh, 36vw); }
+.k-rt .say-stim .rt-saypic svg { display: block; width: 100%; height: 100%; max-height: none; }
+.k-rt .say-stim .rt-sayw { display: block; background: #fff; border-radius: 2.4vmin; padding: 1vmin 4vmin; box-shadow: inset 0 0 0 .6vmin #e3e6f0; }
+.k-rt .say-stim .rt-mate { box-shadow: inset 0 0 0 .6vmin #ffd93d; border-radius: 2.4vmin; }
+/* the grown-up's line is longer here (what counts as a rhyme), so give it more room */
+.k-rt.say .say-strip { max-width: 96%; }
+.k-rt.say .say-lab { max-width: 60vw; line-height: 1.25; }
+/* a say question has no picture in the "hear it again" button: keep the button small instead of leaving an empty box */
+.k-rt.say .k-target .k-q:empty { display: none; }

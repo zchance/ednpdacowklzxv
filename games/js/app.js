@@ -2,7 +2,7 @@
 (function (LG) {
   const { art, store: S, audio: AU, data: D } = LG;
   const $app = document.getElementById('app'), $ov = document.getElementById('overlay');
-  const STORIES_URL = 'https://zchance.github.io/ednpdacowklzxv/s/A3BAM2Ki5G3gwtSLgdv4FzKtEKiQoc4X/';   // her bookshelf; opens in the same tab so it works in the installed app
+  const STORIES_URL = 'https://zchance.github.io/ednpdacowklzxv/s/A3BAM2Ki5G3gwtSLgdv4FzKtEKiQoc4X/';   // the bookshelf; opens in the same tab so it works in the installed app
   const AV = ['cat', 'dog', 'frog', 'pig', 'cow', 'mouse', 'bee', 'turtle'];
   const AV_BG = ['#ffe08a', '#ffc9a8', '#bff0b0', '#ffc2dd', '#cfe3ff', '#e0d2ff', '#ffe08a', '#b8f0e8'];
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -33,7 +33,7 @@
   const avatarSvg = id => art.pic(id);
 
   /* ------------------------------ app state ------------------------------ */
-  let screen = 'profiles', G = null, tickBuf = 0, warned = false, finishAfter = false;
+  let screen = 'profiles', G = null, tickBuf = 0, warned = '', lastInput = Date.now();
   const PARENT = { profiles: null, hub: 'profiles', game: 'hub', mini: 'hub', celebrate: 'hub', levelup: 'hub', stickers: 'hub', parent: 'hub', newplayer: 'profiles' };
 
   function applySettings() {
@@ -53,7 +53,7 @@
     ({ profiles: rProfiles, hub: rHub, game: rGame, mini: () => LG.kit && LG.kit.render(), celebrate: rCelebrate, levelup: rLevelUp, stickers: rStickers, parent: rParent, newplayer: rNewPlayer })[screen]();
   }
   const sfx = n => AU.sfx(n, !S.current() || S.current().settings.sfx);
-  const say = parts => AU.say(parts);
+  const say = (parts, o) => AU.say(parts, o);
   function toast(text, ms = 1800) {
     const t = document.createElement('div'); t.className = 'toast'; t.textContent = text; $ov.appendChild(t); setTimeout(() => t.remove(), ms);
   }
@@ -110,19 +110,28 @@
   function levelChooser() {
     const p = S.current(), lv = S.LEVELS.filter(l => p.unlocked[l] && D.SKILLS.some(x => x.level === l));
     const rec = lv.slice().reverse().find((l, i, arr) => !S.levelComplete(p, l) && (i === arr.length - 1 || S.levelComplete(p, arr[i + 1]))) || lv.find(l => !S.levelComplete(p, l)) || lv[lv.length - 1];
-    $ov.innerHTML = `<div class="modal"><div class="panel choose"><h2>Which adventure?</h2>${LG.kit.levelChoices(lv, rec, 'data-act="level"')}
+    $ov.innerHTML = `<div class="modal"><div class="panel choose" role="dialog" aria-modal="true" aria-label="Which level?"><h2>Which adventure?</h2>${LG.kit.levelChoices(lv, rec, 'data-act="level"')}
       <button class="btn round close" data-act="close-modal" aria-label="Close">${UI.x}</button></div></div>`;
   }
 
   /* ------------------------------ Sound Hunt ------------------------------ */
   const CONFUSE = { b: 'p', p: 'b', d: 't', t: 'd', m: 'n', n: 'm', k: 'g', g: 'k', f: 'v', s: 'z' };
-  function stretch(name, sound) { const first = name[0]; return `${first.repeat(3)}-${name.slice(1)}, ${name}`; }
+  /* How a word is shown with its first sound brought out. A sound that can be held is stretched ("mmm-oon"). A stop sound (b p t d k g) cannot be
+     held without adding "uh", so it is bounced instead ("b-b-ball"). For an ending-sound hunt the last sound is set apart ("ca-t"). */
+  const STOPS = { b: 1, p: 1, t: 1, d: 1, k: 1, g: 1 };
+  function stretch(name, sound, mode) {
+    if (mode === 'fin') { const m = /^(.*?)([^aeiou]+e?)$/i.exec(name); return m && m[1] ? `${m[1]}-${m[2]}, ${name}` : name; }
+    const first = name[0];
+    if (STOPS[sound]) return `${first}-${first}-${name}, ${name}`;
+    const two = sound && sound.length > 1 && name.toLowerCase().startsWith(sound);   // "shhh-ip", not "sss-hip"
+    return two ? `${name.slice(0, sound.length)}${sound.slice(-1).repeat(2)}-${name.slice(sound.length)}, ${name}` : `${first.repeat(3)}-${name.slice(1)}, ${name}`;
+  }
   function makeScene(p, level) {
     const skill = S.currentSkill(p, level) || D.SKILLS.filter(s => s.level === level).slice(-1)[0];
     let pickFrom = skill;
     const earlier = D.SKILLS.slice(0, D.SKILLS.indexOf(skill)).filter(s => S.itemsFor(p.id, s.id).length || S.skillStatus(p, s.id) === 'mastered');
     if (earlier.length && Math.random() < 0.3) pickFrom = earlier[rnd(earlier.length)];       // GEN-009: about 70/30 current vs review
-    if (pickFrom.word) return makeWordScene(pickFrom, skill);
+    if (pickFrom.word) return makeWordScene(pickFrom, pickFrom);   // a review hunt is credited to the skill it reviews, not to the one being learned
     let target;
     const pool = pickFrom.sounds.filter(s => s !== (G && G.lastTarget));
     target = pool[rnd(pool.length)];
@@ -142,10 +151,14 @@
       (mode === 'fin' ? x.init !== target : true) && (mode === 'fin' ? !x.cl : true) &&
       (!B || (x.init !== CONFUSE[target] && x.fin !== target)));
     dis = shuffle(dis);
-    const chosen = [], seen = new Set();
-    for (const d of dis) { const key = d.init; if (!seen.has(key)) { seen.add(key); chosen.push(d); } if (chosen.length === cards - nm) break; }
+    /* From Kindergarten on, one choice is the look-alike sound (b/p, d/t, k/g, m/n) when a picture for it exists, so the pair is told apart on purpose
+       and shows up in "Mix-ups to watch". Beginner still leaves the look-alike out. Not when the round is being eased. */
+    const twin = CONFUSE[target], eased = cards < (B ? D.LEVELS.B.cards : D.LEVELS.K.cards);
+    const near = !B && !eased && twin ? dis.find(x => (mode === 'init' ? x.init : x.fin) === twin) : null;
+    const chosen = near ? [near] : [], seen = new Set(near ? [near.init] : []);
+    for (const d of dis) { if (chosen.length >= cards - nm) break; const key = d.init; if (!seen.has(key)) { seen.add(key); chosen.push(d); } }
     const set = shuffle(matches.concat(chosen));
-    return { skill, target, mode, matches: matches.map(m => m.id), model, cards: set, found: new Set(), };
+    return { skill: pickFrom, target, mode, matches: matches.map(m => m.id), model, cards: set, found: new Set(), };
   }
 
   /* ---- word hunts (1st-3rd grade): printed words instead of pictures ---- */
@@ -189,12 +202,11 @@
   function startRound(level) {
     const p = S.current();
     G = { level, scene: null, idx: 0, stars: 0, items: 0, sel: null, hint: 0, hintReq: false, wrong: 0, lock: false, lastTarget: null, startedUnlockK: p.unlocked.K };
-    finishAfter = limitReached(); warned = false;
     nav('game'); newScene();
   }
   function newScene() {
     const p = S.current(); G.scene = makeScene(p, G.level); G.lastTarget = G.scene.target;
-    G.sel = null; G.hint = 0; G.hintReq = false; G.wrong = 0; G.lock = false;
+    G.sel = null; G.hint = 0; G.hintReq = false; G.wrong = 0; G.lock = false; G.idleN = 0; G.maxHint = 0;
     clearIdle();
     drawGame(); setTimeout(() => { if (G && screen === 'game') { if (needsDemo()) runDemo(); else promptScene(true); } }, 350);
   }
@@ -253,11 +265,14 @@
   function clearIdle() { if (G && G.idleT) { clearTimeout(G.idleT); G.idleT = null; } }
   function armIdle() {
     clearIdle(); if (!G || screen !== 'game') return;
+    if ((G.idleN || 0) >= 4) return;   // after four reminders Pip waits quietly instead of talking to an empty room
+    const slow = S.current() && S.current().settings.moreTime ? 2 : 1;
     G.idleT = setTimeout(() => {
       if (!G || screen !== 'game' || G.lock) return;
+      G.idleN = (G.idleN || 0) + 1;
       document.querySelectorAll('.card:not(.found)').forEach(el => { el.classList.remove('idle-pulse'); void el.offsetWidth; el.classList.add('idle-pulse'); });
       promptScene(true);
-    }, 5000);
+    }, [8000, 14000, 22000, 30000][G.idleN || 0] * slow);
   }
   function needsDemo() {
     const p = S.current();
@@ -296,23 +311,27 @@
   }
   function cardTap(id) {
     if (!G || G.lock) return; const sc = G.scene, c = getCard(id), el = cardEl(id);
-    clearIdle();
+    clearIdle(); G.idleN = 0;
+    if (el.classList.contains('gone')) return;
     if (sc.found.has(id)) { say(sc.word ? wclip(id) : { k: 'name_' + id, t: c.name }); return; }
     confirmPick(id, c, el);
   }
   function confirmPick(id, c, el) {
     const sc = G.scene, p = S.current(), match = sc.matches.includes(id);
     G.lock = true; G.sel = null; el.classList.remove('sel');
-    const item = { l: G.level, s: sc.skill.id, tgt: sc.target, mode: sc.mode, pic: id, ok: match, ft: match && G.hint === 0, h: G.hint, hr: G.hintReq };
+    /* First try = found with no hint and no wrong tap since the last find. A wrong tap carries a = how many wrong taps came before it (only the first is scored). */
+    const item = { l: G.level, s: sc.skill.id, tgt: sc.target, mode: sc.mode, pic: id, ok: match, ft: match && G.hint === 0 && G.wrong === 0, h: G.hint, hr: G.hintReq };
+    if (match) { if (G.wrong) item.w = G.wrong; } else item.a = G.wrong;
     S.logItem(p, item); G.items++;
     document.querySelectorAll('.card.glow,.card.arrow').forEach(e => e.classList.remove('glow', 'arrow'));
     if (match) {
-      sc.found.add(id); el.classList.add('found'); G.stars++; p.stars++; S.save();
-      document.getElementById('sc').textContent = G.stars; bump('.big-count');
-      burst(el); sfx('ok'); setMood('cheer');
-      const txt = sc.word ? `Yes! ${id}!` : `Yes! ${stretch(c.name, sc.target)} ${sc.mode === 'fin' ? 'ends' : 'starts'} with ${sc.target}!`;
+      sc.found.add(id); el.classList.add('found'); sfx('ok'); setMood('cheer');
+      if (G.wrong === 0 && G.maxHint <= 1) {   // a star is for a find she made herself: no wrong tap and no clue
+        G.stars++; p.stars++; S.save(); document.getElementById('sc').textContent = G.stars; bump('.big-count'); burst(el);
+      }
+      const txt = sc.word ? `Yes! ${id}!` : `Yes! ${stretch(c.name, sc.target, sc.mode)} ${sc.mode === 'fin' ? 'ends' : 'starts'} with ${sc.target}!`;
       setGCap(txt);
-      G.hint = 0; G.hintReq = false; G.wrong = 0;
+      G.hint = 0; G.hintReq = false; G.wrong = 0; G.maxHint = 0;
       const done = sc.found.size === sc.matches.length;
       if (!done) { setTimeout(() => { if (G && G.scene === sc) G.lock = false; }, 450); setTimeout(() => { if (G && screen === 'game') setMood('happy'); }, 1700); }
       say(sc.word ? wordYes(sc, id) : [{ k: 'fb_yes', t: 'Yes!' }, { k: 'stretch_' + id, t: c.name }, { k: sc.mode === 'fin' ? 'fb_ends' : 'fb_starts', t: sc.mode === 'fin' ? 'ends with' : 'starts with' }, { k: 'ph_' + sc.target, t: D.SOUNDS[sc.target].tts }]).then(ok => {
@@ -321,19 +340,25 @@
       });
       if (done) setTimeout(() => { if (G && G.lock && G.scene === sc) sceneDone(); }, 5200);
     } else {
-      G.wrong++; sfx('soft'); el.classList.add('oops'); setTimeout(() => { if (G && G.scene === sc) G.lock = false; }, 450);
+      /* The cards stay locked until Pip has said what was picked, and the next hint step always follows: a fast second tap cannot skip it or pass as a first try. */
+      G.wrong++; sfx('soft'); el.classList.add('oops');
       const other = sc.word ? null : sc.mode === 'fin' ? c.fin : c.init;
       const hasPh = !!(other && LG.audioPack['ph_' + other]);
       setGCap(sc.word ? `${id}. Let's try another one.` : hasPh
-        ? `${stretch(c.name, c.init)} ${sc.mode === 'fin' ? 'ends' : 'starts'} with ${other}. Let's find ${sc.target}.`
+        ? `${stretch(c.name, other, sc.mode)} ${sc.mode === 'fin' ? 'ends' : 'starts'} with ${other}. Let's find ${sc.target}.`
         : `${c.name}. Let's try another one.`);
       const wrongParts = [sc.word ? wclip(id) : { k: 'name_' + id, t: c.name }];
       if (hasPh) wrongParts.push({ k: sc.mode === 'fin' ? 'fb_ends' : 'fb_starts', t: sc.mode === 'fin' ? 'ends with' : 'starts with' }, { k: 'ph_' + other, t: (D.SOUNDS[other] || { tts: other }).tts });
       wrongParts.push({ k: 'fb_try', t: "Let's try another one." });
-      say(wrongParts).then(ok => {
-        el.classList.remove('oops'); if (!ok || screen !== 'game') return;
-        nextHint(false);
-      });
+      let over = false;
+      const after = ok => {
+        if (over) return; over = true; clearTimeout(G && G.lockT);
+        el.classList.remove('oops'); if (!G || G.scene !== sc) return;
+        G.lock = false;
+        if (ok && screen === 'game') nextHint(false); else { G.hint = Math.min(3, G.hint + 1); G.maxHint = Math.max(G.maxHint, G.hint); }
+      };
+      G.lockT = setTimeout(() => after(false), 9000);
+      say(wrongParts).then(after);
     }
   }
   let sceneTimer = null;
@@ -346,19 +371,20 @@
   function nextHint(requested) {
     if (!G || screen !== 'game') return; const sc = G.scene;
     clearIdle();
-    G.hint = Math.min(3, G.hint + 1); if (requested) G.hintReq = true;
+    G.hint = Math.min(3, G.hint + 1); if (requested) G.hintReq = true; G.maxHint = Math.max(G.maxHint || 0, G.hint);
     document.querySelectorAll('.card.sel').forEach(e => e.classList.remove('sel')); G.sel = null;
     const left = sc.matches.filter(m => !sc.found.has(m));
     setMood('think'); sfx('hint');
     let p;
     if (G.hint === 1) {            // (1) replay the target sound and model word
-      setGCap(`Listen again: /${sc.target}/ like ${sc.model.name}`); pulse('.target'); p = say(promptParts(sc, true));
-    } else if (G.hint === 2) {     // (2) two matching items wiggle or glow
-      left.slice(0, 2).forEach(m => cardEl(m).classList.add('glow'));
-      setGCap('Look at the ones that wiggle!'); p = say([{ k: 'hint2', t: 'Look at the ones that wiggle.' }].concat(sc.word ? sndParts(sc) : [{ k: 'ph_' + sc.target, t: D.SOUNDS[sc.target].tts }]));
+      setGCap(`Listen again: /${sc.target}/ like ${sc.model.name}`); pulse('.target'); p = say(promptParts(sc, true), { slow: true });
+    } else if (G.hint === 2) {     // (2) the clue: one card that does NOT match goes away and the sound is said again. No matching card is lit: at Beginner that was the whole answer.
+      const wrongs = shuffle(sc.cards.filter(c => !sc.matches.includes(c.id)).map(c => cardEl(c.id)).filter(e => e && !e.classList.contains('gone')));
+      if (wrongs.length > 1) wrongs[0].classList.add('gone');
+      setGCap(`One is gone. Listen: /${sc.target}/ like ${sc.model.name}`); pulse('.target'); p = say(promptParts(sc, true), { slow: true });
     } else {                       // (3) name one match, stretch its sound, ask the learner to tap it
       const m = getCard(left[0]); cardEl(m.id).classList.add('glow', 'arrow');
-      setGCap(sc.word ? `${m.name}. Can you tap it?` : `${stretch(m.name, sc.target)}. Can you tap it?`);
+      setGCap(sc.word ? `${m.name}. Can you tap it?` : `${stretch(m.name, sc.target, sc.mode)}. Can you tap it?`);
       p = say([{ k: 'hint3', t: 'This one.' }, sc.word ? wclip(m.id) : { k: 'stretch_' + m.id, t: m.name }, { k: 'hint3b', t: 'Can you tap it?' }]);
     }
     p.then(() => { if (G && screen === 'game') { setMood('happy'); armIdle(); } });
@@ -435,44 +461,55 @@
     const open = vi <= cur;
     $app.innerHTML = `<section class="stickers"><header class="g-top"><button class="btn round" data-act="home-final" aria-label="Home" style="--c:#4d96ff;--cd:#2f6fd6">${UI.home}</button><div class="book-tabs">${tabs}</div><div class="count big-count">${art.sticker('star')}<b>${p.stickers.length}</b></div></header>
       <div class="book-title" style="--a:${b.color}">${open ? esc(b.name) : 'A new sticker book is waiting!'} <small>${b.ids.filter(id => have.has(id)).length}/${b.ids.length}</small>${full(b) && vi === cur && vi < bk.length - 1 ? '<em>Full! Next book is open</em>' : ''}</div>
-      <div class="album">${b.ids.map(id => have.has(id) ? `<button class="slot got" data-act="sticker-tap" data-id="${id}">${art.sticker(id)}</button>` : `<div class="slot"><span>?</span></div>`).join('')}</div></section>`;
+      <div class="album">${b.ids.map(id => have.has(id) ? `<button class="slot got" data-act="sticker-tap" data-id="${id}" aria-label="Sticker: ${esc(String(id).replace(/[_-]/g, ' '))}">${art.sticker(id)}</button>` : `<div class="slot"><span>?</span></div>`).join('')}</div></section>`;
     say({ k: b.say, t: b.name });
   }
 
   function limitReached() { const p = S.current(); return !!p && S.usedToday(p) >= S.limitSec(p); }
   function wrapUp() {
     const p = S.current();
-    $ov.innerHTML = `<div class="modal"><div class="panel wrap"><div class="cel-pip small">${art.mascot('cheer')}</div><h2>All done for today!</h2><p>See you tomorrow!</p>
+    $ov.innerHTML = `<div class="modal"><div class="panel wrap" role="dialog" aria-modal="true" aria-label="All done for today"><div class="cel-pip small">${art.mascot('cheer')}</div><h2>All done for today!</h2><p>See you tomorrow!</p>
       <div class="cel-stars">${Array.from({ length: Math.min(p.stars, 10) }, (_, i) => `<span style="--i:${i}">${star('#ffd93d')}</span>`).join('')}</div>
       <div class="cel-btns"><button class="btn huge" data-act="close-modal" aria-label="OK" style="--c:#4d96ff;--cd:#2f6fd6">${UI.check}</button><button class="btn round small-grown" data-act="gate-extend" aria-label="Grown-ups">${UI.grown}</button></div></div></div>`;
     say({ k: 'cel_limit', t: "That's all for today. See you tomorrow!" });
   }
+  /* Play time. Only time with a game on screen counts, and only while someone is there: after 90 seconds without a touch the clock pauses,
+     so a tablet left on the table does not use up the day (the idle reminders stop by then too). */
+  ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, () => { lastInput = Date.now(); }, true));
   setInterval(() => {
-    if ((screen !== 'game' && screen !== 'mini') || document.hidden) return; const p = S.current(); if (!p) return;
+    if ((screen !== 'game' && screen !== 'mini') || document.hidden || Date.now() - lastInput > 90000) return; const p = S.current(); if (!p) return;
     tickBuf++; p.time[S.today()] = (p.time[S.today()] || 0) + 1; if (tickBuf % 5 === 0) S.save();
-    const left = S.limitSec(p) - S.usedToday(p);
-    if (left <= 120 && left > 0 && !warned) { warned = true; toast('Almost time to finish!', 3000); say({ k: 'limit_soon', t: 'Almost time to finish. Let us finish this round.' }); }
-    if (left <= 0) finishAfter = true;
+    const left = S.limitSec(p) - S.usedToday(p), key = p.id + '|' + S.today() + '|' + (p.extra[S.today()] || 0);   // one heads-up per player, per day, per extension
+    if (left <= 120 && left > 0 && warned !== key) { warned = key; toast('Almost time to finish!', 3000); say({ k: 'limit_soon', t: 'Almost time to finish. Let us finish this round.' }); }
   }, 1000);
 
   /* ------------------------------ adult gate (PRIV-006) ------------------------------ */
   function openGate(onPass) {
-    const pass = S.db.passcode; let a, b, typed = '';
-    do { a = 14 + rnd(6); b = 6 + rnd(4); } while (a * b <= 100);
-    let ans = String(a * b);
+    let pass = S.db.passcode, a, b, typed = '', forgot = 0, ans;
+    const newQ = () => { do { a = 14 + rnd(6); b = 6 + rnd(4); } while (a * b <= 100); ans = String(a * b); };
+    newQ();
     const draw = (shake) => {
-      $ov.innerHTML = `<div class="modal"><div class="panel gate ${shake ? 'shake' : ''}"><button class="btn round close" data-act="close-modal" aria-label="Close">${UI.x}</button>
+      const math = !pass || forgot;
+      $ov.innerHTML = `<div class="modal"><div class="panel gate ${shake ? 'shake' : ''}" role="dialog" aria-modal="true" aria-label="Grown-ups only"><button class="btn round close" data-act="close-modal" aria-label="Close">${UI.x}</button>
         <div class="gate-icon">${UI.lock}</div><h2>Grown-ups only</h2>
-        <p class="q">${pass ? 'Enter your passcode' : `What is <b>${a} × ${b}</b> ?`}</p>
-        <div class="entry" aria-live="polite">${typed ? '•'.repeat(pass ? typed.length : 0) + (pass ? '' : typed) : '&nbsp;'}</div>
-        <div class="numpad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-k="${n}">${n}</button>`).join('')}<button data-k="del" class="alt">⌫</button><button data-k="0">0</button><button data-k="ok" class="ok">OK</button></div></div></div>`;
+        <p class="q">${math ? `${forgot ? `Question ${forgot} of 3: what` : 'What'} is <b>${a} × ${b}</b> ?` : 'Enter your passcode'}</p>
+        <div class="entry" aria-live="polite">${typed ? (math ? typed : '•'.repeat(typed.length)) : '&nbsp;'}</div>
+        <div class="numpad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-k="${n}">${n}</button>`).join('')}<button data-k="del" class="alt" aria-label="Delete">⌫</button><button data-k="0">0</button><button data-k="ok" class="ok">OK</button></div>
+        ${pass && !forgot ? '<button class="linkish" data-k="forgot">Forgot the passcode?</button>' : ''}</div></div>`;
     };
     draw();
     $ov.onclick = e => {
       const k = e.target.closest('[data-k]'); if (!k) return; const v = k.dataset.k;
+      if (v === 'forgot') { forgot = 1; typed = ''; newQ(); draw(); return; }   // three sums in a row clear the passcode; the grown-up area then says so in Level history
       if (v === 'del') typed = typed.slice(0, -1); else if (v === 'ok') {
+        if (forgot) {
+          if (typed !== ans) { forgot = 1; typed = ''; newQ(); draw(true); return; }
+          if (forgot < 3) { forgot++; typed = ''; newQ(); draw(); return; }
+          S.db.passcode = null; S.db.history.push({ p: S.db.current || (S.profiles()[0] || {}).id, d: S.today(), note: 'Passcode cleared with the three-sums check' }); S.save();
+          $ov.onclick = null; $ov.innerHTML = ''; onPass(); toast('Passcode cleared. Set a new one under Whole app.', 4000); return;
+        }
         if (typed === (pass || ans)) { $ov.onclick = null; $ov.innerHTML = ''; onPass(); return; }
-        typed = ''; if (!pass) { do { a = 14 + rnd(6); b = 6 + rnd(4); } while (a * b <= 100); ans = String(a * b); } draw(true); return;
+        typed = ''; if (!pass) newQ(); draw(true); return;
       } else if (typed.length < 6) typed += v;
       draw();
     };
@@ -486,23 +523,28 @@
     const ps = S.profiles(); if (!parentPid || !S.profile(parentPid)) parentPid = S.db.current || (ps[0] && ps[0].id);
     const p = S.profile(parentPid);
     let body = '';
-    if (!p) body = `<div class="card-a"><p>No players yet. Add one to get started.</p></div>`;
+    if (!p) body = `<div class="card-a"><p>No players yet. Add one to get started, or bring one back from a backup file.</p><button class="mini" data-act="import">Restore from a backup file</button> <input type="file" id="bkfile" accept=".json,application/json" hidden></div>`;
     else {
       const rows = D.SKILLS.map(s => {
         const st = S.skillStats(p.id, s.id), status = S.skillStatus(p, s.id), ov = p.overrides[s.id];
         return `<tr><td>${esc(LG.kit.LVN[s.level] || s.level)}</td><td>${esc(s.label)}</td><td><span class="pill ${status.replace(' ', '-')}">${status}${ov ? ' (set by adult)' : ''}</span></td>
-          <td>${st.n}</td><td>${st.n ? pct(st.acc) : '–'}</td><td>${st.hints}</td><td>${st.sessions}</td>
+          <td>${st.n}</td><td>${st.scored ? pct(st.acc) : '–'}</td><td>${st.hints}</td><td>${st.sessions}</td>
           <td><button class="mini" data-act="ov" data-s="${s.id}" data-v="mastered">Mark mastered</button> <button class="mini" data-act="ov" data-s="${s.id}" data-v="practicing">Needs practice</button>${ov ? ` <button class="mini" data-act="ov" data-s="${s.id}" data-v="">Clear</button>` : ''}</td></tr>`;
       }).join('');
-      const miss = {}; S.itemsFor(p.id).filter(i => !i.ok && (i.g || 'sh') === 'sh').forEach(i => { const c = art.PICS.find(x => x.id === i.pic); const key = `${i.mode}|${i.tgt}|${i.pic}`; miss[key] = (miss[key] || 0) + 1; });
-      const conf = Object.entries(miss).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, n]) => { const [mode, tgt, pic] = k.split('|'); const c = art.PICS.find(x => x.id === pic); return `<li>Picked <b>${pic}</b> (${mode === 'fin' ? 'ends with' : 'starts with'} /${mode === 'fin' ? c.fin : c.init}/) when hunting /${tgt}/ × ${n}</li>`; }).join('') || '<li>No mix-ups yet.</li>';
+      const miss = {}; S.itemsFor(p.id).filter(i => !i.ok && (i.g || 'sh') === 'sh' && i.pic).forEach(i => { const key = `${i.mode}|${i.tgt}|${i.pic}`; miss[key] = (miss[key] || 0) + 1; });
+      const conf = Object.entries(miss).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, n]) => { const [mode, tgt, pic] = k.split('|'); const c = art.PICS.find(x => x.id === pic);   // c is a picture; the word hunts of 1st to 3rd grade have no picture, only the word
+        const what = { init: 'words that start with', fin: 'words that end with', mid: 'the middle sound', has: 'the sound', syl: 'syllables:', soft: 'soft' }[mode] || '';
+        return c && (mode === 'init' || mode === 'fin')
+          ? `<li>Picked <b>${esc(pic)}</b> (${mode === 'fin' ? 'ends with' : 'starts with'} /${esc(mode === 'fin' ? c.fin : c.init)}/) when hunting /${esc(tgt)}/ × ${n}</li>`
+          : `<li>Picked the word <b>${esc(pic)}</b> when hunting ${what} ${esc(tgt)} × ${n}</li>`; }).join('') || '<li>No mix-ups yet.</li>';
       const days = [...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - i); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); });
       const week = Math.round(days.reduce((s, d) => s + (p.time[d] || 0), 0) / 60), todayM = Math.round(S.usedToday(p) / 60);
-      const hist = S.db.history.filter(h => h.p === p.id).map(h => `<li>${h.d}: ${h.game && (h.game !== 'sh' || h.by === 'adult reset') ? esc((D.GAMES.find(g => g.id === h.game) || { name: h.game }).name) + ' ' : ''}${h.by === 'adult reset' ? 'reset to ' + esc(LG.kit.LVN[h.level] || h.level) + ' (' : esc(LG.kit.LVN[h.level] || h.level) + ' ' + (h.by === 'mastery' ? 'unlocked' : h.level === 'B' ? 'only' : 'open') + ' ('}${h.by})</li>`).join('') || '<li>No level changes yet.</li>';
+      const hist = S.db.history.filter(h => h.p === p.id).map(h => h.note ? `<li>${h.d}: ${esc(h.note)}</li>` : `<li>${h.d}: ${h.game && (h.game !== 'sh' || h.by === 'adult reset') ? esc((D.GAMES.find(g => g.id === h.game) || { name: h.game }).name) + ' ' : ''}${h.by === 'adult reset' ? 'reset to ' + esc(LG.kit.LVN[h.level] || h.level) + ' (' : esc(LG.kit.LVN[h.level] || h.level) + ' ' + (h.by === 'mastery' ? 'unlocked' : h.level === 'B' ? 'only' : 'open') + ' ('}${h.by})</li>`).join('') || '<li>No level changes yet.</li>';
       body = `<div class="card-a"><h3>Sound Hunt progress for ${esc(S.fullName(p))}</h3>
-          <div class="table-wrap"><table><thead><tr><th>Level</th><th>Skill</th><th>Status</th><th>Items</th><th>First-try</th><th>Hints</th><th>Sessions</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
-          <p class="note">Mastered = 85% first-try over at least 20 items in at least 2 sessions (LVL-003). Answers right after a hint count as practice.</p>
-          <label class="row">Sound Hunt level <select data-act="setlevel">${S.LEVELS.filter(l => D.SKILLS.some(x => x.level === l) || l === 'B').map((l, i) => `<option value="${l}" ${S.LEVELS.filter(x => p.unlocked[x]).pop() === l ? 'selected' : ''}>${i === 0 ? 'Beginner only' : 'Up to ' + LG.kit.LVN[l]}</option>`).join('')}</select></label>
+          <div class="table-wrap"><table><thead><tr><th>Level</th><th>Skill</th><th>Status</th><th>Found</th><th>First-try</th><th>With a hint</th><th>Days played</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+          <p class="note">First-try means found with no hint and no wrong tap first. Finds made after a hint are practice: they count neither for nor against. The mastery numbers are under "Mastery rule" below.</p>
+          <label class="row">Sound Hunt level <select data-act="setlevel"><option value="auto" ${p.shHold ? '' : 'selected'}>Automatic (by mastery)</option>${S.LEVELS.filter(l => D.SKILLS.some(x => x.level === l) || l === 'B').map((l, i) => `<option value="${l}" ${p.shHold && S.LEVELS.filter(x => p.unlocked[x]).pop() === l ? 'selected' : ''}>${i === 0 ? 'Beginner only' : 'Up to ' + LG.kit.LVN[l]}</option>`).join('')}</select></label>
+          <p class="note">On Automatic the next level opens when a level is mastered. Pick a level here to hold Sound Hunt there, up or down, until you choose Automatic again.</p>
           <div class="row">Start Sound Hunt over at <select data-kreset-lv="sh" aria-label="Start Sound Hunt again at">${S.LEVELS.filter(l => D.SKILLS.some(x => x.level === l) || l === 'B').map(l => `<option value="${l}" ${l === 'B' ? 'selected' : ''}>${esc(LG.kit.LVN[l] || l)}</option>`).join('')}</select> <button class="mini danger" data-act="kreset" data-g="sh">Reset level</button></div></div>
         ${LG.kit ? LG.kit.parentCard(p) : ''}
         <div class="card-a"><h3>Mix-ups to watch</h3><ul>${conf}</ul></div>
@@ -513,18 +555,31 @@
           <label class="row"><input type="checkbox" data-set="slow" ${p.settings.slow ? 'checked' : ''}> Slower speech</label>
           <label class="row"><input type="checkbox" data-set="reduceMotion" ${p.settings.reduceMotion ? 'checked' : ''}> Reduce motion and animation</label>
           <label class="row"><input type="checkbox" data-set="bigText" ${p.settings.bigText ? 'checked' : ''}> Bigger text</label>
+          <label class="row"><input type="checkbox" data-set="moreTime" ${p.settings.moreTime ? 'checked' : ''}> More time: wait twice as long before a question is repeated</label>
+          <label class="row"><input type="checkbox" data-set="withAdult" ${p.settings.withAdult ? 'checked' : ''}> A grown-up is playing along</label>
+          <p class="note">With a grown-up playing along, some questions ask ${esc(S.shortName(p))} to say or read the answer out loud, and you tap the tick (you heard it) or the round arrow (try again). These are the questions that cannot be guessed. Turn it off when ${esc(S.shortName(p))} plays alone and every question goes back to tapping.</p>
           <label class="row">Daily play limit <select data-set="dailyMin">${[0, 10, 15, 20, 30, 45, 60].map(m => `<option value="${m}" ${p.settings.dailyMin === m ? 'selected' : ''}>${m ? m + ' minutes' : 'No limit'}</option>`).join('')}</select></label></div>
         <div class="card-a"><h3>Whole app</h3>
           <label class="row"><input type="checkbox" data-gset="storiesGate" ${S.db.storiesGate ? 'checked' : ''}> Ask a grown-up check before opening Stories (leaves the games)</label>
           <div class="row"><button class="mini" data-act="passcode">${S.db.passcode ? 'Change or clear passcode' : 'Set a passcode (instead of the math question)'}</button></div></div>
+        <div class="card-a"><h3>Mastery rule (all players)</h3>
+          <label class="row">First-try accuracy <select data-mset="acc">${[0, 70, 75, 80, 85, 90, 95].map(v => `<option value="${v}" ${S.db.mastery.acc === v ? 'selected' : ''}>${v ? v + '%' : 'Standard (85%, Clock Detective 90%)'}</option>`).join('')}</select></label>
+          <label class="row">Over at least <select data-mset="items">${[10, 15, 20, 25, 30].map(v => `<option value="${v}" ${S.db.mastery.items === v ? 'selected' : ''}>${v} scored questions</option>`).join('')}</select></label>
+          <label class="row">On at least <select data-mset="days">${[1, 2, 3].map(v => `<option value="${v}" ${S.db.mastery.days === v ? 'selected' : ''}>${v} different day${v > 1 ? 's' : ''}</option>`).join('')}</select></label>
+          <p class="note">A skill is mastered when it meets all three. Only the last 30 questions of a skill are looked at in the other games; Sound Hunt looks at all of them.</p></div>
+        <div class="card-a"><h3>This device</h3>
+          <p id="offline-line">${offlineLine()}</p>
+          <div class="row"><button class="mini" data-act="offline-now">Save all sounds for offline play now</button></div>
+          <p class="${S.saveError ? 'warn' : 'note'}">${S.saveError ? 'Saving failed: the storage for this site is full. Download a backup below, then reset a game or delete a player to make room. Until then new progress is not kept.' : `Progress uses about ${Math.max(1, Math.round(S.bytes() / 1024))} KB of this site's storage (browsers allow about 5,000 KB).`}${S.trimmed ? ` ${S.trimmed} of the oldest answer records were dropped to make room; mastery is not affected.` : ''}</p></div>
         <div class="card-a"><h3>Level history</h3><ul>${hist}</ul></div>
         <div class="card-a"><h3>Player names</h3>
-          <label class="row col">Full name (kept only on this device)<input id="pname" maxlength="40" autocomplete="off" value="${esc(p.name || '')}" placeholder="Optional, e.g. Evelyn"></label>
-          <label class="row col">Short name (on the profile card and in greetings)<input id="pnick" maxlength="12" autocomplete="off" value="${esc(p.nick || '')}" placeholder="e.g. EV"></label>
+          <label class="row col">Full name (kept only on this device)<input id="pname" maxlength="40" autocomplete="off" value="${esc(p.name || '')}" placeholder="Optional"></label>
+          <label class="row col">Short name (on the profile card and in greetings)<input id="pnick" maxlength="12" autocomplete="off" value="${esc(p.nick || '')}" placeholder="A nickname"></label>
           <p class="note">The short name is what the child sees, and it is the name spoken between the Samara “Hi” and “Pick a game!” clips. The full name stays on this device and is only shown in the grown-up area.</p>
           <button class="mini" data-act="save-names">Save names</button></div>
         <div class="card-a"><h3>What is stored (PRIV-008)</h3><p class="note">Only on this device: short name, optional full name, picture, levels, stars, stickers, and one record per answer (which sound, which picture, right or not, hint used, date). No photo, location, or recordings. Nothing is sent anywhere.</p>
-          <button class="mini" data-act="export">Download backup (JSON)</button> <button class="mini danger" data-act="delete">Delete ${esc(S.fullName(p))} and all their data</button></div>`;
+          <button class="mini" data-act="export">Download backup (JSON)</button> <button class="mini" data-act="import">Restore from a backup file</button> <input type="file" id="bkfile" accept=".json,application/json" hidden> <button class="mini danger" data-act="delete">Delete ${esc(S.fullName(p))} and all their data</button>
+          <p class="note">A backup holds one player. Keep a copy somewhere off this device: clearing the browser's data, or losing the tablet, loses the progress.</p></div>`;
     }
     $app.innerHTML = `<section class="parent"><header class="p-top"><button class="btn round" data-act="home-final" aria-label="Back" style="--c:#4d96ff;--cd:#2f6fd6">${UI.back}</button><h1>Grown-up area</h1></header>
       <div class="p-body"><div class="chips">${ps.map(x => `<button class="chip ${x.id === parentPid ? 'on' : ''}" data-act="ppick" data-id="${x.id}"><span>${avatarSvg(x.avatar)}</span>${esc(S.shortName(x))}</button>`).join('')}<button class="chip add" data-act="newplayer">+ Add player</button></div>${body}</div></section>`;
@@ -534,7 +589,7 @@
     $app.innerHTML = `<section class="parent"><header class="p-top"><button class="btn round" data-act="back-profiles" aria-label="Back" style="--c:#4d96ff;--cd:#2f6fd6">${UI.back}</button><h1>New player</h1></header>
       <div class="p-body"><div class="card-a"><label class="row col">Nickname <input id="nick" maxlength="12" autocomplete="off" placeholder="A nickname, not a full name"></label>
       <p class="note">Only a nickname, a picture, and a starting level are needed (PROF-002). Using a nickname instead of a full real name is recommended (PROF-003).</p>
-      <div class="row col">Picture<div class="av-pick">${AV.map((a, i) => `<button class="av ${a === 'cat' ? 'on' : ''}" data-act="avpick" data-av="${a}" style="--bg:${AV_BG[i]}">${avatarSvg(a)}</button>`).join('')}</div></div>
+      <div class="row col">Picture<div class="av-pick">${AV.map((a, i) => `<button class="av ${a === 'cat' ? 'on' : ''}" data-act="avpick" data-av="${a}" aria-label="${a}" style="--bg:${AV_BG[i]}">${avatarSvg(a)}</button>`).join('')}</div></div>
       <div class="row col">Start Sound Hunt at<div class="lv-pick"><button class="chip on" data-act="lvpick" data-lv="B">Beginner</button><button class="chip" data-act="lvpick" data-lv="K">Kindergarten</button></div></div>
       <button class="btn wide" data-act="create" style="--c:#3fc46a;--cd:#25963f">Create player</button></div></div></section>`;
     rNewPlayer.st = st;
@@ -574,8 +629,15 @@
         const nick = document.getElementById('nick').value.trim(); if (!nick) { toast('Please type a nickname'); break; }
         const np = S.addProfile({ nick, avatar: rNewPlayer.st.av, level: rNewPlayer.st.lv }); S.setCurrent(null); parentPid = np.id; nav('profiles', false); history.replaceState({ s: 'profiles' }, ''); break;
       }
-      case 'ov': { const pp = S.profile(parentPid); if (t.dataset.v) pp.overrides[t.dataset.s] = t.dataset.v; else delete pp.overrides[t.dataset.s]; S.db.history.push({ p: pp.id, d: S.today(), game: 'sh', level: D.SKILLS.find(s => s.id === t.dataset.s).level, by: 'adult override: ' + (t.dataset.v || 'cleared') + ' ' + t.dataset.s }); S.checkUnlock(pp); S.save(); render(); break; }
-      case 'extend': { const pp = S.profile(parentPid); pp.extra[S.today()] = (pp.extra[S.today()] || 0) + 10; S.save(); render(); toast('Added 10 minutes'); break; }
+      case 'ov': {   // ADM-006: mark a skill mastered or needing practice. Sound Hunt skills are "B1"; the other games' are "<game>:<skill>".
+        const pp = S.profile(parentPid), key = t.dataset.s, kit = key.includes(':'), gid = kit ? key.split(':')[0] : 'sh';
+        if (t.dataset.v) pp.overrides[key] = t.dataset.v; else delete pp.overrides[key];
+        const kitSkill = kit ? Object.values((LG.kit.games[gid] || {}).skills || {}).flat().find(x => x.id === key.split(':')[1]) : null;
+        const label = ((kit ? kitSkill : D.SKILLS.find(x => x.id === key)) || {}).label || key;
+        S.db.history.push({ p: pp.id, d: S.today(), note: `${(D.GAMES.find(g => g.id === gid) || {}).name}: "${label}" ${t.dataset.v === 'mastered' ? 'marked mastered' : t.dataset.v ? 'marked as needing practice' : 'back to automatic'} (adult)` });
+        if (kit) LG.kit.checkUnlock(pp, gid); else S.checkUnlock(pp); S.save(); render(); break;
+      }
+      case 'extend': { const pp = S.profile(parentPid); pp.extra[S.today()] = (pp.extra[S.today()] || 0) + 10; S.db.history.push({ p: pp.id, d: S.today(), note: '10 minutes added for today (adult)' }); S.save(); render(); toast('Added 10 minutes'); break; }
       case 'gate-extend': openGate(() => { p.extra[S.today()] = (p.extra[S.today()] || 0) + 10; S.save(); toast('Added 10 minutes'); }); break;
       case 'save-names': {
         const pp = S.profile(parentPid); if (!pp) break;
@@ -583,13 +645,15 @@
         render(); toast('Names saved'); break;
       }
       case 'export': { const pp = S.profile(parentPid), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([S.exportJSON(pp)], { type: 'application/json' })); a.download = `learning-games-${S.shortName(pp)}-${S.today()}.json`; document.body.appendChild(a); a.click(); a.remove(); break; }
+      case 'import': { const f = document.getElementById('bkfile'); if (f) { f.value = ''; f.click(); } break; }
+      case 'offline-now': fillAudio(true); toast('Saving sounds. You can keep using the app.', 2500); break;
       case 'delete': confirmBox('Delete this player and all their progress? This cannot be undone.', () => { S.removeProfile(parentPid); parentPid = null; render(); }); break;
       case 'passcode': setPasscode(); break;
       case 'kreset': case 'kreset-all': {
         const pp = S.profile(parentPid); if (!pp) break;
         const all = t.dataset.act === 'kreset-all', gid = t.dataset.g, lsel = document.querySelector(`[data-kreset-lv="${all ? 'all' : gid}"]`), lv = (lsel && lsel.value) || 'B';
         const gname = id => (D.GAMES.find(g => g.id === id) || { name: id }).name, who = S.shortName(pp) + "'s";
-        const text = all ? `Reset all of ${who} games to ${LG.kit.LVN[lv]}? Her stickers and stars stay.` : `Reset ${who} ${gname(gid)} to ${LG.kit.LVN[lv]}? Her stickers and stars stay.`;
+        const text = all ? `Reset all of ${who} games to ${LG.kit.LVN[lv]}? Stickers and stars stay.` : `Reset ${who} ${gname(gid)} to ${LG.kit.LVN[lv]}? Stickers and stars stay.`;
         confirmBox(text, () => { (all ? ['sh'].concat(Object.keys(LG.kit.games).filter(id => (D.GAMES.find(g => g.id === id) || {}).play)) : [gid]).forEach(id => resetLevel(pp, id, lv)); render(); toast(all ? 'All games reset' : gname(gid) + ' reset'); }, { title: all ? 'Reset all games?' : 'Reset this game?', yes: 'Reset', danger: true });
         break;
       }
@@ -601,7 +665,7 @@
     const ix = Math.max(0, S.LEVELS.indexOf(lv));
     S.db.items = S.db.items.filter(i => !(i.p === p.id && (i.g || 'sh') === 'sh'));
     D.SKILLS.forEach(sk => { delete p.overrides[sk.id]; });
-    S.LEVELS.forEach((l, i) => { p.unlocked[l] = i <= ix; });
+    S.LEVELS.forEach((l, i) => { p.unlocked[l] = i <= ix; }); p.shHold = false;
     S.db.history.push({ p: p.id, d: S.today(), game: 'sh', level: S.LEVELS[ix], by: 'adult reset' }); S.save();
   }
   function confirmBox(text, yes, o = {}) {
@@ -616,7 +680,22 @@
     const t = e.target, p = S.profile(parentPid);
     if (t.dataset.set && p) { p.settings[t.dataset.set] = t.type === 'checkbox' ? t.checked : Number(t.value); S.save(); applySettings(); }
     else if (t.dataset.gset) { S.db[t.dataset.gset] = t.checked; S.save(); }
-    else if (t.dataset.act === 'setlevel' && p) { const ix = S.LEVELS.indexOf(t.value); S.LEVELS.forEach((l, i) => { p.unlocked[l] = i <= ix; }); S.db.history.push({ p: p.id, d: S.today(), game: 'sh', level: t.value, by: 'adult override' }); S.save(); render(); }
+    else if (t.dataset.mset) { S.db.mastery[t.dataset.mset] = Number(t.value); S.save(); render(); }
+    else if (t.id === 'bkfile' && t.files && t.files[0]) {
+      const fr = new FileReader();
+      fr.onload = () => {
+        let b; try { b = S.readBackup(String(fr.result)); } catch (err) { toast(err.message, 3500); return; }
+        const there = S.profile(b.profile.id), who = b.profile.nick || b.profile.name || 'this player';
+        const go = () => { const r = S.restoreBackup(b); parentPid = r.profile.id; S.db.history.push({ p: r.profile.id, d: S.today(), note: 'Restored from a backup' + (b.saved ? ' made on ' + b.saved : '') }); S.save(); render(); toast('Backup restored'); };
+        if (there) confirmBox(`${who} is already on this device. Replace the progress here with the backup${b.saved ? ' from ' + b.saved : ''} (${b.items.length} answers)? What is here now will be lost.`, go, { title: 'Replace this player?', yes: 'Replace', danger: true }); else go();
+      };
+      fr.readAsText(t.files[0]);
+    }
+    else if (t.dataset.act === 'setlevel' && p) {
+      if (t.value === 'auto') { p.shHold = false; S.db.history.push({ p: p.id, d: S.today(), note: 'Sound Hunt level back to automatic (adult)' }); S.checkUnlock(p); }
+      else { const ix = S.LEVELS.indexOf(t.value); S.LEVELS.forEach((l, i) => { p.unlocked[l] = i <= ix; }); p.shHold = true; S.db.history.push({ p: p.id, d: S.today(), game: 'sh', level: t.value, by: 'adult override' }); }
+      S.save(); render();
+    }
   }
   $app.addEventListener('click', onClick); $ov.addEventListener('click', onClick); $app.addEventListener('change', onChange);
   $app.addEventListener('keydown', e => {
@@ -628,7 +707,43 @@
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   history.replaceState({ s: 'profiles' }, '');
   render();
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
+  /* Add ?nosw to the address while changing files locally, so the offline cache does not serve an older copy. */
+  const canSW = 'serviceWorker' in navigator && (location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname)) && !/[?&]nosw/.test(location.search);
+  if (canSW) navigator.serviceWorker.register('sw.js').catch(() => {});
+  else if ('serviceWorker' in navigator && /[?&]nosw/.test(location.search)) navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())).catch(() => {});
+  /* Offline sounds. The clips are saved into their own cache a few at a time while the app is open, and the work picks up where it left off on the
+     next visit. A clip that fails is simply tried again next time; nothing else depends on it. The grown-up area shows how far it has got. */
+  const OFF = { have: 0, total: 0, running: false, done: false, failed: 0, ok: canSW && 'caches' in window };
+  function offlineLine() {
+    if (!OFF.ok) return 'Offline play is not available in this browser window (it needs the installed app or an https page).';
+    if (!OFF.total) return 'Checking which sounds are saved for offline play…';
+    if (OFF.have >= OFF.total) return `Ready to play offline: all ${OFF.total.toLocaleString()} sounds are saved on this device.`;
+    return `Saving sounds for offline play: ${OFF.have.toLocaleString()} of ${OFF.total.toLocaleString()}${OFF.running ? '…' : OFF.failed ? ' (some did not download; it will try again while the app is open and online)' : ''}`;
+  }
+  function showOffline() { const e = document.getElementById('offline-line'); if (e) e.textContent = offlineLine(); }
+  async function fillAudio(now) {
+    if (!OFF.ok || OFF.running) return; OFF.running = true; OFF.failed = 0;
+    try {
+      const cache = await caches.open('pip-audio-v1'), urls = Array.from(new Set(Object.values(LG.audioPack)));
+      const have = new Set((await cache.keys()).map(r => new URL(r.url).pathname)), need = urls.filter(u => !have.has(new URL(u, location.href).pathname));
+      OFF.total = urls.length; OFF.have = urls.length - need.length; showOffline();
+      let i = 0;
+      const worker = async () => {
+        while (i < need.length) {
+          const u = need[i++];
+          if (!now && (screen === 'game' || screen === 'mini')) { await new Promise(r => setTimeout(r, 1500)); i--; continue; }   // stay out of the way of a game in play
+          try { const r = await fetch(u, { cache: 'no-cache' }); if (r.status === 200) { await cache.put(new URL(u, location.href).pathname, r); OFF.have++; } else OFF.failed++; } catch (e) { OFF.failed++; if (!navigator.onLine) { i = need.length; } }
+          if (OFF.have % 20 === 0) showOffline();
+        }
+      };
+      await Promise.all([worker(), worker(), worker()]);
+    } catch (e) { console.warn('[offline sounds]', e); }
+    OFF.running = false; OFF.done = true; showOffline();
+  }
+  if (OFF.ok) { setTimeout(() => fillAudio(false), 4000); window.addEventListener('online', () => fillAudio(false)); }
+  /* Another tab or the installed app saved (js/store.js): redraw the calm screens so they show the same progress. A game in play is left alone. */
+  LG.onStoreSync = () => { if (screen === 'profiles' || screen === 'hub' || screen === 'stickers') render(); };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $ov.querySelector('.modal')) closeModal(); });
   /* finishMini: end of a round in a kit game (js/kit.js): sticker, then the shared celebration screen. */
   function finishMini(res) {
     const p = S.current(); const sticker = S.awardSticker(p);

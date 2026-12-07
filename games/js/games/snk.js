@@ -1,22 +1,44 @@
 /* Snack Shop Counting. An animal customer orders snacks; later the learner also adds, takes away, pays with real-looking
    US coins and bills, checks the shopkeeper's bag and makes change.
-   Beginner: orders 1-5 then 6-10 (tray of 6 or 12), and "is the bag right?" checks (SNK-001, SNK-008, SNK-010).
-   Kindergarten: orders 11-20 on a double ten-frame, two-part totals and take-away within 10, check the bag (SNK-011).
-   1st grade: add/subtract and missing parts within 20, coin names and values (penny, dime, nickel, quarter), paying up to 20 cents (SNK-012).
+   Beginner: orders 1-5 then 6-10 into a bag that is a five-frame or a ten-frame; fix the shopkeeper's bag (add or take out);
+     who has more / fewer / the same with 1-6 (spread out and bunched up); numeral and quantity 0-5 (SNK-001, SNK-008, SNK-010).
+   Kindergarten: orders 11-20 into two ten-frames, two-part totals and take-away within 10, "is the bag right?" (about one bag in five
+     is wrong), comparing 4-10, how many are hiding, numeral and ten-frame 0-10 (SNK-011).
+   1st grade: add/subtract and missing parts within 20, coin names and values (penny, dime, nickel, then quarter), paying up to 20 cents (SNK-012).
    2nd grade: two-step problems within 100, mixed coin totals up to $1.00, paying with dollar bills, making change from $1.00 (SNK-013).
-   3rd grade (beyond the numbered requirements, see ALIGNMENT.md): equal groups, equal sharing, multi-step money, change from $5 and $10 (SNK-014 extension). */
+   3rd grade (an extension beyond the numbered requirements): equal groups, equal sharing, multi-step money, change from $5 and $10 (SNK-014).
+   Counting support fades: after 10 first-try answers on a counting skill the running numeral and the voice count stop; any hint brings them back. */
 (function (LG) {
   const M = LG.art.more, art = LG.art;
   const SNACKS = { cookie: 'cookies', apple: 'apples', cupcake: 'cupcakes', strawberry: 'strawberries' };
   const SING = { cookie: { k: 'snk_s_cookie', t: 'cookie, please!' }, apple: { k: 'snk_s_apple', t: 'apple, please!' }, cupcake: { k: 'snk_s_cupcake', t: 'cupcake, please!' }, strawberry: { k: 'snk_s_strawberry', t: 'strawberry, please!' } };
   const PLUR = { cookie: { k: 'snk_cookies', t: 'cookies, please!' }, apple: { k: 'snk_apples', t: 'apples, please!' }, cupcake: { k: 'snk_cupcakes', t: 'cupcakes, please!' }, strawberry: { k: 'snk_strawberries', t: 'strawberries, please!' } };
   const CUSTOMERS = ['cat', 'dog', 'pig', 'cow', 'mouse', 'bear', 'fox', 'frog', 'duck', 'hen'];
-  const WORDS = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+  const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
   const num = n => ({ k: 'num_' + n, t: String(WORDS[n] || n) });
   const NP = n => LG.kit.numParts(n), MP = c => LG.kit.moneyParts(c);
   const fmt = c => (c < 100 ? c + '¢' : '$' + (c / 100).toFixed(2));
   const say$ = c => (c < 100 ? `${c} cents` : c % 100 === 0 ? `${c / 100} dollar${c === 100 ? '' : 's'}` : `${Math.floor(c / 100)} dollar${c < 200 ? '' : 's'} and ${c % 100} cents`);
   const PLUS = { k: 'nw_plus', t: 'plus' }, MINUS = { k: 'nw_minus', t: 'minus' }, TIMES = { k: 'nw_times', t: 'times' };
+  /* lines with no recorded clip yet (tools/new-clips/snk.json): the device voice says them */
+  const L = {
+    fix: { k: 'new_snk_fix', t: 'Make it just right. Then tap the green check.' },
+    check: { k: 'new_snk_check', t: 'Now tap the green check.' },
+    takeout: { k: 'new_snk_takeout', t: 'That is too many. Tap the bag to take one out.' },
+    whomore: { k: 'new_snk_whomore', t: 'Who has more?' },
+    whofewer: { k: 'new_snk_whofewer', t: 'Who has fewer?' },
+    orsame: { k: 'new_snk_orsame', t: 'Or do they have the same?' },
+    same: { k: 'new_snk_same', t: 'They have the same.' },
+    morethan: { k: 'new_snk_morethan', t: 'is more than' },
+    fewerthan: { k: 'new_snk_fewerthan', t: 'is fewer than' },
+    lineup: { k: 'new_snk_lineup', t: "Let's line them up." },
+    thismany: { k: 'new_snk_thismany', t: 'Tap the plate with this many.' },
+    hiding: { k: 'new_snk_hiding', t: 'Some went in the bag. How many are hiding?' },
+  };
+  const AGAIN = { k: 'snk_again', t: "Let's count again." }, YES = { k: 'fb_yes', t: 'Yes!' }, TRY = { k: 'fb_try', t: "Let's try another one." }, THATS = { k: 'snk_thats', t: "That's" };
+  const ASKED = { k: 'snk_i_asked', t: 'I asked for' }, ISRIGHT = { k: 'snk_isright', t: 'Is the bag right?' }, AND = { k: 'mt_and', t: 'and' }, MAKE = { k: 'mt_makes', t: 'make' };
+  const H3 = { k: 'hint3', t: 'This one.' }, H3B = { k: 'hint3b', t: 'Can you tap it?' };
+  const count = n => Array.from({ length: Math.min(20, n) }, (_, i) => num(i + 1));   // "one, two, three ..." with the recorded number clips
   const check = `<svg viewBox="0 0 48 48" class="ui"><path d="M10 25l9 9 19-21" fill="none" stroke-width="8"/></svg>`;
   const flipIco = `<svg viewBox="0 0 48 48" class="ui"><path d="M10 22a14 14 0 0 1 25-6M38 26a14 14 0 0 1-25 6" fill="none" stroke-width="5" stroke-linecap="round"/><path d="M35 6v10H25M13 42V32h10" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
@@ -88,9 +110,67 @@
   const icons = (snack, n, cls, gone) => `<span class="snk-grp ${cls || ''}">${Array.from({ length: n }, (_, i) => `<i class="${gone && i >= n - gone ? 'gone' : ''}">${art.pic(snack)}</i>`).join('')}</span>`;
   const who = w => `<span class="qpic snk-who">${art.pic(w)}</span>`;
   const tag = c => `<b class="snk-tag">${fmt(c)}</b>`;
-  const fresh = (c, arr, pre) => { const f = arr.filter(x => !c.recent.includes(pre + x)); return c.pick(f.length ? f : arr); };
   const statN = (c, sk) => { try { return LG.kit.skillStat(c.p.id, 'snk', sk).n; } catch (e) { return 0; } };
 
+  const ftN = (c, sk) => (c.history || []).filter(i => i.s === 'snk:' + sk && i.ft).length;   // first-try answers so far on one skill
+  const qs = sel => document.querySelector(sel);
+
+  /* ---------- hint state (the kit keeps it; pictures follow it) ---------- */
+  const KS = () => LG.kit.state;
+  const hinted = () => { const K = KS(); return !!(K && K.hinted); };
+  const hintAt = n => { const K = KS(); return !!(K && K.maxHint >= n); };
+  /* Step 2 puts class snk-h2 on the game (frames, line-ups, counting numbers on the bag), step 3 adds snk-h3 (the counted answer). */
+  function hintable(it) {
+    const base = it.cls, own = it.onHint;
+    Object.defineProperty(it, 'cls', { enumerable: true, get: () => base + (hintAt(2) ? ' snk-h2' : '') + (hintAt(3) ? ' snk-h3' : '') });
+    it.onHint = (n, api) => { const g = qs('.game.k-snk'); if (g) { if (n >= 2) g.classList.add('snk-h2'); if (n >= 3) g.classList.add('snk-h3'); } if (own) own(n, api); };
+    return it;
+  }
+
+  /* ---------- frames, dots and plates (drawn here) ---------- */
+  /* Five-frame (cap 5), ten-frame (cap 10) or two ten-frames (cap 20). Boxes fill in order, top row first; anything past the last box sits outside. */
+  function frames(snack, n, cap, added) {
+    const pic = art.pic(snack), per = cap === 5 ? 5 : 10, nf = cap === 20 ? 2 : 1;
+    const cell = i => (i < n ? `<i class="on${added && i === n - 1 ? ' new' : ''}" data-n="${i + 1}">${pic}</i>` : '<i></i>');
+    let s = '';
+    for (let f = 0; f < nf; f++) s += `<span class="snk-fr f${per}">${Array.from({ length: per }, (_, i) => cell(f * per + i)).join('')}</span>`;
+    if (n > cap) s += `<span class="snk-spill">${Array.from({ length: n - cap }, (_, i) => cell(cap + i)).join('')}</span>`;
+    return `<span class="snk-frames c${cap}">${s}</span>`;
+  }
+  /* order dots in rows of five, a gap after every ten (so 14 reads as ten and four) */
+  function tenDots(n) {
+    let s = '';
+    for (let i = 0; i < n; i++) { const t = Math.floor(i / 10), j = i % 10; s += `<circle cx="${9 + (j % 5) * 16 + t * 92}" cy="${9 + Math.floor(j / 5) * 16}" r="6.2" fill="#ff5a5f"/>`; }
+    return `<svg class="snk-dots" viewBox="0 0 ${Math.max(1, Math.ceil(n / 10)) * 92 - 10} 34" aria-hidden="true">${s}</svg>`;
+  }
+  /* snacks in rows of ten (five and five): the real amount for big piles */
+  const tens = (snack, n) => `<span class="snk-tens">${Array.from({ length: Math.ceil(n / 10) }, (_, r) => `<span class="trow">${Array.from({ length: Math.min(10, n - r * 10) }, () => `<i>${art.pic(snack)}</i>`).join('')}</span>`).join('')}</span>`;
+  const inner = id => { const s = art.pic(id); return s.slice(s.indexOf('>') + 1, s.lastIndexOf('</svg>')); };
+  /* Where n snacks sit on a plate: bunched up in the middle, or spread out over the whole plate (the widest of a few random tries).
+     Plates on cards are tall (200 x 240); the plate in the question button is wide (200 x 140). big = up to 6 bigger snacks, else up to 10. */
+  function spots(c, n, lay, big, tall) {
+    const S = tall ? (big ? 54 : 40) : (big ? 40 : 30), H = tall ? 240 : 140;
+    if (lay === 'bunch') {
+      const cols = tall ? Math.max(1, Math.min(n, big ? 2 : 3)) : n <= 3 ? Math.max(1, n) : Math.ceil(Math.sqrt(n)), rows = Math.ceil(n / cols), d = S * 0.9;
+      return Array.from({ length: n }, (_, i) => { const r = Math.floor(i / cols), k = r === rows - 1 ? n - r * cols : cols; return [100 + (i % cols - (k - 1) / 2) * d, H / 2 + (r - (rows - 1) / 2) * d]; });
+    }
+    const cols = tall ? (big ? 2 : 3) : (big ? 3 : 5), rows = tall ? (big ? 3 : 4) : 2, cw = 172 / cols, rh = (H - 28) / rows, all = Array.from({ length: cols * rows }, (_, i) => i); let best = null, bs = -1;
+    for (let t = 0; t < 10; t++) {
+      const pickd = c.shuffle(all).slice(0, n), xs = pickd.map(i => i % cols), ys = pickd.map(i => Math.floor(i / cols));
+      const sc = n ? (Math.max(...xs) - Math.min(...xs)) * cw + (Math.max(...ys) - Math.min(...ys)) * rh : 0;
+      if (sc > bs) { bs = sc; best = pickd; }
+    }
+    const jx = Math.max(0, (cw - S) / 2 - 2), jy = Math.max(0, (rh - S) / 2 - 2), j = m => (c.rnd(7) - 3) / 3 * m;
+    return best.sort((p, q) => p - q).map(i => [14 + cw * (i % cols + 0.5) + j(jx), 14 + rh * (Math.floor(i / cols) + 0.5) + j(jy)]);
+  }
+  function plate(snack, pts, big, tall) {
+    const S = tall ? (big ? 54 : 40) : (big ? 40 : 30), H = tall ? 240 : 140, pic = inner(snack);
+    return `<svg class="art snk-plate${tall ? ' tall' : ''}" viewBox="0 0 200 ${H}" aria-hidden="true"><rect x="3" y="3" width="194" height="${H - 6}" rx="30" fill="#fff"/><rect class="ns" x="13" y="13" width="174" height="${H - 26}" rx="22" fill="#eef0f7"/>${pts.map(p => `<svg class="sn" x="${(p[0] - S / 2).toFixed(1)}" y="${(p[1] - S / 2).toFixed(1)}" width="${S}" height="${S}" viewBox="0 0 100 100" overflow="visible">${pic}</svg>`).join('')}</svg>`;
+  }
+  const dotNum = n => ({ id: 'n' + n, label: String(n), hear: NP(n), html: `<span class="num"><b>${n}</b>${M.dots(n)}</span>` });
+  const cardsHTML = cards => `<div class="cards">${cards.map(cd => LG.kit.api.cardHTML(cd)).join('')}</div>`;
+
+  const TAPIT = 'This one! Can you tap it?';   // B and K captions never print the answer
   /* a card question: picture/equation on the left, three numeral or money cards */
   function pickQ(c, o) {
     const ans = o.ans, w = o.wrong, cards = c.shuffle([ans].concat(w)).map(v => Object.assign(o.money ? valCard(v) : numCard(v), { ok: v === ans }));
@@ -100,27 +180,38 @@
       target: `<span class="snk-q">${o.target}</span>`,
       right: () => ({ caption: `Yes! ${o.say(ans)}`, parts: [{ k: 'fb_yes', t: 'Yes!' }].concat(full || (o.money ? MP(ans) : NP(ans))) }),
       wrong: cd => ({ caption: "Let's try another one.", parts: [{ k: 'fb_try', t: "Let's try another one." }] }),
-      hint1: o.prompt, hint2Drop: true, hint3: full || (o.money ? MP(ans) : NP(ans)), hint3Caption: `${o.say(ans)}! Can you tap it?`,
+      hint1: o.prompt, hint2Drop: true, hint3: full || (o.money ? MP(ans) : NP(ans)), hint3Caption: o.h3cap || `${o.say(ans)}! Can you tap it?`,
     };
   }
 
-  /* ---------- order items: tap snacks into the bag ---------- */
+  /* ---------- order items: tap snacks into the bag (a five-frame, a ten-frame or two ten-frames) ---------- */
+  const whereEl = w => (w === 'bag' ? qs('.snk-bag') : w === 'done' ? qs('[data-act="k-done"]') : w ? LG.kit.api.el(w) : null);
+  /* o: n (the order), size (snacks on the tray), cap (boxes in the bag), skill, dots, fade (no running numeral, no voice count until a hint),
+        start (fix the bag: how many snacks the shopkeeper already put in) */
   function bagItem(c, o) {
     const n = o.n, snack = c.pick(Object.keys(SNACKS)), w = c.pick(CUSTOMERS), size = o.size, tray = Array.from({ length: size }, (_, i) => 's' + i);
+    const fix = o.start != null, words = n === 1 ? 'one ' + snack : (WORDS[n] || n) + ' ' + SNACKS[snack];
+    const asked = [ASKED, num(n), n === 1 ? SING[snack] : PLUR[snack], ISRIGHT];
     const order = n >= 2 && n <= 10 ? [{ k: 'snk_have_' + n, t: 'Can I have ' + WORDS[n] }, { k: 'snk_' + SNACKS[snack], t: SNACKS[snack] + ', please!' }]
       : [{ k: 'snk_can', t: 'Can I have' }, num(n), n === 1 ? SING[snack] : PLUR[snack]];
     const it = {
-      key: snack + ':' + n, n, snack, who: w, tray, bag: [], mode: 'snack', skill: o.skill, cls: 'snk snk' + size,
+      key: fix ? `fix:${snack}:${o.start}>${n}` : snack + ':' + n, n, snack, who: w, tray, bag: fix ? tray.slice(0, o.start) : [], start: fix ? o.start : 0, fix, cap: o.cap, fade: !!o.fade,
+      mode: 'snack', skill: o.skill, cls: 'snk snk' + size + (fix ? ' snk-fix' : ''),
       cards: tray.map(id => ({ id, label: snack, html: art.pic(snack) })),
-      caption: `Can I have ${n === 1 ? 'one' : WORDS[n] || n} ${n === 1 ? snack : SNACKS[snack]}, please?`,
-      prompt: order,
-      target: `<span class="qpic snk-who">${art.pic(w)}</span><span class="snk-order"><b class="qbig">${n}</b>${o.dots ? M.dots(n, '#ff5a5f') : ''}</span>`,
-      demoEl: () => document.querySelector('[data-act="k-card"]'),
-      hintEl: () => it.bag.length >= n ? document.querySelector('[data-act="k-done"]') : document.querySelector('[data-act="k-card"]:not(.used)'),
-      hint2Replace: [{ k: 'snk_hint', t: 'Count with me! Tap one snack at a time.' }], hint2Caption: 'Count with me! Tap one snack at a time.',
-      hint3Caption: 'This one! Can you tap it?',
+      caption: fix ? `I asked for ${words}. Is the bag right? Make it just right.` : `Can I have ${words}, please?`,
+      prompt: fix ? asked.concat([L.fix]) : order, promptShort: fix ? asked : order,
+      target: `<span class="qpic snk-who">${art.pic(w)}</span><span class="snk-order"><b class="qbig">${n}</b><span class="snk-osub"><i class="snk-osn">${art.pic(snack)}</i>${o.dots ? M.dots(n, '#ff5a5f') : ''}</span></span>`,
+      demoEl: () => qs('[data-act="k-card"]:not(.used)'),
+      /* the next right move from the bag as it is now: take one out when there are too many, the green check when it is right, else one more snack */
+      where: () => (it.bag.length > n ? 'bag' : it.bag.length === n ? 'done' : tray.find(id => !it.bag.includes(id))),
+      hintEl: () => whereEl(it.where()),
+      onHint: (step, api) => refresh(it, api),   // any hint brings the numeral back; step 2 also numbers the snacks in the bag (css)
+      get hint2Replace() { return (fix ? [AGAIN] : [{ k: 'snk_hint', t: 'Count with me! Tap one snack at a time.' }]).concat(count(it.bag.length)); },
+      hint2Caption: fix ? "Let's count the bag." : 'Count with me! Tap one snack at a time.',
+      get hint3Replace() { const s = it.where(); return s === 'bag' ? [L.takeout] : s === 'done' ? [num(n), L.check] : [H3, H3B]; },
+      get hint3Caption() { const s = it.where(); return s === 'bag' ? 'Too many. Tap the bag to take one out.' : s === 'done' ? 'Now tap the green check.' : 'This one! Can you tap it?'; },
     };
-    return it;
+    return hintable(it);
   }
 
   /* ---------- pay items: tap coins and bills into the till ---------- */
@@ -128,6 +219,15 @@
   const TRAYS = { p14: { penny: 14 }, dp12: { dime: 2, penny: 10 }, dnp: { dime: 2, nickel: 2, penny: 8 }, dollars: { b1: 3, quarter: 3, dime: 3, nickel: 2, penny: 5 }, change100: { quarter: 3, dime: 4, nickel: 4, penny: 5 }, change5: { b1: 4, quarter: 3, dime: 3, nickel: 2, penny: 5 } };
   function solve(tray, target) { const sol = []; let rem = target; tray.slice().sort((a, b) => b.v - a.v).forEach(c => { if (c.v <= rem) { sol.push(c.id); rem -= c.v; } }); return rem ? null : sol; }
   const sumBag = it => it.bag.reduce((s, id) => s + it.coinOf[id].v, 0);
+  /* The coins still on the tray that finish the payment from what is in the till now (biggest first): [] when it is already right,
+     null when it cannot be finished without giving one back. The hint follows this, so it always gets there: every "take one out"
+     makes the till smaller, and every coin it points at leaves a payment that can still be finished. */
+  function finishPay(it) {
+    const rem = it.target$ - sumBag(it); if (rem < 0) return null; if (!rem) return [];
+    const left = it.tray.filter(t => !it.bag.includes(t.id)).sort((a, b) => b.v - a.v);
+    const go = (i, r) => { if (!r) return []; for (let j = i; j < left.length; j++) { if (left[j].v > r || (j > i && left[j].v === left[j - 1].v)) continue; const rest = go(j + 1, r - left[j].v); if (rest) return [left[j].id].concat(rest); } return null; };
+    return go(0, rem);
+  }
   function payItem(c, o) {
     const tray = trayOf(TRAYS[o.tray]), target = o.target, snack = c.pick(Object.keys(SNACKS)), w = c.pick(CUSTOMERS), sol = solve(tray, target);
     const coinOf = {}; tray.forEach(t => { coinOf[t.id] = t; });
@@ -136,64 +236,176 @@
       cards: tray.map(t => ({ id: t.id, label: dName(t.d), html: dFace(t.d), v: fmt(t.v), cls: 'snk-coin snk-' + t.d })),
       caption: o.caption, prompt: o.prompt, promptShort: o.prompt,
       target: o.targetHTML(snack, w),
-      demoEl: () => document.querySelector('[data-act="k-card"]'),
-      hintEl: () => { const ids = it.sol || []; const rest = ids.filter(id => !it.bag.includes(id)); return sumBag(it) === target ? document.querySelector('[data-act="k-done"]') : sumBag(it) > target ? document.querySelector('.snk-bag') : rest.length ? document.querySelector(`[data-act="k-card"][data-id="${rest[0]}"]`) : null; },
-      onHint: (n) => { if (n >= 2) { const b = document.querySelector('.snk-board'); if (b) b.classList.add('vals'); } },
-      hint2Replace: [{ k: 'snk_hint', t: 'Count with me! Tap one snack at a time.' }].slice(0, 0).concat(o.hint2 || []), hint2Caption: 'Look at the coin values! Pay the right amount.',
+      demoEl: () => qs('[data-act="k-card"]'),
+      where: () => { const f = finishPay(it); return f ? (f.length ? f[0] : 'done') : it.bag.length ? 'bag' : null; },
+      hintEl: () => whereEl(it.where()),
+      onHint: (n) => { if (n >= 2) { const b = qs('.snk-board'); if (b) b.classList.add('vals'); } },
+      hint2Replace: o.hint2, hint2Caption: 'Look at the coin values! Pay the right amount.',
       hint3: o.hint3 || [], hint3Caption: o.hint3Caption || 'This one! Can you tap it?',
     };
-    if (!it.hint2Replace.length) delete it.hint2Replace;
-    return it;
+    if (!it.hint2Replace || !it.hint2Replace.length) delete it.hint2Replace;
+    return hintable(it);
   }
   function chip(it, id) { const t = it.coinOf[id]; return `<i class="chip ${DENOM[t.d].bill ? 'bl' : ''}">${DENOM[t.d].bill ? billSVG(DENOM[t.d].bill, 'f') : coinSVG(DENOM[t.d].coin, 'f')}</i>`; }
-  function bagHTML(it) {
+  function bagHTML(it, added) {
     if (it.mode === 'pay') return `<span class="snk-bagart">${art.pic('bag')}</span><span class="snk-in pay">${it.bag.slice(-9).map(id => chip(it, id)).join('')}</span><b class="snk-count pay">${fmt(sumBag(it))}</b>`;
-    const shown = it.bag.slice(-10).map(() => `<i>${art.pic(it.snack)}</i>`).join('');
-    return `<span class="snk-bagart">${art.pic('bag')}</span><span class="snk-in">${shown}</span><b class="snk-count">${it.bag.length}</b>`;
+    /* SNK-010/011: the bag is the frame. The running numeral is support that fades (it.fade) and comes back with any hint. */
+    return `<span class="snk-bagart">${art.pic('bag')}</span>${frames(it.snack, it.bag.length, it.cap, added)}${!it.fade || hinted() ? `<b class="snk-count">${it.bag.length}</b>` : ''}`;
   }
-  function refresh(it, api) {
-    const b = document.querySelector('.snk-bag'); if (b) b.innerHTML = bagHTML(it);
+  function refresh(it, api, added) {
+    const b = qs('.snk-bag'); if (b) b.innerHTML = bagHTML(it, added);
     it.tray.forEach(t => { const id = t.id || t, e = api.el(id); if (e) e.classList.toggle('used', it.bag.includes(id)); });
+  }
+  /* at the model step the glow moves with her: the next snack or coin, the bag when there is too much, the green check when it is right */
+  function reglow(it, api) {
+    const K = api.K; if (!K || K.hint < 3 || K.done || !it.hintEl) return;
+    document.querySelectorAll('.glow,.arrow').forEach(x => x.classList.remove('glow', 'arrow'));
+    const t = it.hintEl(); if (t) t.classList.add('glow', 'arrow');
   }
   const TAPS = { snack: 1, pay: 1 };
 
-  /* ---------- check items: is the shopkeeper's bag right? ---------- */
+  /* ---------- check items (Kindergarten): is the shopkeeper's bag right? About one bag in five is wrong (SNK-008). ---------- */
   function checkItem(c, o) {
-    const snack = c.pick(Object.keys(SNACKS)), w = c.pick(CUSTOMERS), n = o.n, bad = c.rnd(3) === 0 && !o.easy ? true : c.rnd(5) === 0;
-    let got = n; if (bad) { got = n + (c.rnd(2) ? 1 : -1); if (got < 1 || got > o.max) got = n + (got < 1 ? 1 : -1); }
-    const right = got === n, ids = ['yes', 'no'];
-    const order = n >= 2 && n <= 10 ? [{ k: 'snk_have_' + n, t: 'Can I have ' + WORDS[n] }, PLUR[snack]] : [{ k: 'snk_i_asked', t: 'I asked for' }, num(n), n === 1 ? SING[snack] : PLUR[snack]];
+    const snack = c.pick(Object.keys(SNACKS)), w = c.pick(CUSTOMERS), n = o.n, bad = c.rnd(5) === 0;
+    let got = n; if (bad) { const d = (o.easy ? 2 : 1 + c.rnd(2)) * (c.rnd(2) ? 1 : -1); got = n + d; if (got < 1 || got > o.max) got = n - d; }
+    const right = got === n;
     const cards = [
       { id: 'yes', label: 'Yes, it is right', ok: right, hear: [{ k: 'snk_yes_right', t: "Yes it's right!" }], html: `<span class="snk-yn yes"><svg viewBox="0 0 48 48"><path d="M10 25l9 9 19-21" fill="none" stroke="#2f9e44" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>` },
       { id: 'no', label: 'No, not right', ok: !right, hear: [{ k: 'snk_no_wrong', t: "No it's not right." }], html: `<span class="snk-yn no"><svg viewBox="0 0 48 48"><path d="M13 13l22 22M35 13L13 35" fill="none" stroke="#e03131" stroke-width="7" stroke-linecap="round"/></svg></span>` },
     ];
-    const prompt = [{ k: 'snk_i_asked', t: 'I asked for' }, num(n), n === 1 ? SING[snack] : PLUR[snack], { k: 'snk_isright', t: 'Is the bag right?' }];
-    return {
-      key: `chk:${snack}:${n}:${got}`, skill: o.skill, type: 'check', answer: right ? 'yes' : 'no', cards, cls: 'n2 snk snk-check', caption: `I asked for ${n} ${n === 1 ? snack : SNACKS[snack]}. Is the bag right?`, prompt, promptShort: prompt,
-      target: `<span class="snk-order"><b class="qbig">${n}</b>${M.dots(Math.min(n, 10), '#ff5a5f')}</span><span class="snk-showbag"><span class="snk-bagart">${art.pic('bag')}</span>${icons(snack, got, 'in-bag')}</span>`,
-      right: () => ({ caption: right ? "Yes! It's right." : `Yes! There are ${got}, not ${n}.`, parts: [{ k: 'fb_yes', t: 'Yes!' }].concat(right ? [{ k: 'snk_thanks', t: "Thank you! That's just right." }] : [num(Math.min(20, got)), { k: 'snk_no_wrong', t: "No it's not right." }]) }),
-      wrong: cd => ({ caption: "Let's count the snacks.", parts: [{ k: 'snk_again', t: "Let's count again." }] }),
-      hint1: prompt, hint2Drop: true, hint3: Array.from({ length: Math.min(10, got) }, (_, i) => num(i + 1)).concat([right ? { k: 'snk_yes_right', t: "Yes it's right!" } : { k: 'snk_no_wrong', t: "No it's not right." }]), hint3Caption: `Count: ${got}. Can you tap it?`,
-    };
+    const prompt = [ASKED, num(n), n === 1 ? SING[snack] : PLUR[snack], ISRIGHT];
+    return hintable({
+      key: `chk:${snack}:${n}:${got}`, skill: o.skill, type: 'check', n, got, answer: right ? 'yes' : 'no', cards, cls: 'n2 snk snk-check', caption: `I asked for ${n} ${n === 1 ? snack : SNACKS[snack]}. Is the bag right?`, prompt, promptShort: prompt,
+      target: `<span class="qpic snk-who">${art.pic(w)}</span><span class="snk-order"><b class="qbig">${n}</b>${tenDots(n)}</span>`,
+      board: it => `<div class="snk-chk"><div class="snk-chkbag"><span class="snk-bagart">${art.pic('bag')}</span>${frames(snack, got, 20)}</div>${cardsHTML(it.cards)}</div>`,
+      /* catching the wrong bag: "That's 13. I asked for 14." (no "Yes! ... No it's not right.") */
+      right: () => (right ? { caption: "Yes! It's just right.", parts: [YES, { k: 'snk_thanks', t: "Thank you! That's just right." }] }
+        : { caption: `Good catch! That's ${got}. I asked for ${n}.`, parts: [THATS, num(got), ASKED, num(n)] }),
+      wrong: () => ({ caption: "Let's look again.", parts: [TRY] }),
+      hint1: prompt, hint2Replace: [AGAIN], hint2Caption: "Let's count the snacks in the bag.",   // step 2 numbers the snacks in the bag (css); she still compares with the order
+      hint3Replace: count(got).concat(right ? [{ k: 'snk_yes_right', t: "Yes it's right!" }] : [ASKED, num(n), { k: 'snk_no_wrong', t: "No it's not right." }], [H3B]),
+      hint3Caption: TAPIT,
+    });
+  }
+
+  /* ---------- who has more / fewer / the same: two customers' plates side by side ---------- */
+  const askIcon = q => `<svg class="snk-ask" viewBox="0 0 120 60" aria-hidden="true"><g fill="#ff8a3d">${[[18, 46], [34, 46], [50, 46], [26, 32], [42, 32], [34, 18]].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="7"/>`).join('')}<circle cx="91" cy="46" r="7"/><circle cx="107" cy="46" r="7"/></g>${q === 'more' ? '<ellipse cx="34" cy="33" rx="31" ry="27"' : '<ellipse cx="99" cy="46" rx="20" ry="13"'} fill="none" stroke="#2f6fd6" stroke-width="4" stroke-dasharray="7 5"/></svg>`;
+  const sameIcon = `<svg class="snk-sameic" viewBox="0 0 120 60" aria-hidden="true"><g fill="#fff" stroke="#3b2f63" stroke-width="3"><rect x="4" y="14" width="42" height="32" rx="9"/><rect x="74" y="14" width="42" height="32" rx="9"/></g><g fill="#ff8a3d"><circle cx="17" cy="30" r="6.5"/><circle cx="33" cy="30" r="6.5"/><circle cx="87" cy="30" r="6.5"/><circle cx="103" cy="30" r="6.5"/></g><path d="M53 25h14M53 35h14" fill="none" stroke="#2f6fd6" stroke-width="5" stroke-linecap="round"/></svg>`;
+  /* o: lo, hi (quantities), big (bigger snacks, plates of up to 6), skill */
+  function moreItem(c, o) {
+    const snack = c.pick(Object.keys(SNACKS)), ws = c.shuffle(CUSTOMERS).slice(0, 2), easy = !!c.easy, q = c.rnd(2) ? 'more' : 'fewer';
+    /* A third card, "the same", is there in two questions out of five (never when easing off); it is the answer for one in three of those. */
+    const three = !easy && c.rnd(5) < 2, same = three && c.rnd(3) === 0, R = lo => lo + c.rnd(o.hi - lo + 1);
+    let a, b;
+    if (same) a = b = R(Math.max(3, o.lo)); else do { a = R(o.lo); b = R(o.lo); } while (a === b || (easy && Math.abs(a - b) < 2));
+    /* Conservation: the same number spread out and bunched up; or the smaller group spread wide so it looks bigger. Counting beats looks. */
+    let la, lb, trap = false; const few = a < b ? 0 : 1, r = c.rnd(4);
+    if (same) { [la, lb] = c.shuffle(['spread', 'bunch']); trap = true; }
+    else if (easy || r === 3) la = lb = c.pick(['spread', 'bunch']);
+    else { const lay = r < 2 ? ['spread', 'bunch'] : ['bunch', 'spread']; la = lay[few]; lb = lay[1 - few]; trap = r < 2 && Math.min(a, b) >= 2; }
+    const big = a > b ? a : b, small = a > b ? b : a, ans = same ? 'same' : (q === 'more') === (a > b) ? 'pa' : 'pb';
+    const pc = (id, w, n, lay) => ({ id, n, label: `the ${w}'s plate`, ok: id === ans, cls: 'snk-plc', html: `<span class="snk-pc"><span class="snk-pcw">${art.pic(w)}</span>${plate(snack, spots(c, n, lay, o.big, true), o.big, true)}</span>` });
+    const cards = [pc('pa', ws[0], a, la), pc('pb', ws[1], b, lb)];
+    if (three) cards.push({ id: 'same', label: 'the same', ok: same, cls: 'snk-samec', hear: [L.same], html: sameIcon });
+    const ask = [q === 'more' ? L.whomore : L.whofewer].concat(three ? [L.orsame] : []), cap = (q === 'more' ? 'Who has more?' : 'Who has fewer?') + (three ? ' Or do they have the same?' : '');
+    const fact = same ? [L.same] : q === 'more' ? [num(big), L.morethan, num(small)] : [num(small), L.fewerthan, num(big)];
+    const factT = same ? `${a} and ${b}: they have the same.` : q === 'more' ? `${big} is more than ${small}.` : `${small} is fewer than ${big}.`;
+    const row = (w, n) => `<div class="lrow"><span class="lw">${art.pic(w)}</span>${Array.from({ length: n }, (_, i) => `<i data-n="${i + 1}">${art.pic(snack)}</i>`).join('')}<b class="ln">${n}</b></div>`;
+    return hintable({
+      key: `${o.skill}:${q}:${a}:${b}:${cards.length}`, skill: o.skill, type: 'more', meta: { a, b, q, same, three, la, lb, trap }, answer: ans, cards, cls: 'n' + cards.length + ' snk snk-more', caption: cap, prompt: ask, promptShort: ask,
+      target: `<span class="snk-q">${askIcon(q)}</span>`,
+      board: it => `<div class="snk-cmpb"><div class="snk-lineup">${row(ws[0], a)}${row(ws[1], b)}</div>${cardsHTML(it.cards)}</div>`,
+      right: () => ({ caption: 'Yes! ' + factT, parts: [YES].concat(same ? [num(a), AND, num(b)] : [], fact) }),
+      wrong: () => ({ caption: "Let's count them.", parts: [AGAIN] }),
+      /* step 2 lines the two groups up one-to-one above the plates; step 3 counts both rows aloud and says which is more */
+      hint1: ask, hint2Replace: [L.lineup].concat(ask), hint2Caption: "Let's line them up. " + cap,
+      hint3Replace: count(a).concat(count(b), fact, [H3B]), hint3Caption: TAPIT,
+    });
+  }
+
+  /* ---------- numeral and quantity, both ways: see a numeral and tap the plate with that many; see a plate and tap the numeral ---------- */
+  /* o: hi (5 or 10), ten (ten-frame plates), skill */
+  function matchItem(c, o) {
+    const snack = c.pick(Object.keys(SNACKS)), easy = !!c.easy, toNum = c.rnd(2) === 0;
+    const used = c.recent.filter(k => k.startsWith(o.skill + ':')).slice(-2).map(k => +k.split(':')[2]);
+    let n; do { n = c.rnd(o.hi + 1); } while (used.includes(n));
+    const wr = others(c, n, easy ? [2, 3] : [1, 2], 0, o.hi), cnt = n ? count(n) : [num(0)];
+    /* a plate: loose snacks (Beginner) that step 2 puts into a five-frame, or a ten-frame tray (Kindergarten) */
+    const pl = (k, tall) => (o.ten ? `<span class="snk-pm ten">${frames(snack, k, 10)}</span>` : `<span class="snk-pm"><span class="loose">${plate(snack, spots(c, k, c.pick(['spread', 'bunch']), true, tall), true, tall)}</span><span class="framed">${frames(snack, k, 5)}</span></span>`);
+    const base = { key: `${o.skill}:${toNum ? 'q' : 'n'}:${n}`, skill: o.skill, type: 'match', meta: { n, toNum }, hint2Drop: !!o.ten };
+    if (toNum) {
+      const ask = [{ k: 'snk_hm_all', t: 'How many in all?' }];
+      return hintable(Object.assign(base, {
+        answer: 'n' + n, cards: c.shuffle([n].concat(wr)).map(v => Object.assign(numCard(v), { n: v, ok: v === n })), cls: 'n3 snk snk-pick snk-match', caption: 'How many in all?', prompt: ask, promptShort: ask,
+        target: `<span class="snk-q"><span class="snk-tp">${pl(n)}</span></span>`,
+        right: () => ({ caption: `Yes! ${n}.`, parts: [YES, num(n)] }),
+        wrong: cd => ({ caption: "Let's count again.", parts: [THATS, num(cd.n), AGAIN] }),
+        hint1: ask, hint2Replace: o.ten ? undefined : [L.lineup].concat(ask), hint2Caption: o.ten ? undefined : "Let's line them up. How many in all?",
+        hint3: cnt, hint3Caption: 'Count with me. Can you tap it?',
+      }));
+    }
+    /* the numeral is not read out in the question (that is the skill); the first hint step reads it */
+    const ask = [L.thismany], named = ask.concat([num(n)]);
+    return hintable(Object.assign(base, {
+      answer: 'p' + n, cards: c.shuffle([n].concat(wr)).map(v => ({ id: 'p' + v, n: v, label: 'a plate', ok: v === n, cls: 'snk-plc', html: pl(v, true) })), cls: 'n3 snk snk-match', caption: 'Tap the plate with this many.', prompt: ask, promptShort: ask,
+      target: `<span class="snk-q"><b class="qbig">${n}</b></span>`,
+      right: () => ({ caption: `Yes! ${n}.`, parts: [YES, num(n)] }),
+      wrong: cd => ({ caption: "Let's count again.", parts: [THATS, num(cd.n), AGAIN] }),
+      hint1: named, hint2Replace: o.ten ? undefined : [L.lineup].concat(named), hint2Caption: o.ten ? undefined : "Let's line them up. Tap the plate with this many.",
+      hint3: cnt, hint3Caption: 'Count with me. Can you tap it?',
+    }));
+  }
+
+  /* ---------- how many are hiding? N snacks, some go into the closed bag, the rest stay in view ---------- */
+  function hideItem(c) {
+    const snack = c.pick(Object.keys(SNACKS)), w = c.pick(CUSTOMERS), easy = !!c.easy;
+    let N, k; do { N = easy ? 3 + c.rnd(4) : 4 + c.rnd(7); k = 1 + c.rnd(N - 1); } while (c.recent.includes(`hide:${N}:${k}`) && c.rnd(4));
+    const vis = N - k, wr = others(c, k, [1, 2], 0, N);
+    if (!easy && vis !== k && !wr.includes(vis) && c.rnd(2)) wr[0] = vis;   // the ones still in view are a tempting wrong answer
+    const cards = c.shuffle([k].concat(wr)).map(v => Object.assign(dotNum(v), { n: v, ok: v === k }));
+    const ask = [{ k: 'snk_have', t: 'I have' }, num(N), L.hiding];
+    const cell = i => (i < vis ? `<i class="v">${art.pic(snack)}</i>` : `<i class="h" data-n="${i - vis + 1}" style="--j:${i - vis}">${art.pic(snack)}</i>`);
+    return hintable({
+      key: `hide:${N}:${k}`, skill: 'hide', type: 'hide', meta: { N, k, vis }, answer: 'n' + k, cards, cls: 'n3 snk snk-pick snk-hide', caption: `I have ${N}. Some went in the bag. How many are hiding?`, prompt: ask, promptShort: ask,
+      target: `<span class="snk-q"><span class="qpic snk-who">${art.pic(w)}</span><span class="snk-order"><b class="qbig">${N}</b><span class="snk-osub"><i class="snk-osn">${art.pic(snack)}</i></span></span></span>`,
+      board: it => `<div class="snk-hideb"><div class="snk-scene"><span class="snk-strip">${Array.from({ length: N }, (_, i) => cell(i)).join('')}</span><span class="snk-hbag">${art.pic('bag')}<b>?</b></span></div>${cardsHTML(it.cards)}</div>`,
+      right: () => ({ caption: `Yes! ${k} and ${vis} make ${N}.`, parts: [YES, num(k), AND, num(vis), MAKE, num(N)] }),
+      wrong: () => ({ caption: "Let's try another one.", parts: [TRY] }),
+      /* step 2 draws a box for every one of the N snacks (the hidden ones are empty boxes); step 3 opens the bag and counts the hidden ones */
+      hint1: ask, hint2Replace: [{ k: 'mt_empty', t: 'Count the empty boxes.' }], hint2Caption: 'Count the empty boxes.',
+      hint3: count(k), hint3Caption: 'Count the empty boxes. Can you tap it?',
+    });
   }
 
   /* ---------- generators per skill ---------- */
   const GEN = {
-    c5: c => { let n; do { n = 1 + c.rnd(5); } while (c.recent.slice(-2).some(k => k.endsWith(':' + n)) && c.rnd(4)); return bagItem(c, { n, size: 6, dots: true, skill: 'c5' }); },
-    c10: c => { let n; do { n = 6 + c.rnd(5); } while (c.recent.slice(-2).some(k => k.endsWith(':' + n)) && c.rnd(4)); return bagItem(c, { n, size: 12, dots: true, skill: 'c10' }); },
-    cmp: c => checkItem(c, { n: 2 + c.rnd(7), max: 10, skill: 'cmp', easy: c.easy }),
-    c20: c => { let n; do { n = 11 + c.rnd(10); } while (c.recent.slice(-2).some(k => k.endsWith(':' + n)) && c.rnd(4)); return bagItem(c, { n, size: 20, dots: false, skill: 'c20' }); },
+    /* counting skills: once she has 10 first-try answers the running numeral and the voice count stop (they come back with any hint) */
+    c5: c => { let n; do { n = 1 + c.rnd(5); } while (c.recent.slice(-2).some(k => k.endsWith(':' + n)) && c.rnd(4)); return bagItem(c, { n, size: 6, cap: 5, dots: true, skill: 'c5', fade: ftN(c, 'c5') >= 10 }); },
+    c10: c => { let n; do { n = 6 + c.rnd(5); } while (c.recent.slice(-2).some(k => k.endsWith(':' + n)) && c.rnd(4)); return bagItem(c, { n, size: 12, cap: 10, dots: true, skill: 'c10', fade: ftN(c, 'c10') >= 10 }); },
+    /* fix the bag: the shopkeeper's bag arrives one or two off (right about one time in five); she adds or takes out, then taps the check.
+       No running numeral here: reading the bag's number off would skip the counting. Easing off: orders to 5, one off only. */
+    cmp: c => {
+      const easy = !!c.easy, n = 2 + c.rnd(easy ? 4 : 7), small = n <= 5, size = small ? 6 : 12;
+      const starts = (c.rnd(5) === 0 ? [0] : easy ? [-1, 1] : [-2, -1, 1, 2]).map(d => n + d).filter(g => g >= 1 && g <= size);
+      return bagItem(c, { n, size, cap: small ? 5 : 10, dots: true, skill: 'cmp', start: c.pick(starts), fade: true });
+    },
+    c20: c => { let n; do { n = 11 + c.rnd(10); } while (c.recent.slice(-2).some(k => k.endsWith(':' + n)) && c.rnd(4)); return bagItem(c, { n, size: 20, cap: 20, dots: false, skill: 'c20', fade: ftN(c, 'c20') >= 10 }); },
+    more: c => moreItem(c, { lo: 1, hi: 6, big: true, skill: 'more' }),
+    match: c => matchItem(c, { hi: 5, skill: 'match' }),
+    more10: c => moreItem(c, { lo: 4, hi: 10, big: false, skill: 'more10' }),
+    hide: c => hideItem(c),
+    match10: c => matchItem(c, { hi: 10, ten: true, skill: 'match10' }),
     add10: c => {
       const a = 1 + c.rnd(8), b = 1 + c.rnd(Math.min(9, 10 - a)), s1 = c.pick(Object.keys(SNACKS)); let s2; do { s2 = c.pick(Object.keys(SNACKS)); } while (s2 === s1);
-      return pickQ(c, { key: `add10:${a}+${b}`, skill: 'add10', ans: a + b, wrong: others(c, a + b, [1, 2, 3], 1, 12), caption: `${a} + ${b}. How many in all?`, prompt: NP(a).concat([PLUS], NP(b), [{ k: 'snk_hm_all', t: 'How many in all?' }]), say: x => `${a} + ${b} = ${x}`,
+      return pickQ(c, { h3cap: TAPIT, key: `add10:${a}+${b}`, skill: 'add10', ans: a + b, wrong: others(c, a + b, [1, 2, 3], 1, 12), caption: `${a} + ${b}. How many in all?`, prompt: NP(a).concat([PLUS], NP(b), [{ k: 'snk_hm_all', t: 'How many in all?' }]), say: x => `${a} + ${b} = ${x}`,
         target: `<span class="snk-eq">${icons(s1, a, 'sm')}<b class="op">+</b>${icons(s2, b, 'sm')}</span>` });
     },
     sub10: c => {
       const n = 3 + c.rnd(8), k = 1 + c.rnd(n - 1), s = c.pick(Object.keys(SNACKS));
-      return pickQ(c, { key: `sub10:${n}-${k}`, skill: 'sub10', ans: n - k, wrong: others(c, n - k, [1, 2, k], 0, 10), caption: `${n} − ${k}. How many are left?`, prompt: NP(n).concat([MINUS], NP(k), [{ k: 'snk_hm_left', t: 'How many are left?' }]), say: x => `${n} − ${k} = ${x}`,
+      return pickQ(c, { h3cap: TAPIT, key: `sub10:${n}-${k}`, skill: 'sub10', ans: n - k, wrong: others(c, n - k, [1, 2, k], 0, 10), caption: `${n} − ${k}. How many are left?`, prompt: NP(n).concat([MINUS], NP(k), [{ k: 'snk_hm_left', t: 'How many are left?' }]), say: x => `${n} − ${k} = ${x}`,
         target: `<span class="snk-eq">${icons(s, n, 'sm', k)}</span>` });
     },
-    cmp10: c => checkItem(c, { n: 8 + c.rnd(13), max: 20, skill: 'cmp10', easy: c.easy }),
+    cmp10: c => checkItem(c, { n: 8 + c.rnd(c.easy ? 7 : 13), max: 20, skill: 'cmp10', easy: c.easy }),
     addsub20: c => {
       const s = c.pick(Object.keys(SNACKS)); let a, b, plus = c.rnd(2) === 0;
       if (plus) { a = 3 + c.rnd(10); b = 2 + c.rnd(Math.min(9, 20 - a) - 1); const ans = a + b;
@@ -208,13 +420,17 @@
         target: `<span class="snk-eq"><b class="big">${need}</b><span class="snk-lbl">need</span>${icons(s, Math.min(have, 10), 'xs')}<b class="big">${have}</b><span class="snk-lbl">have</span></span>` });
     },
     coins: c => {
-      const n = statN(c, 'coins'), pool = n < 5 ? ['penny', 'dime'] : n < 10 ? ['penny', 'dime', 'nickel'] : ['penny', 'dime', 'nickel', 'quarter'];
-      const id = fresh(c, pool, 'coins:'), side = c.rnd(2) ? 'f' : 'b';
-      if (c.rnd(2) === 0 && pool.length >= 3) { // how many cents?
+      /* three coins from the first question (never a two-card coin flip); the quarter joins after 8 right answers (SNK-012 order) */
+      const n = statN(c, 'coins'), pool = n < 8 ? ['penny', 'dime', 'nickel'] : ['penny', 'dime', 'nickel', 'quarter'];
+      /* never the same coin twice running: take a coin not asked lately, or at least not the one just asked */
+      const seen = c.recent.filter(k => k.startsWith('coins:')).map(k => k.split(':')[1]), prev = (c.recent[c.recent.length - 1] || '').split(':');
+      let opts = pool.filter(x => !seen.includes(x)); if (!opts.length) opts = pool.filter(x => !(prev[0] === 'coins' && prev[1] === x));
+      const id = c.pick(opts), side = c.rnd(2) ? 'f' : 'b';
+      if (c.rnd(2) === 0) { // how many cents?
         const vals = pool.map(p => COIN[p].v), ans = COIN[id].v, w = c.shuffle(vals.filter(v => v !== ans)).slice(0, 2);
         const cardsV = c.shuffle([ans].concat(w)).map(v => Object.assign(valCard(v), { ok: v === ans }));
         const prompt = [{ k: 'snk_hm_cents', t: 'How many cents is this coin?' }];
-        return { key: 'coins:' + id + ':v', skill: 'coins', type: 'pick', answer: 'v' + ans, cards: cardsV, cls: 'n3 snk snk-pick', caption: 'How many cents is this coin?', prompt, promptShort: prompt,
+        return { key: 'coins:' + id + ':v', skill: 'coins', type: 'pick', coin: id, answer: 'v' + ans, cards: cardsV, cls: 'n3 snk snk-pick', caption: 'How many cents is this coin?', prompt, promptShort: prompt,
           target: `<span class="snk-q"><span class="snk-bigcoin">${coinSVG(id, side)}</span></span>`,
           right: () => ({ caption: `Yes! A ${COIN[id].nameT} is ${say$(ans)}.`, parts: [{ k: 'fb_yes', t: 'Yes!' }, { k: COIN[id].clip, t: COIN[id].say }] }), wrong: () => ({ caption: "Let's try another one.", parts: [{ k: 'fb_try', t: "Let's try another one." }] }),
           hint1: prompt, hint2Drop: true, hint3: [{ k: COIN[id].clip, t: COIN[id].say }], hint3Caption: `A ${COIN[id].nameT} is ${say$(ans)}. Can you tap it?` };
@@ -222,7 +438,8 @@
       const w = c.shuffle(pool.filter(p => p !== id)).slice(0, 2), ids = c.shuffle([id].concat(w));
       const cards = ids.map(p => ({ id: p, label: COIN[p].nameT, ok: p === id, hear: [{ k: COIN[p].clip, t: COIN[p].say }], html: `<span class="snk-bigcoin">${coinSVG(p, side)}</span>` }));
       const prompt = [{ k: 'snk_tapthe', t: 'Tap the' }, { k: COIN[id].name, t: COIN[id].nameT }];
-      return { key: 'coins:' + id, skill: 'coins', type: 'pick', answer: id, cards, cls: 'n' + cards.length + ' snk snk-pick snk-coinpick', caption: `Tap the ${COIN[id].nameT}.`, prompt, promptShort: prompt,
+      /* each coin's speaker says its name, which is the answer here: pressing one turns the question into practice (hearHint) */
+      return { key: 'coins:' + id, skill: 'coins', type: 'pick', coin: id, hearHint: true, answer: id, cards, cls: 'n' + cards.length + ' snk snk-pick snk-coinpick', caption: `Tap the ${COIN[id].nameT}.`, prompt, promptShort: prompt,
         target: `<span class="snk-q snk-word"><b class="qbig">${COIN[id].nameT}</b></span>`,
         right: () => ({ caption: `Yes! ${COIN[id].say}`, parts: [{ k: 'fb_yes', t: 'Yes!' }, { k: COIN[id].clip, t: COIN[id].say }] }), wrong: cd => ({ caption: `That is a ${COIN[cd.id].nameT}.`, parts: [{ k: COIN[cd.id].clip, t: COIN[cd.id].say }] }),
         hint1: prompt, hint2Drop: true, hint3: [{ k: COIN[id].clip, t: COIN[id].say }], hint3Caption: `This is the ${COIN[id].nameT}. Can you tap it?` };
@@ -283,7 +500,7 @@
     const n = g * q, s = c.pick(Object.keys(SNACKS)), friends = c.shuffle(CUSTOMERS).slice(0, g);
     return pickQ(c, { key: `shr:${g}:${q}`, skill: 'share', ans: q, wrong: others(c, q, [1, 2, g], 1, 20), caption: `Share ${n} snacks equally with ${g} friends. How many does each get?`,
       prompt: [{ k: 'snk_share', t: 'Share' }].concat(NP(n), [{ k: 'snk_snacks_p', t: 'snacks.' }], NP(g), [{ k: 'snk_friends_p', t: 'friends.' }, { k: 'snk_friends_q', t: 'How many does each one get?' }]), say: x => `${n} ÷ ${g} = ${x}`,
-      target: `<span class="snk-share"><span class="pile">${n}${icons(s, Math.min(n, 12), 'xs')}</span><span class="fr">${friends.map(f => `<i>${art.pic(f)}</i>`).join('')}</span></span>` });
+      target: `<span class="snk-share"><span class="pile"><b>${n}</b>${tens(s, n)}</span><span class="fr">${friends.map(f => `<i>${art.pic(f)}</i>`).join('')}</span></span>` });
   };
   GEN.money = c => {
     let p1, p2; do { p1 = 5 * (20 + c.rnd(120)); p2 = 5 * (20 + c.rnd(120)); } while (p1 + p2 > 1000 || c.recent.includes(`mon:${p1}:${p2}`));
@@ -306,61 +523,75 @@
   LG.kit.register({
     id: 'snk', total: lv => (lv === 'B' || lv === 'K' ? 5 : 6),
     skills: {
-      B: [{ id: 'c5', label: 'Orders of 1 to 5' }, { id: 'c10', label: 'Orders of 6 to 10' }, { id: 'cmp', label: 'Is the bag right?' }],
-      K: [{ id: 'c20', label: 'Orders up to 20' }, { id: 'add10', label: 'Totals within 10' }, { id: 'sub10', label: 'Take away within 10' }, { id: 'cmp10', label: 'Check the bag up to 20' }],
+      B: [{ id: 'c5', label: 'Orders of 1 to 5' }, { id: 'c10', label: 'Orders of 6 to 10' }, { id: 'cmp', label: 'Fix the bag (add or take out)' },
+        { id: 'more', label: 'Who has more, fewer or the same (1 to 6)' }, { id: 'match', label: 'Match numbers and amounts, 0 to 5' }],
+      K: [{ id: 'c20', label: 'Orders up to 20' }, { id: 'add10', label: 'Totals within 10' }, { id: 'sub10', label: 'Take away within 10' }, { id: 'cmp10', label: 'Check the bag up to 20' },
+        { id: 'more10', label: 'Who has more, fewer or the same (4 to 10)' }, { id: 'hide', label: 'How many are hiding (within 10)' }, { id: 'match10', label: 'Match numbers and ten-frames, 0 to 10' }],
       1: [{ id: 'addsub20', label: 'Add and subtract within 20' }, { id: 'missing20', label: 'Missing part within 20' }, { id: 'coins', label: 'Coin names and values' }, { id: 'pay', label: 'Pay up to 20 cents' }],
       2: [{ id: 'twostep100', label: 'Two-step within 100' }, { id: 'mixedcoins', label: 'Mixed coins to $1.00' }, { id: 'dollars', label: 'Pay with dollar bills' }, { id: 'change100', label: 'Change from $1.00' }],
       3: [{ id: 'groups', label: 'Equal groups' }, { id: 'share', label: 'Equal sharing' }, { id: 'money', label: 'Money in two steps' }, { id: 'change510', label: 'Change from $5 and $10' }],
     },
-    how: lv => (lv === 'B' || lv === 'K' ? [{ k: 'snk_how', t: 'Tap the snacks to put them in the bag. Then tap the green check.' }] : [{ k: 'snk_how2', t: 'Tap the right answer or tap coins to pay and then tap the green check.' }]),
+    /* the "how to play" line fits the first question: filling the bag, or (from 1st grade) answer cards and coins */
+    how(lv) {
+      const K = LG.kit.state, it = K && K.item;
+      if (it && it.mode === 'snack' && !it.fix) return [{ k: 'snk_how', t: 'Tap the snacks to put them in the bag. Then tap the green check.' }];
+      if (it && lv !== 'B' && lv !== 'K') return [{ k: 'snk_how2', t: 'Tap the right answer or tap coins to pay and then tap the green check.' }];
+      return [];
+    },
     make(level, c) {
-      const sk = c.skill || DEF[level]; let it = GEN[sk](c);
+      const sk = c.skill && GEN[c.skill] ? c.skill : DEF[level]; let it = GEN[sk](c);
       for (let t = 0; t < 8 && c.recent.includes(it.key); t++) it = GEN[sk](c);
-      it.extraKeys = (it.extraKeys || []).concat(['snk_thanks', 'snk_thats', 'snk_again', 'snk_morefewer', 'snk_tryagain', 'fb_yes', 'fb_try']);
+      it.extraKeys = (it.extraKeys || []).concat(['snk_thanks', 'snk_thats', 'snk_again', 'snk_morefewer', 'snk_tryagain', 'fb_yes', 'fb_try', 'snk_how', 'snk_how2', L.check.k]);
       return it;
     },
     board(it) {
-      if (it.mode !== 'snack' && it.mode !== 'pay') return `<div class="cards">${it.cards.map(c => LG.kit.api.cardHTML(c)).join('')}</div>`;
+      if (it.mode !== 'snack' && it.mode !== 'pay') return cardsHTML(it.cards);
       const pay = it.mode === 'pay';
-      return `<div class="snk-board ${pay ? 'pay' : ''}"><div class="cards snk-tray">${it.cards.map(c => `<div class="card snk-snack ${c.cls || ''}" role="button" tabindex="0" data-act="k-card" data-id="${c.id}" aria-label="${c.label}"><span class="pic"${c.v ? ` data-v="${c.v}"` : ''}>${c.html}</span></div>`).join('')}</div>
+      return `<div class="snk-board ${pay ? 'pay' : ''}${pay && hintAt(2) ? ' vals' : ''}"><div class="cards snk-tray">${it.cards.map(c => `<div class="card snk-snack ${c.cls || ''}${it.bag.includes(c.id) ? ' used' : ''}" role="button" tabindex="0" data-act="k-card" data-id="${c.id}" aria-label="${c.label}"><span class="pic"${c.v ? ` data-v="${c.v}"` : ''}>${c.html}</span></div>`).join('')}</div>
         <div class="snk-bar"><button class="snk-bag" data-act="k-bag" aria-label="Bag (tap to take one out)">${bagHTML(it)}</button>${pay ? `<button class="btn big snk-flip" data-act="k-flip" aria-label="Flip the coins over" style="--c:#6c8cff;--cd:#4a62c4">${flipIco}</button>` : ''}
         <button class="btn huge snk-done" data-act="k-done" aria-label="Done" style="--c:#3fc46a;--cd:#25963f">${check}</button></div></div>`;
     },
     tap(id, api) {
-      const it = api.K.item; if (!TAPS[it.mode]) return api.defaultTap(id); if (it.bag.includes(id)) return;
-      it.bag.push(id); api.sfx('pop'); refresh(it, api);
-      const bag = document.querySelector('.snk-bag'); if (bag) { bag.classList.remove('bump'); void bag.offsetWidth; bag.classList.add('bump'); }
-      if (it.mode === 'pay') { api.setCap(fmt(sumBag(it))); const d = it.coinOf[id].d; api.say([dClip(d)]).then(ok => { if (ok) api.armIdle(); }); return; }
+      const K = api.K, it = K.item; if (!TAPS[it.mode]) return api.defaultTap(id); if (it.bag.includes(id)) return;
+      it.bag.push(id); api.sfx('pop'); refresh(it, api, true);
+      const bag = qs('.snk-bag'); if (bag) { bag.classList.remove('bump'); void bag.offsetWidth; bag.classList.add('bump'); }
+      reglow(it, api);
+      const model = K.hint >= 3 && it.where() === 'done' ? [L.check] : [];   // at the model step Pip says when to stop
+      if (it.mode === 'pay') { api.setCap(fmt(sumBag(it))); const d = it.coinOf[id].d; api.say([dClip(d)].concat(model)).then(ok => { if (ok) api.armIdle(); }); return; }
+      if (it.fade && !K.hinted) { api.armIdle(); return; }   // counting support has faded: no numeral, no voice count
       api.setCap(String(it.bag.length));
-      api.say(num(Math.min(20, it.bag.length))).then(ok => { if (ok) api.armIdle(); });
+      api.say([num(Math.min(20, it.bag.length))].concat(model)).then(ok => { if (ok) api.armIdle(); });
     },
     act(act, t, api) {
       const K = api.K; if (!api.live() || K.lock || K.done) return;
       const it = K.item; if (!TAPS[it.mode]) return; api.clearIdle();
-      if (act === 'k-flip') { const b = document.querySelector('.snk-board'); if (b) b.classList.toggle('flipped'); api.sfx('soft'); return; }
+      if (act === 'k-flip') { const b = qs('.snk-board'); if (b) b.classList.toggle('flipped'); api.sfx('soft'); return; }
       if (act === 'k-bag') {
         if (!it.bag.length) return;
-        it.bag.pop(); api.sfx('soft'); refresh(it, api); api.setCap(it.mode === 'pay' ? fmt(sumBag(it)) : String(it.bag.length));
-        if (it.mode === 'pay') { api.armIdle(); return; }
-        api.say(it.bag.length ? num(Math.min(20, it.bag.length)) : []).then(ok => { if (ok) api.armIdle(); });
+        it.bag.pop(); api.sfx('soft'); refresh(it, api); reglow(it, api);
+        if (it.mode === 'pay') { api.setCap(fmt(sumBag(it))); api.armIdle(); return; }
+        if (it.fade && !K.hinted) { api.armIdle(); return; }
+        api.setCap(String(it.bag.length));
+        api.say((it.bag.length ? [num(Math.min(20, it.bag.length))] : []).concat(K.hint >= 3 && it.where() === 'done' ? [L.check] : [])).then(ok => { if (ok) api.armIdle(); });
       } else if (act === 'k-done') {
-        const bag = document.querySelector('.snk-bag');
+        const bag = qs('.snk-bag');
         if (it.mode === 'pay') {
           const got = sumBag(it);
           if (got === it.target$) { api.right(bag, { caption: `Thank you! That's just right.`, parts: [{ k: 'snk_thanks', t: "Thank you! That's just right." }] }, { a: got }); return; }
-          const parts = (got ? [{ k: 'snk_thats', t: "That's" }].concat(MP(got)) : []).concat([{ k: 'snk_tryagain', t: "Let's try paying again." }]);
+          const parts = (got ? [THATS].concat(MP(got)) : []).concat([{ k: 'snk_tryagain', t: "Let's try paying again." }]);
           it.bag = []; refresh(it, api);
           api.wrong(bag, { caption: got ? `That's ${fmt(got)}. Let's try paying again.` : "Let's try paying again.", parts }, { a: got }); return;
         }
         const got = it.bag.length;
-        if (got === it.n) { api.right(bag, { caption: `Thank you! That's just right.`, parts: [{ k: 'snk_thanks', t: "Thank you! That's just right." }] }, { a: got }); return; }
-        // SNK-018: count the bag aloud with her, then ask "more or fewer?" (the bag stays so she can add or take one out)
-        const parts = (got > 0 && got <= 10 ? Array.from({ length: got }, (_, i) => num(i + 1)) : got ? [{ k: 'snk_thats', t: "That's" }, num(Math.min(20, got))] : []).concat([{ k: 'snk_morefewer', t: 'Do we need more or fewer?' }]);
-        api.wrong(bag, { caption: got ? `That's ${got}. Do we need more or fewer?` : 'Do we need more or fewer?', parts }, { a: got });
+        if (got === it.n) { api.right(bag, { caption: `${got}! Thank you! That's just right.`, parts: [num(got), { k: 'snk_thanks', t: "Thank you! That's just right." }] }, { a: got }); return; }
+        // SNK-018: count the whole bag aloud with her (up to 20), then ask "more or fewer?" (the bag stays so she can add or take one out)
+        const parts = count(got).concat([{ k: 'snk_morefewer', t: 'Do we need more or fewer?' }]);
+        api.wrong(bag, { caption: got ? `That's ${got}. Do we need more or fewer?` : 'Do we need more or fewer?', parts, wait: 8000 + got * 1300 }, { a: got });
       }
     },
     check(it, lv) {
-      if (it.mode === 'snack') { if (it.tray.length < it.n) return 'tray too small'; if (lv === 'B' && (it.n < 1 || it.n > 10)) return 'B range'; if (lv === 'K' && (it.n < 11 || it.n > 20)) return 'K range'; }
+      if (it.mode === 'snack') { if (it.tray.length < it.n) return 'tray too small'; if (it.n > it.cap) return 'order does not fit the frame'; if (lv === 'B' && (it.n < 1 || it.n > 10)) return 'B range'; if (lv === 'K' && (it.n < 11 || it.n > 20)) return 'K range'; }
+      if (it.type === 'more' || it.type === 'match' || it.type === 'hide' || it.type === 'check') { if (it.cards.filter(c => c.ok).length !== 1) return 'right answers'; }
       if (it.mode === 'pay') {
         if (!it.sol) return 'no way to pay ' + it.target$;
         const pen = it.tray.every(t => t.d === 'penny');

@@ -188,30 +188,28 @@
     `<svg class="${cls}" viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">${inner}</svg>`;
   const pic = id => mk(PIC[id]());
 
-  /* ---------- Mascot: "Pip", an original round little explorer ---------- */
+  /* ---------- Mascot: Ollie the owl (the same owl as in "Little Steps with Ollie"), drawn in this app's outlined style ---------- */
   function mascot(mood = 'happy') {
-    const mouth = mood === 'cheer'
-      ? `<path d="M42 80Q60 106 78 80z" fill="#7a2e4d"/><path d="M50 92Q60 86 70 92" fill="#ff8fa3" class="ns"/>`
-      : mood === 'think'
-        ? `<path d="M50 86Q60 90 72 83" fill="none"/>`
-        : `<path d="M46 80Q60 96 74 80" fill="none"/>`;
-    const arms = mood === 'cheer'
-      ? `<path d="M18 92C4 80 2 62 8 50" fill="none" stroke-width="10" stroke="${INK}"/><path d="M18 92C4 80 2 62 8 50" fill="none" stroke-width="4.6" stroke="#35c9bb"/>
-         <path d="M102 92c14-12 16-30 10-42" fill="none" stroke-width="10" stroke="${INK}"/><path d="M102 92c14-12 16-30 10-42" fill="none" stroke-width="4.6" stroke="#35c9bb"/>`
-      : `<ellipse cx="14" cy="92" rx="9" ry="13" fill="#35c9bb" transform="rotate(20 14 92)"/><ellipse cx="106" cy="92" rx="9" ry="13" fill="#35c9bb" transform="rotate(-20 106 92)"/>`;
-    const gaze = mood === 'think' ? [-3, -3] : [0, 0];
+    const BROWN = '#8a5a3c', DARK = '#7a4d31', WING = '#6e452c', CREAM = '#f3d9b1', BEAK = '#ff9f2e';
+    const wings = mood === 'cheer'
+      ? `<ellipse cx="9" cy="58" rx="9.5" ry="23" fill="${WING}" transform="rotate(-30 9 58)"/><ellipse cx="111" cy="58" rx="9.5" ry="23" fill="${WING}" transform="rotate(30 111 58)"/>`
+      : `<ellipse cx="18" cy="98" rx="9.5" ry="22" fill="${WING}" transform="rotate(14 18 98)"/><ellipse cx="102" cy="98" rx="9.5" ry="22" fill="${WING}" transform="rotate(-14 102 98)"/>`;
+    const beak = mood === 'cheer'
+      ? `<path d="M54.5 82q5.5 11 11 0z" fill="#b8472a"/><path d="M53 72h14l-7 9z" fill="${BEAK}"/>`
+      : `<path d="M53.9 72.4h12.2L60 83.4z" fill="${BEAK}"/>`;
+    const brow = mood === 'think' ? `<path d="M66 37q10-7 20-1" fill="none"/>` : '';
+    const gaze = mood === 'think' ? [-3.5, -3.5] : [0, 0];
     return mk(`
       <g class="pip-body">
-      <ellipse cx="38" cy="132" rx="16" ry="9" fill="#ff9f43"/><ellipse cx="82" cy="132" rx="16" ry="9" fill="#ff9f43"/>
-      ${arms}
-      <path d="M60 44V16" fill="none" stroke-width="4"/>${star5(60, 10, 9, 3.8, '#ffd93d')}
-      <path d="M30 56L22 22 56 46z" fill="#35c9bb"/><path d="M90 56L98 22 64 46z" fill="#35c9bb"/>
-      <ellipse cx="60" cy="88" rx="46" ry="46" fill="#35c9bb"/>
-      <ellipse cx="60" cy="104" rx="28" ry="24" fill="#bff3ec" class="ns"/>
-      <ellipse cx="60" cy="88" rx="46" ry="46" fill="none"/>
-      <g class="pip-eyes"><ellipse cx="42" cy="62" rx="12" ry="13" fill="#fff"/><ellipse cx="78" cy="62" rx="12" ry="13" fill="#fff"/>
-      ${eye(44 + gaze[0], 63 + gaze[1], 6)}${eye(76 + gaze[0], 63 + gaze[1], 6)}</g>
-      ${cheek(24, 80)}${cheek(96, 80)}${mouth}
+      <ellipse cx="45" cy="135" rx="12" ry="7" fill="${BEAK}"/><ellipse cx="75" cy="135" rx="12" ry="7" fill="${BEAK}"/>
+      ${wings}
+      <path d="M25.8 37.5L35.6 15 46.5 33.4z" fill="${DARK}"/><path d="M94.2 37.5L84.4 15 73.5 33.4z" fill="${DARK}"/>
+      <ellipse cx="60" cy="82" rx="41.5" ry="51" fill="${BROWN}"/>
+      <ellipse cx="60" cy="98" rx="26.5" ry="32" fill="${CREAM}" class="ns"/>
+      <path d="M43 90q5 5 10 0M58 99q5 5 10 0M47 111q5 5 10 0M65 113q5 5 10 0" fill="none" stroke="#d9b98a" stroke-width="2.4"/>
+      <g class="pip-eyes"><circle cx="43" cy="58" r="17" fill="#fff"/><circle cx="77" cy="58" r="17" fill="#fff"/>
+      ${eye(45.5 + gaze[0], 60 + gaze[1], 8.5)}${eye(74.5 + gaze[0], 60 + gaze[1], 8.5)}</g>
+      ${brow}${beak}
       </g>`, '-14 -6 148 150', 'art mascot');
   }
 

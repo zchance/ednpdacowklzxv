@@ -3,7 +3,7 @@
    used only if a clip fails to load, and that failure is logged. */
 (function (LG) {
   LG.audioPack = LG.audioPack || {};
-  const A = { enabled: true, rate: 0.85, token: 0, log: [] };
+  const A = { enabled: true, rate: 0.85, token: 0, log: [], missing: {} };
   const ss = window.speechSynthesis;
   let voice = null;
   function pickVoice() {
@@ -21,11 +21,13 @@
     const slow = LG.rateOverride && LG.rateOverride < 0.8;
     u.rate = slow ? 0.8 : 1.0; u.pitch = 1.1; if (voice) u.voice = voice;
     let fin = false; const end = () => { if (!fin) { fin = true; clearTimeout(tm); done(); } };
-    const tm = setTimeout(end, 700 + text.length * 80);
+    const tm = setTimeout(end, 1500 + text.length * 110);   // only a safety net: onend normally finishes first
     u.onend = end; u.onerror = end; ss.speak(u);
   }
 
-  function playOne(part, token) {
+  /* A bare speech sound (ph_b, ph_t ...) is never handed to the device voice: it would say "buh" or spell the letter, which teaches the wrong thing. */
+  const bare = part => /^ph_/.test(part.k || '');
+  function playOne(part, token, o) {
     return new Promise(res => {
       const done = () => res();
       A.log.push(part.name ? ('name:' + (part.t || '')) : (part.k || part.t));
@@ -33,31 +35,37 @@
       const url = part.k && LG.audioPack[part.k];
       if (url) {
         const a = new Audio(url); curAudio = a;
-        let settled = false;
+        let settled = false, failed = false;
         const finish = () => { if (!settled) { settled = true; done(); } };
         const fail = why => {
-          console.warn('[LG.audio] clip failed to ' + why + '; falling back to device TTS', part.k, url);
-          speakTts(part.t || '', finish);
+          if (failed || settled) return; failed = true;   // a broken clip raises both an error event and a rejected play(): speak the fallback once
+          console.warn('[LG.audio] clip failed to ' + why + (bare(part) ? '; skipping the sound' : '; falling back to device TTS'), part.k, url);
+          if (bare(part)) finish(); else speakTts(part.t || '', finish);
         };
+        /* "Slower speech" and the first hint step slow the recorded clips too (the pitch is kept). */
+        const slow = (o && o.slow) || (LG.rateOverride && LG.rateOverride < 0.8);
+        try { a.preservesPitch = true; a.playbackRate = slow ? ((o && o.slow) && LG.rateOverride < 0.8 ? 0.75 : 0.82) : 1; } catch (e) {}
         a.onended = finish;
         a.onerror = () => fail('load');
         a.play().catch(() => fail('play'));
         return;
       }
+      /* A line that has not been recorded yet (see NEW-CLIPS.md) is spoken by the device voice until its clip is added to the pack. */
+      if (part.k && part.t && !bare(part)) { if (!A.missing[part.k]) { A.missing[part.k] = part.t; console.warn('[LG.audio] no clip yet for', part.k, '- using the device voice'); } speakTts(part.t, done); return; }
       if (part.k) console.warn('[LG.audio] missing clip for key', part.k);
       else console.warn('[LG.audio] say() part has no pack key and is not a name', part);
       done();
     });
   }
 
-  /* say([{k:'key', t:'fallback if the mp3 fails'}, {name:true, t:'EV'}, ...])
+  /* say([{k:'key', t:'fallback if the mp3 fails'}, {name:true, t:'Sam'}, ...], { slow: true })
      plays parts in order; a newer say() cancels the older one. */
-  A.say = async function (parts) {
+  A.say = async function (parts, o) {
     if (!Array.isArray(parts)) parts = [parts];
     A.stop(); const my = ++A.token;
     for (const p of parts) {
       if (my !== A.token) return false;
-      await playOne(typeof p === 'string' ? { t: p } : p, my);
+      await playOne(typeof p === 'string' ? { t: p } : p, my, o);
     }
     return my === A.token;
   };

@@ -1,0 +1,52 @@
+/* spy: styles added with the December 2026 fixes. */
+@keyframes spyBeat { 0%, 100% { opacity: 1; } 45% { opacity: .2; } }
+
+/* find-all scenes: a wrong shape that hint step 2 takes away */
+.k-spy .spy-obj.gone { opacity: .15; pointer-events: none; filter: grayscale(1); transition: opacity .4s; }
+
+/* count sides / corners: on hint step 2 the marks blink one after the other, in the order they were made */
+.k-spy .spy-big.cnt .spy-part.on { animation: spyBeat .6s ease-in-out both; animation-delay: calc(var(--i, 0) * .7s); }
+
+/* patterns: a row of shapes with an empty last place, three choices underneath */
+.k-spy .spy-patb { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 2.4vmin; width: 100%; height: 100%; min-height: 0; }
+.k-spy .spy-row { display: flex; align-items: center; justify-content: center; gap: 1vmin; background: #fff; border-radius: 3vmin; padding: 1.6vmin; box-shadow: 0 1vmin 0 rgba(40,40,80,.1); }
+.k-spy .spy-cell { flex: 1 1 0; min-width: 0; max-width: min(13vmin, 16vh); aspect-ratio: 1; display: block; box-sizing: border-box; }
+.k-spy .spy-gap { display: flex; align-items: center; justify-content: center; border: .6vmin dashed #8a84a8; border-radius: 2vmin; background: #f4f6ff; }
+.k-spy .spy-gap b { font: 700 max(22px, 5vmin) 'Kid Reader', sans-serif; color: #2f6fd6; }
+.k-spy .spy-gap.ghost, .k-spy .spy-gap.filled { border-style: solid; border-color: #9be15d; background: #effbe9; }
+.k-spy .spy-gap.ghost svg { opacity: .5; }
+.k-spy .spy-row.chant .spy-cell { animation: spyBeat .6s ease-in-out both; animation-delay: calc(var(--i, 0) * .75s); }
+.k-spy.spy-pat-item .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: minmax(0, min(46vh, 100%)); }
+/* "which one does not fit": the row itself is the choices */
+.k-spy.spy-odd-item .spy-patb { grid-template-rows: minmax(0, 1fr); }
+.k-spy.spy-odd-item .cards { grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr)); grid-template-rows: minmax(0, min(34vh, 100%)); gap: 1.2vmin; }
+.k-spy.spy-odd-item .card { border-radius: 2.4vmin; border-width: .6vmin; }
+.k-spy.spy-odd-item .card .pic { width: min(90cqw, 90cqh); height: min(90cqw, 90cqh); }
+.k-spy .spy-rowcards.chant .card { animation: spyBeat .6s ease-in-out both; }
+.k-spy .spy-rowcards.chant .card:nth-child(2) { animation-delay: .75s; } .k-spy .spy-rowcards.chant .card:nth-child(3) { animation-delay: 1.5s; }
+.k-spy .spy-rowcards.chant .card:nth-child(4) { animation-delay: 2.25s; } .k-spy .spy-rowcards.chant .card:nth-child(5) { animation-delay: 3s; }
+.k-spy .spy-rowcards.chant .card:nth-child(6) { animation-delay: 3.75s; } .k-spy .spy-rowcards.chant .card:nth-child(7) { animation-delay: 4.5s; }
+.k-spy .spy-rowcards.chant .card:nth-child(8) { animation-delay: 5.25s; }
+
+/* sorting: the corners of one shape are marked on hint step 2 */
+.k-spy .spy-cdots { opacity: 0; transition: opacity .3s; }
+.k-spy .spy-showc .spy-cdots { opacity: 1; }
+
+/* size and length: every picture can slide onto a shared line ("Let's line them up.") */
+.k-spy .spy-szg { transition: transform .7s ease; }
+.k-spy.spy-lined .spy-szg { transform: translate(var(--dx, 0px), var(--dy, 0px)); }
+.k-spy .spy-base { fill: none; stroke: #8a84a8; stroke-width: 2; stroke-dasharray: 5 4; opacity: 0; transition: opacity .4s; }
+.k-spy.spy-lined .spy-base { opacity: 1; }
+.k-spy.spy-len-item .cards { grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(2, minmax(0, 1fr)); max-height: 66vh; }
+.k-spy.spy-len-item .card .pic { width: 94cqw; height: 84cqh; }
+
+/* position words: one picture with a box and the shapes around it */
+.k-spy .spy-whereb { box-sizing: border-box; width: 100%; height: 100%; min-height: 40vh; padding: 1.5vmin; border-radius: 3vmin; background: #eef5ff; box-shadow: 0 1vmin 0 rgba(40,40,80,.1); }
+.k-spy .spy-where { width: 100%; height: 100%; }
+.k-spy .spy-wobj { cursor: pointer; }
+.k-spy .spy-wobj .hit { fill: transparent; stroke: none; }
+.k-spy .spy-wobj.gone { opacity: .15; pointer-events: none; transition: opacity .4s; }
+.k-spy .spy-wobj.found { filter: drop-shadow(0 0 2px #3fc46a) drop-shadow(0 0 5px #ffd93d); }
+.k-spy .spy-wobj.glow { animation: spyBeat .7s ease-in-out infinite; filter: drop-shadow(0 0 4px #ffb020); }
+.k-spy .spy-wobj.oops { animation: spyBeat .5s; }
+.k-spy .spy-where.clue .spy-box { animation: spyBeat .7s ease-in-out 3; }

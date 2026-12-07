@@ -477,3 +477,22 @@
 .mdl .wh-word { font-size: max(18px, 3.4vmin); white-space: nowrap; }
 .tl.tlw { font-size: max(40px, 10vmin); } .tl.tlw:not(:empty) { white-space: nowrap; }
 .mdl:has(.wh-word) { width: auto; height: auto; align-self: center; }
+
+/* ---------- shared additions (hint clue, grown-up strip, notices) ---------- */
+.game .card.gone { opacity: .18; pointer-events: none; filter: grayscale(1); transition: opacity .4s; }
+.parent .warn { color: #b0343c; font-weight: 700; }
+.linkish { background: none; border: 0; color: #2f6fd6; text-decoration: underline; font: inherit; font-size: .95rem; margin-top: .6rem; cursor: pointer; padding: .4rem .6rem; }
+/* Spoken answers a grown-up confirms: the thing to say or read is big; the strip is clearly the adult's, away from the child's reach at the bottom. */
+.kit.say .say-board { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 2vh; min-height: 0; width: 100%; }
+.say-stim { flex: 1; display: flex; align-items: center; justify-content: center; gap: 3vw; min-height: 0; width: 100%; font-family: 'Kid Reader', 'Andika', system-ui, sans-serif; font-weight: 700; font-size: clamp(2.6rem, 11vw, 7rem); color: #3b2f63; text-align: center; line-height: 1.15; }
+.say-stim svg { max-height: 34vh; width: auto; }
+.say-stim.glow { animation: none; filter: drop-shadow(0 0 14px #ffd93d); }
+.say-strip { display: flex; align-items: center; justify-content: center; gap: 1rem; background: #fff; border: 3px dashed #b9aee0; border-radius: 22px; padding: .5rem .9rem; box-shadow: 0 4px 0 rgba(59, 47, 99, .12); }
+.say-lab { font-size: clamp(.85rem, 2.2vw, 1.05rem); font-weight: 700; color: #5b4f86; max-width: 46vw; }
+.say-btn { width: clamp(56px, 9vw, 76px); height: clamp(56px, 9vw, 76px); border-radius: 50%; border: 0; display: grid; place-items: center; cursor: pointer; box-shadow: 0 5px 0 rgba(0, 0, 0, .18); }
+.say-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0, 0, 0, .18); }
+.say-btn.yes { background: #3fc46a; } .say-btn.no { background: #ff9f43; }
+.say-btn svg.ui { width: 62%; height: 62%; stroke: #fff; }
+/* The star bar must never push a narrow screen wider than it is: it may shrink and wrap, and the stars get smaller when there are many. */
+.g-top { min-width: 0; } .g-top .dots { min-width: 0; flex: 0 1 auto; flex-wrap: wrap; justify-content: center; }
+@media (orientation: portrait) { .dots:has(.dot:nth-child(6)) .dot svg { width: 4.6vmin; height: 4.6vmin; } .dots:has(.dot:nth-child(8)) .dot svg { width: 3.8vmin; height: 3.8vmin; } }

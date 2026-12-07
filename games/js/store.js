@@ -5,29 +5,52 @@
   let db;
   function fresh() { return { v: 1, profiles: [], items: [], current: null, passcode: null, storiesGate: false, history: [], seeded: false }; }
   function load() { try { const r = localStorage.getItem(KEY); if (r) return Object.assign(fresh(), JSON.parse(r)); } catch (e) {} return fresh(); }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { console.warn('save failed', e); } }
+  /* Saving can fail when the browser's storage is full. Then the oldest answer records are trimmed (the newest 200 per skill are kept,
+     which is far more than mastery looks at) and the save is tried again. If it still fails, saveError is set and the grown-up area says so. */
+  let saveError = false, trimmed = 0;
+  function write() { localStorage.setItem(KEY, JSON.stringify(db)); }
+  function trim(keep) {
+    const seen = {}, out = [];
+    for (let i = db.items.length - 1; i >= 0; i--) { const it = db.items[i], k = it.p + '|' + (it.g || 'sh') + '|' + it.s; seen[k] = (seen[k] || 0) + 1; if (seen[k] <= keep) out.push(it); }
+    const cut = db.items.length - out.length; if (cut) { db.items = out.reverse(); trimmed += cut; }
+    return cut;
+  }
+  function save() {
+    try { write(); saveError = false; return true; } catch (e) {
+      console.warn('save failed', e);
+      for (const keep of [200, 80]) { if (trim(keep)) { try { write(); saveError = false; return true; } catch (e2) {} } }
+      saveError = true; return false;
+    }
+  }
+  function tidy(d) {
+    d.profiles.forEach(p => {
+      p.unlocked = Object.assign({ B: true, K: false, '1': false, '2': false, '3': false }, p.unlocked || {});
+      p.settings = Object.assign({ slow: false, sfx: true, reduceMotion: false, dailyMin: 20, bigText: false, withAdult: false, moreTime: false }, p.settings || {});
+      p.overrides = p.overrides || {}; p.time = p.time || {}; p.extra = p.extra || {}; p.stickers = p.stickers || [];
+    });
+    d.mastery = Object.assign({ acc: 0, items: 20, days: 2 }, d.mastery || {});   // acc 0 = each game's own default (85%, Clock Detective 90%)
+    return d;
+  }
   const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
   const uid = () => Math.random().toString(36).slice(2, 9);
   const SESSION = Date.now().toString(36);
 
-  db = load();
-  db.profiles.forEach(p => { p.unlocked = Object.assign({ B: true, K: false, '1': false, '2': false, '3': false }, p.unlocked || {}); });
-  /* Seed the Evelyn / EV profile once on a fresh device. Deleting her does not bring her back. */
-  if (!db.seeded) {
-    if (!db.profiles.some(p => p.id === 'evelyn' || (p.name === 'Evelyn' && p.nick === 'EV'))) {
-      db.profiles.unshift({
-        id: 'evelyn', nick: 'EV', name: 'Evelyn', avatar: 'bee', created: today(),
-        unlocked: { B: true, K: false, '1': false, '2': false, '3': false }, startLevel: 'B',
-        stickers: [], stars: 0, time: {}, extra: {}, overrides: {},
-        settings: { slow: false, sfx: true, reduceMotion: false, dailyMin: 20, bigText: false },
-      });
-    }
-    db.seeded = true; save();
-  }
+  db = tidy(load());
+  /* Another tab or the installed app saved: take its copy, so two open copies never overwrite each other's progress. */
+  window.addEventListener('storage', e => {
+    if (e.key !== KEY || !e.newValue) return;
+    try { db = tidy(Object.assign(fresh(), JSON.parse(e.newValue))); } catch (x) { return; }
+    if (LG.onStoreSync) LG.onStoreSync();
+  });
+  /* One answer record per tap is kept, but mastery counts questions, not taps: a question is first-try (ft), missed (its first wrong tap, a = 0),
+     or practice (right after a hint). Later wrong taps on the same question (a > 0) are ignored. Records from before `a` existed count every wrong tap. */
+  const isMiss = i => !i.ok && !i.a;
+  const scored = its => its.filter(i => i.ft || isMiss(i));
+  const days = its => new Set(its.map(i => i.d)).size;
   const S = {
     get db() { return db; },
     save, today, SESSION,
-    reset() { db = fresh(); save(); },
+    reset() { db = tidy(fresh()); save(); },
     profiles: () => db.profiles,
     profile: id => db.profiles.find(p => p.id === id),
     current: () => S.profile(db.current),
@@ -38,7 +61,7 @@
         avatar: avatar || 'cat', created: today(),
         unlocked: { B: true, K: level === 'K', '1': false, '2': false, '3': false }, startLevel: level || 'B',
         stickers: [], stars: 0, time: {}, extra: {}, overrides: {},
-        settings: { slow: false, sfx: true, reduceMotion: false, dailyMin: 20, bigText: false },
+        settings: { slow: false, sfx: true, reduceMotion: false, dailyMin: 20, bigText: false, withAdult: false, moreTime: false },
       };
       db.profiles.push(p); db.current = p.id; save(); return p;
     },
@@ -65,25 +88,29 @@
     itemsFor(pid, skill) { return db.items.filter(i => i.p === pid && (!skill || i.s === skill)); },
     skillStats(pid, skillId) {
       const its = S.itemsFor(pid, skillId);
-      const ftOk = its.filter(i => i.ft).length, bad = its.filter(i => !i.ok).length;
+      const ftOk = its.filter(i => i.ft).length, bad = its.filter(isMiss).length;
       const denom = ftOk + bad; // LVL-004: correct-after-hint is practice, not counted against the learner
       return {
-        n: its.length, ftOk, bad, practice: its.length - denom, hints: its.filter(i => i.h > 0 || i.hr).length,
-        acc: denom ? ftOk / denom : 0, sessions: new Set(its.map(i => i.sess)).size,
+        n: its.filter(i => i.ok).length, scored: denom, ftOk, bad, practice: its.filter(i => i.ok && !i.ft && !i.w).length, hints: its.filter(i => i.h > 0 || i.hr).length,
+        acc: denom ? ftOk / denom : 0, sessions: days(its),
       };
     },
-    /* LVL-003 defaults: 85% first-try over >=20 items across >=2 sessions. */
+    /* LVL-003: first-try accuracy over at least N scored questions on at least D different days (defaults 85%, 20, 2; adult-adjustable, ADM-004). */
+    masteryCfg(gameAcc) { const m = db.mastery; return { acc: (m.acc || Math.round((gameAcc || 0.85) * 100)) / 100, items: m.items, days: m.days }; },
+    isMiss, scored, days,
     skillStatus(p, skillId) {
       const ov = p.overrides[skillId]; if (ov) return ov === 'mastered' ? 'mastered' : 'practicing';
       const st = S.skillStats(p.id, skillId);
       if (!st.n) return 'not started';
-      return st.n >= 20 && st.acc >= 0.85 && st.sessions >= 2 ? 'mastered' : 'practicing';
+      const m = S.masteryCfg();
+      return st.scored >= m.items && st.acc >= m.acc && st.sessions >= m.days ? 'mastered' : 'practicing';
     },
     currentSkill(p, level) { return D().SKILLS.filter(s => s.level === level).find(s => S.skillStatus(p, s.id) !== 'mastered') || null; },
     levelComplete: (p, level) => !S.currentSkill(p, level),
     /* Mastering every skill of a level unlocks the next one (LVL-006). Returns the level unlocked, if any (several in a row are possible for carried-over progress). */
     LEVELS: ['B', 'K', '1', '2', '3'],
     checkUnlock(p) {
+      if (p.shHold) return null;   // a grown-up set the level by hand: it stays there until they choose Automatic again
       const L = S.LEVELS; let up = null;
       for (let i = 0; i < L.length - 1; i++) {
         const cur = L[i], nx = L[i + 1];
@@ -110,8 +137,23 @@
     },
     currentBook(p) { const books = LG.art.STICKER_BOOKS, have = new Set(p.stickers), bi = books.findIndex(b => b.ids.some(id => !have.has(id))); return bi < 0 ? books.length - 1 : bi; },
     exportJSON(p) {
-      return JSON.stringify({ profile: p, items: S.itemsFor(p.id), history: db.history.filter(h => h.p === p.id) }, null, 2);
+      return JSON.stringify({ app: 'pips-playground', v: 1, saved: today(), profile: p, items: S.itemsFor(p.id), history: db.history.filter(h => h.p === p.id) }, null, 2);
     },
+    /* Restore a player from a backup file made by exportJSON. Returns { profile, replaced } or throws an Error with a plain message. */
+    readBackup(text) {
+      let b; try { b = JSON.parse(text); } catch (e) { throw new Error('That file is not a backup from this app.'); }
+      const p = b && b.profile;
+      if (!p || typeof p !== 'object' || !p.id || !Array.isArray(b.items)) throw new Error('That file is not a backup from this app.');
+      return { profile: p, items: b.items.filter(i => i && i.p === p.id), history: (Array.isArray(b.history) ? b.history : []).filter(h => h && h.p === p.id), saved: b.saved || '' };
+    },
+    restoreBackup(b) {
+      const replaced = db.profiles.some(x => x.id === b.profile.id);
+      db.profiles = db.profiles.filter(x => x.id !== b.profile.id); db.items = db.items.filter(i => i.p !== b.profile.id); db.history = db.history.filter(h => h.p !== b.profile.id);
+      db.profiles.push(b.profile); db.items = db.items.concat(b.items); db.history = db.history.concat(b.history);
+      tidy(db); save(); return { profile: S.profile(b.profile.id), replaced };
+    },
+    get saveError() { return saveError; }, get trimmed() { return trimmed; },
+    bytes() { try { return (localStorage.getItem(KEY) || '').length; } catch (e) { return 0; } },
   };
   LG.store = S;
 })(window.LG = window.LG || {});

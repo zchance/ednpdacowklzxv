@@ -1,0 +1,24 @@
+/* wb: styles added with the December 2026 fixes. */
+
+/* The question chip: the start word, an arrow, and the picture of the word to make (or "?"). The word to make is never printed. */
+.kit .k-q .wb-clue .wb-tp { display: block; flex: none; width: min(15vmin, 17vh); height: min(15vmin, 17vh); }
+.kit .k-q .wb-clue .wb-tp svg { width: 100%; height: 100%; display: block; }
+.kit .k-q .wb-clue .wb-q { color: #ff9f43; font-size: 1.3em; line-height: 1; }
+
+/* Hint step 2: the place that changes lights up and hops. It is the place, not the tile to pick. */
+.k-wb .wb-slot.wb-here { border-color: #ffb020; background: #fff6e0; box-shadow: 0 0 0 1vmin rgba(255, 176, 32, .45), 0 .6vmin 0 #e0a35c; animation: wbhere .9s ease-in-out 3; }
+@keyframes wbhere { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.4vmin); } }
+@media (prefers-reduced-motion: reduce) { .k-wb .wb-slot.wb-here { animation: none; } }
+
+/* A wrong tile: the word she made stays in the row, next to "is not" and the picture of the word she was asked for. */
+.k-wb .wb-ne { flex: none; font-size: min(10vmin, 11vw); font-weight: 700; line-height: 1; color: #e05b5b; }
+.k-wb .wb-slotwrap .wb-tp { display: block; flex: none; width: min(15vmin, 17vw); height: min(15vmin, 17vw); background: #fff; border-radius: 2.2vmin; box-shadow: 0 .6vmin 0 #b9c6e8; padding: .8vmin; box-sizing: border-box; }
+.k-wb .wb-slotwrap .wb-tp svg { width: 100%; height: 100%; display: block; }
+
+/* A tile taken away by the clue stays in its place, greyed out, so the other tiles do not move. */
+.k-wb .wb-tile.gone { opacity: .18; pointer-events: none; filter: grayscale(1); }
+
+/* Read it aloud (with a grown-up): the word she built, big; from 1st grade the last two or three words of the chain. */
+.kit.say .say-stim.wb-read { flex-wrap: wrap; gap: 2vh 5vw; }
+.kit.say .say-stim.wb-read .wb-rw { background: #fff; border-radius: 3vmin; padding: 1vmin 4vmin; box-shadow: 0 .8vmin 0 #b9c6e8; letter-spacing: .04em; }
+.kit.say .say-stim.wb-read.wb-readn { font-size: clamp(2rem, 7.5vw, 5rem); }

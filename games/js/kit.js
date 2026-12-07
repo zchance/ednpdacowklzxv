@@ -1,8 +1,13 @@
 /* Game kit: the shared play loop for every game after Sound Hunt.
-   One tap chooses. Pip shows how on the very first round, the cards pulse and the prompt replays
-   when nothing happens for a while, and the lightbulb (or a wrong tap) climbs the hint ladder:
-   1 replay the question, 2 the answer wiggles, 3 Pip points at it.
-   Every spoken line is a recorded Samara clip from LG.audioPack (see audiopack-games.js). */
+   One tap chooses. Pip shows how on the very first round, and the prompt replays when nothing happens for a while.
+   The lightbulb (or a wrong tap) climbs the hint ladder (FB-005..007):
+     1 the question again, more slowly;
+     2 a clue that narrows the choice (one wrong choice goes away, or the game shows the key feature). The answer is NOT shown;
+     3 the model: Pip shows and says the answer, and the learner then gives it herself.
+   Waiting never climbs the ladder by itself. Choices stay locked while Pip is answering a wrong tap, so fast guessing is not faster.
+   A star is earned for a question answered without a wrong tap and without a clue; finishing the round always earns the sticker.
+   A question that ended with the model comes back later (FB-009); after three wrong taps the next question is an easier one (FB-010).
+   Spoken lines are recorded Samara clips from LG.audioPack; a line with no clip yet is spoken by the device voice (see NEW-CLIPS.md). */
 (function (LG) {
   const { art, store: S, audio: AU } = LG;
   const $app = document.getElementById('app'), $ov = document.getElementById('overlay');
@@ -17,6 +22,7 @@
     bulb: `<svg viewBox="0 0 48 48" class="ui"><path d="M24 5a13 13 0 00-7 24c2 2 2 4 2 6h10c0-2 0-4 2-6A13 13 0 0024 5z" fill="#fff" stroke-width="0"/><path d="M19 40h10M20 44h8" fill="none" stroke-width="4.5"/></svg>`,
     x: `<svg viewBox="0 0 48 48" class="ui"><path d="M10 10l28 28M38 10L10 38" fill="none" stroke-width="7"/></svg>`,
     check: `<svg viewBox="0 0 48 48" class="ui"><path d="M10 25l9 9 19-21" fill="none" stroke-width="8"/></svg>`,
+    again: `<svg viewBox="0 0 48 48" class="ui"><path d="M38 24a14 14 0 11-5-11" fill="none" stroke-width="6"/><path d="M36 4v12H24z" fill="#fff" stroke-width="0"/></svg>`,
     hand: `<svg viewBox="0 0 80 80" class="ui hand-svg" aria-hidden="true">
       <path d="M32 74c-8 0-14-5-14-14V38c0-3.2 2.4-5.6 5.4-5.6s5.4 2.4 5.4 5.6v4" fill="#ffd0a8"/>
       <path d="M29 42V22.5c0-3.4 2.4-6 5.6-6s5.6 2.6 5.6 6V38" fill="#ffd0a8"/><path d="M40 40V16.5c0-3.6 2.6-6.4 6-6.4s6 2.8 6 6.4V38" fill="#ffd0a8"/>
@@ -26,7 +32,7 @@
   const star = c => art.star(c);
   const app = () => LG.app;
   const sfx = n => AU.sfx(n, !S.current() || S.current().settings.sfx);
-  const say = parts => AU.say(parts);
+  const say = (parts, o) => AU.say(parts, o);
   const live = () => app() && app().screen === 'mini' && K;
 
   let K = null;   // the running round
@@ -38,26 +44,29 @@
   function gp(p, id) { p.games = p.games || {}; return (p.games[id] = p.games[id] || { K: false, rounds: 0 }); }
   function items(pid, id, level) { return S.db.items.filter(i => i.p === pid && i.g === id && (!level || i.l === level)); }
   function stats(pid, id, level) {
-    const its = items(pid, id, level), ftOk = its.filter(i => i.ft).length, bad = its.filter(i => !i.ok).length, denom = ftOk + bad;
-    return { n: its.length, acc: denom ? ftOk / denom : 0, sessions: new Set(its.map(i => i.sess)).size, hints: its.filter(i => i.h > 0 || i.hr).length };
+    const its = items(pid, id, level), ftOk = its.filter(i => i.ft).length, bad = its.filter(S.isMiss).length, denom = ftOk + bad;
+    return { n: its.filter(i => i.ok).length, acc: denom ? ftOk / denom : 0, sessions: S.days(its), hints: its.filter(i => i.ok && (i.h > 0 || i.hr)).length };
   }
   const skillsOf = (game, level) => (game && game.skills && game.skills[level]) || null;
   /* a level exists for a game when it has skills (B and K always exist) */
   const hasLevel = (id, level) => level === 'B' || level === 'K' || !!skillsOf(GAMES[id], level);
-  /* LVL-003/004: a skill is mastered at 85% first-try over its last 30 items, at least 20 items, in at least 2 sessions. Correct-after-hint is practice, not a miss. */
+  /* LVL-003/004: a skill is mastered at 85% first-try (Clock Detective 90%) over its last 30 questions, with at least 20 of them scored,
+     on at least 2 different days. A question is scored once: first-try, or missed (its first wrong tap). Right after a hint is practice and is
+     neither for nor against her. The three numbers can be changed in the grown-up area (ADM-004). */
+  const cfg = id => S.masteryCfg(GAMES[id] && GAMES[id].masteryAcc);
   function skillStat(pid, id, sk) {
-    const its = S.db.items.filter(i => i.p === pid && i.g === id && i.s === id + ':' + sk), last = its.slice(-30);
-    const ft = last.filter(i => i.ft).length, bad = last.filter(i => !i.ok).length, den = ft + bad;
-    return { n: its.length, acc: den ? ft / den : 0, sessions: new Set(its.map(i => i.sess)).size };
+    const its = S.db.items.filter(i => i.p === pid && i.g === id && i.s === id + ':' + sk && (i.ok || S.isMiss(i))), last = its.slice(-30);
+    const ft = last.filter(i => i.ft).length, bad = last.filter(S.isMiss).length, den = ft + bad;
+    return { n: its.filter(i => i.ok).length, scored: den, acc: den ? ft / den : 0, sessions: S.days(its), hints: its.filter(i => i.ok && (i.h > 0 || i.hr)).length };
   }
   function skillMastered(p, id, sk) {
     const ov = (p.overrides || {})[id + ':' + sk]; if (ov) return ov === 'mastered';
-    const st = skillStat(p.id, id, sk); return st.n >= 20 && st.acc >= 0.85 && st.sessions >= 2;
+    const st = skillStat(p.id, id, sk), m = cfg(id); return st.scored >= m.items && st.acc >= m.acc && st.sessions >= m.days;
   }
   /* progress made before skills were tracked (items logged as "<game>-<level>") still counts: the old whole-level rule */
   function legacyMastered(p, id, level) {
-    const its = S.db.items.filter(i => i.p === p.id && i.g === id && i.l === level && i.s === id + '-' + level), ft = its.filter(i => i.ft).length, bad = its.filter(i => !i.ok).length;
-    return its.length >= 20 && ft + bad > 0 && ft / (ft + bad) >= 0.85 && new Set(its.map(i => i.sess)).size >= 2;
+    const its = S.db.items.filter(i => i.p === p.id && i.g === id && i.l === level && i.s === id + '-' + level), ft = its.filter(i => i.ft).length, bad = its.filter(S.isMiss).length, m = cfg(id);
+    return ft + bad >= m.items && ft / (ft + bad) >= m.acc && S.days(its) >= m.days;
   }
   function levelMastered(p, id, level) {
     const ss = skillsOf(GAMES[id], level);
@@ -96,8 +105,8 @@
     const ss = skillsOf(game, level); if (!ss) return { plan: [], easy: false, focus: null };
     const st = ss.map(s => ({ id: s.id, m: skillMastered(p, id, s.id) })), cur = st.find(x => !x.m);
     const done = st.filter(x => x.m).map(x => x.id);
-    const last10 = cur ? S.db.items.filter(i => i.p === p.id && i.g === id && i.s === id + ':' + cur.id).slice(-10) : [];
-    const easy = !!cur && last10.length >= 10 && (last10.filter(i => i.ft).length / last10.length) < 0.6;
+    const last10 = cur ? S.scored(S.db.items.filter(i => i.p === p.id && i.g === id && i.s === id + ':' + cur.id)).slice(-10) : [];
+    const easy = !!cur && last10.length >= 10 && (last10.filter(i => i.ft).length / last10.length) < 0.6;   // LVL-009: hinted answers are not misses here either
     const idx = cur ? st.indexOf(cur) : 0, prev = idx > 0 ? st[idx - 1].id : null;
     const plan = [];
     for (let i = 0; i < total; i++) plan.push(cur ? cur.id : ss[(i + rnd(ss.length)) % ss.length].id);
@@ -106,7 +115,7 @@
       if (pool.length) plan[Math.min(2, total - 1)] = pool[rnd(pool.length)];
       if (easy && prev && total >= 6) plan[total - 2] = prev;
     }
-    return { plan, easy, focus: cur ? cur.id : null };
+    return { plan, easy, focus: cur ? cur.id : null, prev };
   }
 
   /* ---------- open / start ---------- */
@@ -130,24 +139,26 @@
     const game = GAMES[id], p = S.current(); if (!game || !p) return;
     stop();
     K = { id, game, level, idx: 0, total: (typeof game.total === 'function' ? game.total(level, p) : game.total) || 5, stars: 0, items: 0, hint: 0, hintReq: false, lock: false, item: null, recent: [], idleN: 0 };
-    const sp = planSkills(p, id, game, level, K.total); K.skillPlan = sp.plan; K.easy = sp.easy; K.focus = sp.focus;
+    const sp = planSkills(p, id, game, level, K.total); K.skillPlan = sp.plan; K.easy = sp.easy; K.focus = sp.focus; K.prev = sp.prev;
+    K.adult = !!p.settings.withAdult;   // a grown-up is sitting alongside: games may ask for spoken answers the grown-up confirms (AUD-007)
+    const g = gp(p, id); if (g.redo && g.redo.l === level && K.skillPlan.length) { K.skillPlan[0] = g.redo.s; } if (g.redo) { delete g.redo; S.save(); }   // FB-009: last round's modelled question comes back first
     if (game.round) game.round(K, p);
     app().nav('mini');
     next();
   }
-  function stop() { if (K) { clearIdle(); clearTimeout(K.nextT); clearTimeout(K.nextT2); } AU.stop(); }
+  function stop() { if (K) { clearIdle(); clearTimeout(K.nextT); clearTimeout(K.nextT2); clearTimeout(K.lockT); } AU.stop(); }
   function next() {
     if (!live()) return;
     if (K.idx >= K.total || K.end) return finish();
-    if (app().limitReached() && K.idx > 0) return finish();
-    const p = S.current();
-    const want = K.skillPlan[K.idx] || null, ctx = { idx: K.idx, recent: K.recent, p, shuffle, pick, rnd, round: K, history: items(p.id, K.id), skill: want, easy: K.easy };
+    const p = S.current();   // SESS-003: a round that has started is allowed to finish, even if the daily limit runs out during it
+    const ease = !!K.easeNext; K.easeNext = false;   // FB-010: the question after three wrong taps is an easier one (the previous skill when there is one)
+    const want = (ease && K.prev) || K.skillPlan[K.idx] || null, ctx = { idx: K.idx, recent: K.recent, p, shuffle, pick, rnd, round: K, history: items(p.id, K.id), skill: want, easy: K.easy || ease, adult: K.adult };
     let it = K.game.make(K.level, ctx);
     for (let t = 0; want && it.skill && it.skill !== want && t < 30; t++) it = K.game.make(K.level, ctx);   // ask again until the item is for the skill we want
     if (want && !it.skill) it.skill = want;
     K.item = it;
     K.recent.push(K.item.key); if (K.recent.length > 6) K.recent.shift();
-    K.hint = 0; K.hintReq = false; K.lock = false; K.wrongs = 0; K.idleN = 0; K.done = false;
+    K.hint = 0; K.hintReq = false; K.lock = false; K.wrongs = 0; K.idleN = 0; K.done = false; K.modelled = false; K.hinted = false; K.maxHint = 0;
     draw();
     setTimeout(() => { if (!live()) return; if (needsDemo()) demo(); else prompt(); }, 350);
   }
@@ -202,16 +213,19 @@
     return say(short && it.promptShort ? it.promptShort : it.prompt).then(ok => { if (ok && live()) armIdle(); });
   }
   function clearIdle() { if (K && K.idleT) { clearTimeout(K.idleT); K.idleT = null; } }
+  /* Nothing happening: the cards pulse and the question is said again, after a longer wait each time, and at most four times.
+     Waiting never gives a hint: a child who is thinking keeps her first try. "More time" (ACC-009) doubles the waits. */
   function armIdle() {
-    clearIdle(); if (!live() || K.done) return;
+    clearIdle(); if (!live() || K.done || K.idleN >= 4) return;
+    const p = S.current(), slow = p && p.settings.moreTime ? 2 : 1;
     K.idleT = setTimeout(() => {
       if (!live() || K.lock || K.done) return;
       K.idleN++;
       document.querySelectorAll('[data-act="k-card"]:not(.found):not(.used)').forEach(e => { e.classList.remove('idle-pulse'); void e.offsetWidth; e.classList.add('idle-pulse'); });
-      if (K.idleN >= 3 && K.hint < 2) nextHint(false); else prompt(true);
-    }, K.idleN ? 8000 : 6000);
+      prompt(true);
+    }, [8000, 14000, 22000, 30000][K.idleN] * slow);
   }
-  function needsDemo() { const p = S.current(); return !!(p && !(p.kitDemo && p.kitDemo[K.id]) && K.idx === 0); }
+  function needsDemo() { const p = S.current(); return !!(p && !(p.kitDemo && p.kitDemo[K.id]) && K.idx === 0 && !K.item.say); }
   function demo() {
     const p = S.current(), it = K.item; p.kitDemo = p.kitDemo || {}; p.kitDemo[K.id] = true; S.save();
     const target = it.demoEl ? it.demoEl() : el(it.answer);
@@ -229,15 +243,25 @@
   }
 
   /* ---------- answering ---------- */
+  /* One record per tap. ok + ft = first try. A wrong tap carries a = how many wrong taps came before it on this question (only a = 0 is scored). */
   function log(ok, extra) {
     const p = S.current(), it = K.item;
-    S.logItem(p, Object.assign({ g: K.id, l: K.level, s: it.skill ? K.id + ':' + it.skill : K.id + '-' + K.level, q: it.key, ok, ft: ok && K.hint === 0 && !K.wrongs, h: K.hint, hr: K.hintReq }, extra || {}));
+    const rec = { g: K.id, l: K.level, s: it.skill ? K.id + ':' + it.skill : K.id + '-' + K.level, q: it.key, ok, ft: ok && !K.wrongs && !K.hinted, h: K.maxHint, hr: K.hintReq };
+    if (ok) { if (K.wrongs) rec.w = K.wrongs; } else rec.a = K.wrongs;
+    if (it.say) rec.say = 1;
+    /* A game may add its own fields (which picture was tapped, say), but never the scoring ones. */
+    S.logItem(p, Object.assign({}, extra || {}, rec));
     K.items++;
   }
+  /* A star is for an answer she found herself: no wrong tap and no clue (hearing the question again is fine). Otherwise Pip still cheers. */
+  const earned = () => !K.wrongs && K.maxHint <= 1;
   function addStar(target) {
-    const p = S.current(); K.stars++; p.stars++; S.save();
+    const p = S.current(); setMood('cheer'); sfx('ok');
+    if (!earned()) return false;
+    K.stars++; p.stars++; S.save();
     const sc = document.getElementById('sc'); if (sc) sc.textContent = K.stars; bumpCount();
-    if (target) app().burst(target); sfx('ok'); setMood('cheer');
+    if (target) app().burst(target);
+    return true;
   }
   /* Default one-answer flow. Games with several steps pass their own tap(). */
   function tap(id) {
@@ -254,45 +278,93 @@
     K.lock = true; K.done = true; log(true, extra);
     document.querySelectorAll('.glow,.arrow').forEach(x => x.classList.remove('glow', 'arrow'));
     if (e) e.classList.add('found'); addStar(e);
+    /* FB-009: a question that needed the model comes back two questions later, or first thing next round. */
+    const it = K.item;
+    if (K.modelled && it.skill) { const at = K.idx + 2; if (at < K.total) K.skillPlan[at] = it.skill; else { gp(S.current(), K.id).redo = { s: it.skill, l: K.level }; S.save(); } }
+    if (K.wrongs >= 3) K.easeNext = true;
     setCap(fb.caption || 'Yes!');
     let moved = false;
     const go = () => { if (moved || !live()) return; moved = true; K.idx++; K.nextT = setTimeout(next, 600); };
     say(fb.parts).then(ok => { if (ok) go(); });
     K.nextT2 = setTimeout(() => { if (live() && K.done) go(); }, fb.wait || 7000);
   }
+  /* A wrong tap: Pip says what was picked, and only then can she tap again. The next hint step always follows, so a fast second tap cannot skip it. */
   function wrong(e, fb, extra) {
-    K.wrongs++; log(false, extra); sfx('soft');
+    log(false, extra); K.wrongs++; sfx('soft');
     if (e) { e.classList.add('oops'); }
-    K.lock = true; setTimeout(() => { if (K) K.lock = false; }, 450);
+    const item = K.item; K.lock = true;
+    let over = false;
+    const after = ok => {
+      if (over) return; over = true; clearTimeout(K.lockT);
+      if (e) e.classList.remove('oops');
+      if (!K || K.item !== item || K.done) return;
+      K.lock = false;
+      if (ok && live()) nextHint(false); else { K.hint = Math.min(3, K.hint + 1); K.hinted = true; K.maxHint = Math.max(K.maxHint, K.hint); }   // the speech was cut short (she pressed "hear it again"): the step still counts
+    };
+    K.lockT = setTimeout(() => after(false), fb.wait || 12000);
     setCap(fb.caption || "Let's try another one.");
-    say(fb.parts).then(ok => { if (e) e.classList.remove('oops'); if (ok && live()) nextHint(false); });
+    say(fb.parts).then(after);
   }
   function nextHint(requested) {
     if (!live() || K.done) return; const it = K.item;
     clearIdle();
     K.hint = Math.min(3, K.hint + 1); if (requested) K.hintReq = true;
+    K.hinted = true; K.maxHint = Math.max(K.maxHint, K.hint);   // games with several steps may reset K.hint for the next step; the question still counts as hinted
     setMood('think'); sfx('hint');
-    const target = it.hintEl ? it.hintEl() : el(it.answer);
     let p;
-    if (K.hint === 1) { setCap(it.hint1Caption || it.caption); pulse('.k-target'); if (it.onHint) it.onHint(1, api); p = say(it.hint1 || it.prompt); }
+    if (K.hint === 1) { setCap(it.hint1Caption || it.caption); pulse('.k-target'); if (it.onHint) it.onHint(1, api); p = say(it.hint1 || it.prompt, { slow: true }); }
     else if (K.hint === 2) {
-      if (target) target.classList.add('glow');
-      if (it.hint2Drop && it.cards) { const w = it.cards.filter(c => !c.ok).map(c => el(c.id)).filter(x => x && !x.classList.contains('gone')); if (w.length > 1) w[0].classList.add('gone'); }
+      /* The clue. One wrong choice goes away while at least two would still be left; the game may also show its key feature (onHint). The answer is not marked. */
+      let dropped = false;
+      if (it.hint2Drop && it.cards) { const w = shuffle(it.cards.filter(c => !c.ok).map(c => el(c.id)).filter(x => x && !x.classList.contains('gone'))); if (w.length > 1) { w[0].classList.add('gone'); dropped = true; } }
       if (it.onHint) it.onHint(2, api);
-      setCap(it.hint2Caption || 'Look at the one that wiggles!'); p = say(it.hint2Replace || [{ k: 'hint_one', t: 'Look at the one that wiggles.' }].concat(it.hint2 || []));
+      const clue = it.hint2Replace || it.hint2;
+      setCap(it.hint2Caption || (dropped ? 'One is gone. Listen again.' : it.hint1Caption || it.caption));
+      p = say(clue && clue.length ? clue : (it.hint1 || it.prompt), clue && clue.length ? undefined : { slow: true });
     } else {
+      /* The model: Pip shows and says the answer; she then gives it herself (FB-007). The question will come back (FB-009). */
+      K.modelled = true;
+      const target = it.hintEl ? it.hintEl() : el(it.answer);
       if (target) target.classList.add('glow', 'arrow');
       if (it.onHint) it.onHint(3, api);
       setCap(it.hint3Caption || 'This one! Can you tap it?');
-      p = say([{ k: 'hint3', t: 'This one.' }].concat(it.hint3 || [], [{ k: 'hint3b', t: 'Can you tap it?' }]));
+      p = say(it.hint3Replace || [{ k: 'hint3', t: 'This one.' }].concat(it.hint3 || [], [{ k: 'hint3b', t: 'Can you tap it?' }]));
     }
     p.then(ok => { if (ok && live()) { setMood('happy'); armIdle(); } });
+  }
+
+  /* ---------- spoken answers a grown-up confirms (AUD-007, ROLE-006) ----------
+     sayItem() builds a question with nothing to tap for the child: she says or reads something aloud and the grown-up beside her taps
+     the tick ("I heard it") or the round arrow ("try again"). "Try again" is scored like a wrong tap and walks the same hint ladder;
+     step 3 is the model (Pip says it, she repeats it, the grown-up ticks). Games only make these when ctx.adult is true.
+       o: { key, skill, target, caption, prompt, stim (html shown big), ask (short line for the grown-up strip),
+            clue: {caption, parts}, model: {caption, parts}, right: {caption, parts}, again: {caption, parts} } */
+  function sayItem(o) {
+    const strip = `<div class="say-strip" role="group" aria-label="For the grown-up"><span class="say-lab">${esc(o.ask || 'Grown-up: did you hear it?')}</span>
+      <button class="say-btn yes" data-act="k-card" data-id="say_yes" aria-label="Yes, I heard it">${UI.check}</button>
+      <button class="say-btn no" data-act="k-card" data-id="say_no" aria-label="Not yet, try again">${UI.again}</button></div>`;
+    const it = {
+      key: o.key, skill: o.skill, target: o.target || '', caption: o.caption, prompt: o.prompt, promptShort: o.promptShort, say: true, answer: 'say_yes', cls: 'say ' + (o.cls || ''),
+      board: () => `<div class="say-board">${o.stim || ''}${strip}</div>`,
+      hintEl: () => document.querySelector('.say-stim') || null,
+      hint1: o.hint1 || o.prompt, hint1Caption: o.caption,
+      hint2Replace: o.clue && o.clue.parts, hint2Caption: o.clue && o.clue.caption,
+      hint3Replace: (o.model.parts || []).concat([{ k: 'sw_echo', t: 'Say it with me!' }]), hint3Caption: o.model.caption,
+      onHint: o.onHint,
+      tap(id, api) {
+        const e = el(id); if (!e) return;
+        if (id === 'say_yes') return right(null, o.right || { caption: 'Yes!', parts: [{ k: 'fb_yes', t: 'Yes!' }] }, o.extra);
+        wrong(null, o.again || { caption: "Let's listen and try again.", parts: [] }, o.extra);
+      },
+    };
+    return it;
   }
 
   /* ---------- events ---------- */
   function onClick(e) {
     const t = e.target.closest('[data-act]'); if (!t) return; const act = t.dataset.act;
-    if (!act.startsWith('k-')) return;
+    /* k-* belongs to the kit; a game's own controls are named <game id>-* (mt-finger, wb-hear) and go to that game while it is on screen. */
+    if (!act.startsWith('k-') && !(live() && act.startsWith(K.id + '-'))) return;
     switch (act) {
       case 'k-level': $ov.innerHTML = ''; $ov.onclick = null; start(t.dataset.g, t.dataset.l); break;
       case 'k-card': e.stopPropagation(); tap(t.dataset.id); break;
@@ -300,18 +372,22 @@
         e.stopPropagation(); if (!live() || K.lock) return;
         const c = K.item.cards && K.item.cards.find(x => String(x.id) === t.dataset.id);
         const h = (c && c.hear) || (K.game.hear && K.game.hear(t.dataset.id, K.item));
-        if (h) { clearIdle(); sfx('pop'); say(h).then(ok => { if (ok && live()) armIdle(); }); }
+        /* A speaker that would read out the answer (card.hearHint, or item.hearHint for every card) counts as asking for help: the question becomes practice. */
+        if (h) { if ((c && c.hearHint) || K.item.hearHint) { K.hinted = true; K.hintReq = true; } clearIdle(); sfx('pop'); say(h).then(ok => { if (ok && live()) armIdle(); }); }
         break;
       }
-      case 'k-replay': if (live()) { clearIdle(); K.hint === 0 ? prompt() : prompt(); } break;
+      case 'k-replay': if (live()) { clearIdle(); prompt(); } break;
       case 'k-help': if (live() && !K.lock && !K.done) nextHint(true); break;
       default: if (K && K.item && K.item.act) K.item.act(act, t, api, e); else if (K && K.game.act) K.game.act(act, t, api, e);
     }
   }
   $app.addEventListener('click', onClick); $ov.addEventListener('click', onClick);
   $app.addEventListener('keydown', e => {
-    const t = e.target.closest('[data-act="k-card"]'); if (!t || e.target.closest('.hear')) return;
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(t.dataset.id); }
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const t = e.target.closest('[data-act]'); if (!t || e.target.closest('.hear')) return;
+    if (t.dataset.act === 'k-card') { e.preventDefault(); tap(t.dataset.id); }
+    /* a game's own controls that are not real buttons (a finger, a box in a frame) answer to the keyboard too; buttons already do */
+    else if (live() && t.dataset.act.startsWith(K.id + '-') && t.tagName !== 'BUTTON') { e.preventDefault(); t.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
   });
 
   /* Grown-up area card: one row per finished game (ADM-001) with every level and every skill's status. */
@@ -324,7 +400,8 @@
       const cells = LV.map((l, i) => {
         if (!hasLevel(id, l)) return '<td class="note">-</td>';
         const st = stats(p.id, id, l), ss = skillsOf(game, l);
-        const det = ss ? `<details><summary>skills</summary>${ss.map(sk => { const x = skillStat(p.id, id, sk.id); return `<div class="note">${skillMastered(p, id, sk.id) ? '✓' : '•'} ${esc(sk.label)}: ${x.n} items${x.n ? ' (' + pct(x.acc) + ')' : ''}</div>`; }).join('')}</details>` : '';
+        const det = ss ? `<details><summary>skills</summary>${ss.map(sk => { const x = skillStat(p.id, id, sk.id), key = id + ':' + sk.id, ov = (p.overrides || {})[key]; return `<div class="note">${skillMastered(p, id, sk.id) ? '✓' : '•'} ${esc(sk.label)}: ${x.n} answered${x.scored ? ', ' + pct(x.acc) + ' first-try' : ''}${x.hints ? ', ' + x.hints + ' with a hint' : ''}${ov ? ' (set by adult)' : ''}
+            <button class="mini" data-act="ov" data-s="${key}" data-v="mastered">Mastered</button> <button class="mini" data-act="ov" data-s="${key}" data-v="practicing">Needs practice</button>${ov ? ` <button class="mini" data-act="ov" data-s="${key}" data-v="">Clear</button>` : ''}</div>`; }).join('')}</details>` : '';
         return `<td>${st.n}${st.n ? ' (' + pct(st.acc) + ')' : ''}${levelMastered(p, id, l) ? ' ✓' : ''}${i > top ? ' <span class="note">(locked)</span>' : ''}${det}</td>`;
       }).join('');
       const opt = (v, t, sel) => `<option value="${v}" ${sel ? 'selected' : ''}>${t}</option>`;
@@ -335,7 +412,7 @@
     return `<div class="card-a"><h3>Other games</h3><div class="table-wrap"><table><thead><tr><th>Game</th>${LV.map(l => `<th>${LVN[l]} (first-try)</th>`).join('')}<th>Rounds</th><th>Level</th><th>Start over</th></tr></thead><tbody>${rows}</tbody></table></div>
       <div class="row kreset-all">Reset all games to <select data-kreset-lv="all" aria-label="Start every game again at">${LV.map(l => `<option value="${l}" ${l === 'B' ? 'selected' : ''}>${LVN[l]}</option>`).join('')}</select> <button class="mini danger" data-act="kreset-all">Reset all games</button></div>
       <p class="note">Reset clears a game's mastery and answer history and starts it again at the level you pick, back on Automatic. Stickers and stars stay. Games without that level start at their highest level.</p>
-      <p class="note">A skill counts as mastered at 85% first-try over its last 30 items, with at least 20 items in at least 2 sessions. When every skill in a level is mastered the next level opens by itself and she is cheered on. Levels never move down on their own; use the setting here to move her. Earlier play carries over.</p></div>`;
+      <p class="note">A skill counts as mastered when enough of its last 30 questions were right on the first try, with no hint and no wrong tap first (the numbers are under "Mastery rule" below). A question answered after a hint is practice: it counts neither for nor against. When every skill in a level is mastered the next level opens by itself with a cheer. Levels never move down on their own; use the setting here to change the level. Earlier play carries over.</p></div>`;
   }
   $app.addEventListener('change', e => {
     const t = e.target; if (!t.dataset || !t.dataset.kgame) return;
@@ -363,7 +440,7 @@
     return P;
   }
   const api = {
-    get K() { return K; }, el, say, sfx, setCap, setMood, pulse, right, wrong, nextHint, log, addStar, armIdle, clearIdle, prompt, pointAt, draw,
+    get K() { return K; }, el, say, sfx, setCap, setMood, pulse, right, wrong, nextHint, log, addStar, earned, armIdle, clearIdle, prompt, pointAt, draw, sayItem,
     burst: x => app().burst(x), shuffle, pick, rnd, esc, UI, live, cardHTML, numParts, moneyParts,
     cards: it => `<div class="cards">${it.cards.map(c => cardHTML(c)).join('')}</div>`,
     defaultTap: id => { const it = K.item, c = it.cards.find(x => String(x.id) === String(id)), e = el(id); if (!c || !e || e.classList.contains('gone')) return; if (c.ok) right(e, it.right(c)); else wrong(e, it.wrong(c), { pic: String(id) }); },
@@ -371,7 +448,7 @@
   LG.kit = {
     register(g) { GAMES[g.id] = g; },
     has: id => !!GAMES[id], open, start, stop, render() { if (K && K.item) draw(); },
-    numParts, moneyParts, resetGame, stats, mastered, kUnlocked, gp, items, api, games: GAMES, parentCard, LV, LVN, LVC, levelChoices, unlockedLevels, recLevel, levelMastered, skillMastered, skillStat, skillsOf, checkUnlock, planSkills, hasLevel,
+    numParts, moneyParts, sayItem, resetGame, stats, mastered, kUnlocked, gp, items, api, games: GAMES, parentCard, LV, LVN, LVC, levelChoices, unlockedLevels, recLevel, levelMastered, skillMastered, skillStat, skillsOf, checkUnlock, planSkills, hasLevel,
     get state() { return K; },
   };
 })(window.LG = window.LG || {});

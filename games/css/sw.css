@@ -1,0 +1,20 @@
+/* sw: styles added with the December 2026 fixes. */
+/* The squares carry no numbers: they are asked in random order, so a number would only be a false path. */
+.k-sw .sw-n { display: none; }
+/* A hopped square keeps its word and stays a choice: footprints and a soft tint of its own colour, never greyed out. */
+.k-sw .sw-sq.hopped { border-style: solid; background: #f6faf0; background: color-mix(in srgb, var(--sc) 14%, #fff); }
+.k-sw .sw-sq.hopped .word { color: #3a2f5b; }
+/* The marker flies in once, on the first question, and then just sits on its square. */
+.k-sw .sw-marker { animation: none; }
+.k-sw .sw-marker.toss { animation: sw-toss .7s ease-out both; }
+/* Read-aloud questions (a grown-up confirms): the square shown big. */
+.k-sw .sw-stim .sw-read { display: inline-block; background: #fff; border: .9vmin dashed var(--sc, #4d96ff); border-radius: 3vmin; padding: 2vmin 6vmin; line-height: 1.15; max-width: 94%; }
+.k-sw .sw-stim.k-p, .k-sw .sw-stim.k-s { font-size: clamp(1.7rem, 6.5vw, 4.2rem); }
+/* Landscape: plain rows of equal squares. The old hopscotch outline made four of the squares tall and thin, which left the words
+   too small to read; with no numbered path any more, the outline no longer means anything. */
+@media (orientation: landscape) {
+  .k-sw .sw-hop.sw6 { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); grid-template-areas: none; }
+  .k-sw .sw-hop.sw8 { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); grid-template-areas: none; }
+  .k-sw .sw-hop:is(.sw6, .sw8) .sw-sq { grid-area: auto; }
+  .k-sw:not(.sw-long) .sw-hop:is(.sw6, .sw8) .sw-sq .word { font-size: min(46cqh, 34cqw); }
+}

@@ -1,0 +1,110 @@
+/* snk: styles added with the December 2026 fixes. */
+
+/* ---------- five-frame / ten-frame boxes (the bag, the checked bag, framed plates) ---------- */
+.snk-frames { --cell: max(26px, 4.6vmin); display: flex; align-items: center; gap: calc(var(--cell) * .3); }
+.snk-fr { display: grid; grid-template-columns: repeat(5, var(--cell)); border: max(2px, .35vmin) solid #3a2f5b; border-radius: .9vmin; background: #fff; overflow: hidden; flex: none; }
+.snk-fr i, .snk-spill i { box-sizing: border-box; display: block; position: relative; width: var(--cell); height: var(--cell); padding: calc(var(--cell) * .08); font-style: normal; }
+.snk-fr i { border: max(1px, .16vmin) solid #b8b3cf; }
+.snk-fr i svg, .snk-spill i svg { display: block; width: 100%; height: 100%; }
+.snk-fr i.new svg, .snk-spill i.new svg { animation: pop .35s; }
+/* snacks that do not fit the frame sit outside it */
+.snk-spill { display: flex; flex-wrap: wrap; max-width: calc(var(--cell) * 2 + 1vmin); padding: .2vmin; border: max(2px, .35vmin) dashed #ff9f43; border-radius: 1vmin; flex: none; }
+/* counting numbers on the snacks (hint step 2 on a bag, step 3 elsewhere) */
+.snk-fr i.on::after, .snk-spill i.on::after, .snk-lineup i::after, .snk-strip i.h::after { display: none; content: attr(data-n); position: absolute; right: 0; bottom: 0; min-width: 1.25em; padding: 0 .15em; box-sizing: border-box; border-radius: 99px; background: #2f6fd6; color: #fff; font-size: calc(var(--cell) * .36); font-weight: 800; line-height: 1.25; text-align: center; }
+.snk-h2 .snk-bag i.on::after, .snk-h2 .snk-chkbag i.on::after, .snk-h3 .snk-fr i.on::after, .snk-h3 .snk-lineup i::after, .snk-h3 .snk-strip i.h::after { display: block; }
+
+/* ---------- the bag on the bar ---------- */
+.snk-bag .snk-frames.c5 { --cell: max(34px, min(7vmin, 5.2vw)); }
+.snk-bag .snk-frames.c10 { --cell: max(30px, min(6vmin, 4.5vw)); }
+.snk-bag .snk-frames.c20 { --cell: max(21px, min(4.3vmin, 3.2vw)); }
+.k-snk .snk-bag:has(.snk-frames) { padding: 1.2vmin 2vmin; min-width: 0; }
+.k-snk .snk-bag:has(.snk-frames) .snk-bagart { width: max(44px, 8vmin); height: max(44px, 8vmin); }
+.k-snk .snk-bar:has(.snk-frames) { gap: 2.4vmin; }
+.snk-bag.glow { animation: wiggle .8s ease-in-out infinite; box-shadow: 0 0 0 1.2vmin rgba(255,217,61,.75), 0 0 4vmin rgba(255,200,40,.9); }
+.snk-bag.arrow::after { content: ''; position: absolute; top: -3.4vmin; left: 50%; margin-left: -2.2vmin; border: 2.2vmin solid transparent; border-top: 3vmin solid #ff9f43; border-bottom: 0; animation: nudge .7s ease-in-out infinite; }
+.k-snk .snk-snack.used { opacity: .28; }
+
+/* ---------- the order: numeral, the snack, dots ---------- */
+.k-snk .snk-osub { display: flex; align-items: center; justify-content: center; gap: .8vmin; }
+.k-snk .snk-osn { display: block; flex: none; width: max(26px, 4.4vmin); height: max(26px, 4.4vmin); font-style: normal; }
+.k-snk .snk-order .snk-osub .dots-art { width: max(70px, 12vmin); height: max(32px, 5.4vmin); }
+/* a smaller customer leaves room for the numeral, the snack and the dots */
+.k-snk.snk6 .k-q .snk-who, .k-snk.snk12 .k-q .snk-who, .k-snk.snk20 .k-q .snk-who, .k-snk.snk-check .k-q .snk-who, .k-snk.snk-hide .k-q .snk-who { width: min(13vmin, 17vh); height: min(13vmin, 17vh); }
+.snk-dots { display: block; height: max(26px, 4.6vmin); width: auto; max-width: 100%; }
+
+/* ---------- Kindergarten "is the bag right?": the bag (two ten-frames) above the yes / no cards ---------- */
+.k-snk .snk-chk, .k-snk .snk-cmpb, .k-snk .snk-hideb { display: grid; grid-template-rows: auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); gap: 2vmin; min-height: 0; min-width: 0; }
+.k-snk .snk-chk > .cards, .k-snk .snk-cmpb > .cards, .k-snk .snk-hideb > .cards { grid-row: 2; }
+.k-snk .snk-cmpb { gap: 0; } .k-snk.snk-h2 .snk-cmpb { gap: 1.6vmin; }
+.k-snk .snk-chkbag, .k-snk .snk-scene, .k-snk .snk-lineup { justify-self: center; max-width: 100%; box-sizing: border-box; background: #fff; border-radius: 3.4vmin; padding: 1.4vmin 2.6vmin; box-shadow: var(--shadow); }
+.k-snk .snk-chkbag { display: flex; align-items: center; justify-content: center; gap: 2vmin; }
+.k-snk .snk-chkbag .snk-bagart { width: max(60px, 10vmin); height: max(60px, 10vmin); }
+.k-snk .snk-chkbag .snk-frames { --cell: max(28px, 5vmin); }
+.game.k-snk .snk-chk .cards { grid-template-rows: minmax(0, min(44vh, 100%)); }
+.k-snk.snk-check .snk-order .qbig { font-size: max(48px, 11vmin); }
+
+/* ---------- who has more: plates on the cards, the line-up above them ---------- */
+.game.k-snk .snk-cmpb .cards { grid-template-rows: minmax(0, min(56vh, 100%)); }
+.k-snk .card.snk-plc .pic, .k-snk .card.snk-samec .pic { width: 94cqw; height: 92cqh; }
+.snk-pc { display: grid; grid-template-rows: 28% 72%; width: 100%; height: 100%; justify-items: center; align-items: center; }
+.snk-pcw { display: block; height: 100%; aspect-ratio: 1 / 1; }
+.snk-plate { display: block; width: 100%; height: 100%; }
+.snk-sameic, .snk-ask { display: block; width: 100%; height: auto; }
+.k-snk .card.snk-samec .pic { display: flex; align-items: center; justify-content: center; padding: 0 6cqw; box-sizing: border-box; }
+.k-snk .k-q .snk-ask { width: min(26vmin, 22vw); }
+.k-snk .snk-lineup { display: none; flex-direction: column; gap: .8vmin; --cell: max(34px, min(7vmin, 6vw)); }
+.k-snk.lvl-K .snk-lineup { --cell: max(24px, min(4.6vmin, 3.9vw)); }
+.k-snk.snk-h2 .snk-lineup { display: flex; }
+.snk-lineup .lrow { display: flex; align-items: center; }
+.snk-lineup .lw { display: block; flex: none; width: calc(var(--cell) * 1.25); height: calc(var(--cell) * 1.25); margin-right: 1.4vmin; }
+.snk-lineup i { box-sizing: border-box; position: relative; display: block; flex: none; width: var(--cell); height: var(--cell); padding: calc(var(--cell) * .07); border: max(1px, .16vmin) solid #b8b3cf; font-style: normal; }
+.snk-lineup i svg { display: block; width: 100%; height: 100%; }
+.snk-lineup .ln { display: none; flex: none; margin-left: 1.6vmin; min-width: 1.2em; font-size: calc(var(--cell) * .95); line-height: 1; color: #2f6fd6; }
+.snk-h3 .snk-lineup .ln { display: block; }
+
+/* ---------- numeral and quantity: loose plates, five-frames at hint step 2, ten-frame plates at Kindergarten ---------- */
+.snk-pm { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
+.snk-pm .loose { display: block; width: 100%; height: 100%; }
+.snk-pm .framed { display: none; }
+.snk-h2 .snk-pm .loose { display: none; }
+.snk-h2 .snk-pm .framed { display: block; }
+/* on the tall cards the frame stands upright (it still fills in order: one column of five, then the next), so the snacks are big enough to count */
+.card .snk-pm .snk-frames { --cell: min(16cqh, 38cqw); justify-content: center; }
+.card .snk-pm .snk-fr { grid-template-columns: none; grid-auto-flow: column; grid-template-rows: repeat(5, var(--cell)); grid-auto-columns: var(--cell); }
+.k-snk .k-q .snk-tp { display: block; width: min(28vmin, 24vw); }
+.k-snk .k-q .snk-tp .loose { aspect-ratio: 200 / 140; height: auto; }
+.k-snk .k-q .snk-tp .snk-frames { --cell: max(26px, min(5.2vmin, 4.4vw)); justify-content: center; }
+/* five and some more: the top row of a ten-frame is tinted at hint step 2 */
+.snk-h2 .snk-pm.ten .snk-fr i:nth-child(-n+5) { background: #fff3c4; }
+
+/* ---------- how many are hiding ---------- */
+.k-snk .snk-scene { display: flex; align-items: center; justify-content: center; gap: 3vmin; --cell: max(34px, 6.2vmin); }
+.game.k-snk .snk-hideb .cards { grid-template-rows: minmax(0, min(48vh, 100%)); }
+.snk-strip { display: grid; grid-template-columns: repeat(5, var(--cell)); }
+.snk-strip i { box-sizing: border-box; position: relative; display: block; width: var(--cell); height: var(--cell); padding: calc(var(--cell) * .07); border: max(2px, .3vmin) solid transparent; font-style: normal; }
+.snk-strip i svg { display: block; width: 100%; height: 100%; }
+/* the hidden ones are gone unless the little "into the bag" animation is running (so reduced motion still hides them) */
+.snk-strip i.h svg { opacity: 0; animation: snk-hide .8s ease-in backwards; animation-delay: calc(1.6s + var(--j) * .3s); }
+@keyframes snk-hide { from { opacity: 1; transform: none; } to { opacity: 0; transform: translate(70%, 10%) scale(.4); } }
+.snk-h2 .snk-strip i { border-color: #8f89ad; }
+.snk-h2 .snk-strip i.h { border-style: dashed; background: #fff8dc; }
+.snk-h3 .snk-strip i.h svg { animation: none; opacity: .6; }
+.snk-hbag { position: relative; display: block; flex: none; width: max(84px, 15vmin); height: max(84px, 15vmin); }
+.snk-hbag b { position: absolute; left: 50%; top: 60%; transform: translate(-50%, -50%); font-size: max(32px, 6.4vmin); line-height: 1; color: #fff; text-shadow: 0 0 .8vmin #5b3a1d, 0 0 .8vmin #5b3a1d; }
+.k-snk.snk-hide .card .num .dots-art { width: 76cqw; height: 28cqh; }
+
+/* ---------- 3rd grade sharing: the whole pile, in rows of ten (five and five) ---------- */
+.snk-share .pile { flex-direction: column; gap: .6vmin; }
+.snk-tens { display: flex; flex-direction: column; gap: .3vmin; }
+.snk-tens .trow { display: flex; flex-wrap: nowrap; }
+.snk-tens i { display: block; width: max(13px, 2.3vmin); height: max(13px, 2.3vmin); }
+.snk-tens i:nth-child(5) { margin-right: 1vmin; }
+.snk-tens svg { display: block; width: 100%; height: 100%; }
+/* Narrow portrait screens (a phone): the board is never wider than the screen, the tray of 20 keeps all four of its rows
+   (a later landscape rule used to leave rows three and four a few pixels tall), and the two ten-frames may sit one above the other. */
+.k-snk .snk-board { grid-template-columns: minmax(0, 1fr); }
+@media (orientation: portrait) {
+  .k-snk.snk20 .snk-tray { grid-template-rows: repeat(4, minmax(0, 22vmin)); }
+  .k-snk .snk-bag { flex-wrap: wrap; }
+  .k-snk .snk-frames.c20 { flex-wrap: wrap; min-width: 0; }
+}

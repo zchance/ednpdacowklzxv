@@ -89,8 +89,19 @@ Ollie names a sound; tap the pictures (from 1st Grade, the words) that start wit
 With "a grown-up is playing along" on, each round has one thing to say instead of tap, after the second hunt. The two kinds take turns. In one, Ollie shows a picture and asks for its first (or last) sound; the grown-up taps the tick or the round arrow. The arrow is a miss and walks the three hint steps: the question again, the word stretched, then Ollie says the sound for her to echo. From 1st Grade she reads a word aloud instead. In the other, a real-world hunt, she finds something nearby that starts with the sound; the tick gives a star, the arrow skips it, and nothing is scored.
 
 <!-- kit-games -->
-## Ollie's Trail (js/trail.js)
-A wide tile at the top of the hub opens a map of stepping stones. Two trails, picked with the tabs at the top: **Little Steps** (24 steps for Beginner and Kindergarten, in four lands: Counting Corner, Compare Cove, Pattern Pond, Shape Garden) and **Math Trail** (36 weeks of 1st grade, in four lands of nine: Number Meadow, Twenty Woods, Hundred Hills, Clock Tower Town). The suggested pace is 3 to 5 steps a week.
+## Ollie's Adventure Map (js/trail.js, js/aq.js, js/map/)
+A wide tile at the top of the hub opens a painted map with seven places. Tapping a place opens its trail of stepping stones; the button at the top goes back to the map. Places that are not built yet are grey and say "coming soon".
+
+- **The math trails** (Little Steps, Math Trail) are described below.
+- **Feelings & Friends** (12 steps in three lands, ages 3 to 6): naming six feelings from faces, then from what happened and from body clues; calming down, comforting a friend, asking a grown-up for help; sharing, kind or unkind, saying sorry.
+- **Words & Letters, Discover the World, Art & Music, Healthy & Safe**: not built yet.
+
+A trail other than the math ones stands on its own. It has its own game in `js/map/<trail>.js` (played only from the map: no hub tile, not in the warm-up check), made from the two question kinds in `js/aq.js`: *pick* ("Who looks happy?": tap one of two to four pictures) and *scene* (a big picture of what happened, then picture answers with a word under each). Feelings that are fair answers to the same picture (surprised and happy, sad and angry...) are never offered together. Hints, stars and reports work as in every other game.
+
+**Painted pictures.** The map, the lesson cards and every answer picture are paintings in `img/map/<id>.webp` (about 2 MB for the first trail). They are made on the owner's PC: the words for each picture are in `tools/map-art/<trail>.json`, `tools/map-art/render.py` paints them, `tools/map-art/sheet.py` lays them out to be checked by eye (rule QA-3 in `QA_LEDGER.md`: about a third of a first batch fails and is painted again), and `tools/map-art/build.py` shrinks the checked ones into the app. The service worker keeps each picture after it is first shown (cache `pip-img-v1`), like the sound clips. Before a picture is built in, a checker who did not choose it opens it alone at full size and goes down the QA-3 list in `QA_LEDGER.md` (whole bodies, things resting on something, sensible sizes, nameable objects, no scribbles).
+
+### The math trails
+Two trails: **Little Steps** (24 steps for Beginner and Kindergarten, in four lands: Counting Corner, Compare Cove, Pattern Pond, Shape Garden) and **Math Trail** (36 weeks of 1st grade, in four lands of nine: Number Meadow, Twenty Woods, Hundred Hills, Clock Tower Town). The suggested pace is 3 to 5 steps a week.
 
 Every step is a short lesson built the same way:
 - **The idea first.** The lesson card shows one picture (a ten frame, a number bond, a bar model, a number line, a clock...) and Ollie explains the idea in one or two sentences.

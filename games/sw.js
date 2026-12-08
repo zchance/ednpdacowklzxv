@@ -4,13 +4,14 @@
    version bump downloaded all 37 MB again. Clips now live in their own long-lived cache. The page fills it in the
    background a few clips at a time (js/app.js, "offline sounds"), and it can pick up where it left off.
    Bump VERSION when you change shell files. Bump AUDIO only if you re-record clips under the same file names. */
-const VERSION = 'pip-v42';
+const VERSION = 'pip-v43';
 const AUDIO = 'pip-audio-v1';
-const SHELL = ['./', 'index.html', 'fonts/KidReader-Bold.woff2', 'fonts/KidReader-Regular.woff2', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/icon.svg', 'js/app.js', 'js/art-more.js', 'js/art-spec.js', 'js/art.js', 'js/audio.js', 'js/audiopack-games.js', 'js/audiopack.js', 'audio/lead_silence.mp3', 'js/data.js', 'js/games/cd.js', 'js/games/nn.js', 'js/trail.js', 'js/games/mt.js', 'js/games/nlr.js', 'js/games/rt.js', 'js/games/snk.js', 'js/games/spy.js', 'js/games/ss.js', 'js/games/sw.js', 'js/games/wb.js', 'js/kit.js', 'js/report.js', 'js/stickers.js', 'js/store.js', 'manifest.json', 'styles-games.css', 'styles.css', 'css/rt.css', 'css/wb.css', 'css/sw.css', 'css/ss.css', 'css/snk.css', 'css/nlr.css', 'css/mt.css', 'css/cd.css', 'css/spy.css', 'css/nn.css', 'css/trail.css'];
+const IMG = 'pip-img-v1';   // the Adventure Map's painted pictures: kept like the clips, fetched when first shown
+const SHELL = ['./', 'index.html', 'fonts/KidReader-Bold.woff2', 'fonts/KidReader-Regular.woff2', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/icon.svg', 'js/app.js', 'js/art-more.js', 'js/art-spec.js', 'js/art.js', 'js/audio.js', 'js/audiopack-games.js', 'js/audiopack.js', 'audio/lead_silence.mp3', 'js/data.js', 'js/games/cd.js', 'js/games/nn.js', 'js/aq.js', 'js/map/pics.js', 'js/map/feel.js', 'js/trail.js', 'js/games/mt.js', 'js/games/nlr.js', 'js/games/rt.js', 'js/games/snk.js', 'js/games/spy.js', 'js/games/ss.js', 'js/games/sw.js', 'js/games/wb.js', 'js/kit.js', 'js/report.js', 'js/stickers.js', 'js/store.js', 'manifest.json', 'styles-games.css', 'styles.css', 'css/rt.css', 'css/wb.css', 'css/sw.css', 'css/ss.css', 'css/snk.css', 'css/nlr.css', 'css/mt.css', 'css/cd.css', 'css/spy.css', 'css/nn.css', 'css/trail.css', 'css/aq.css'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
-    const keys = await caches.keys(), old = keys.filter(k => k !== VERSION && k !== AUDIO);
+    const keys = await caches.keys(), old = keys.filter(k => k !== VERSION && k !== AUDIO && k !== IMG);
     /* Clips an earlier version already downloaded are moved across, not fetched again. */
     const audio = await caches.open(AUDIO);
     for (const k of old) {
@@ -24,9 +25,10 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request; const url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== location.origin) return;   // never touch other sites
-  if (/\/audio\/[^/]+\.mp3$/.test(url.pathname)) {
-    /* Clips never change under the same name: serve the saved copy and do not ask the network again. */
-    e.respondWith(caches.open(AUDIO).then(async cache => {
+  const clip = /\/audio\/[^/]+\.mp3$/.test(url.pathname), paint = /\/img\/map\/[^/]+\.webp$/.test(url.pathname);
+  if (clip || paint) {
+    /* Clips and pictures never change under the same name: serve the saved copy and do not ask the network again. */
+    e.respondWith(caches.open(clip ? AUDIO : IMG).then(async cache => {
       const hit = await cache.match(url.pathname, { ignoreSearch: true }); if (hit) return hit;
       try { const r = await fetch(req); if (r && r.status === 200 && !req.headers.has('range')) cache.put(url.pathname, r.clone()).catch(() => {}); return r; } catch (err) { return Response.error(); }
     }));

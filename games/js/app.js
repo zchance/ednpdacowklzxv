@@ -87,7 +87,7 @@
   /* ------------------------------ hub ------------------------------ */
   function rHub() {
     const p = S.current(); if (!p) return nav('profiles', false);
-    const tiles = `<button class="tile trail-tile" data-act="tr-open" style="--a:#ffb800;--b:#e07a00" aria-label="Ollie's Trail"><span class="t-art">${art.icon('trail')}</span><span class="t-label">Ollie's Trail</span></button>` + D.GAMES.filter(g => g.hub !== false).map(g => `<button class="tile ${g.play ? 'play' : 'locked'}" data-act="tile" data-id="${g.id}" style="--a:${g.a};--b:${g.b}" aria-label="${esc(g.name)}">
+    const tiles = `<button class="tile trail-tile" data-act="tr-open" style="--a:#ffb800;--b:#e07a00" aria-label="Ollie's Adventure Map"><span class="t-art">${art.icon('trail')}</span><span class="t-label">Ollie's Adventure Map</span></button>` + D.GAMES.filter(g => g.hub !== false).map(g => `<button class="tile ${g.play ? 'play' : 'locked'}" data-act="tile" data-id="${g.id}" style="--a:${g.a};--b:${g.b}" aria-label="${esc(g.name)}">
         <span class="t-art">${art.icon(g.id)}</span><span class="t-label">${esc(g.name)}</span>
         ${g.play ? '' : `<span class="t-lock">${UI.lock}</span><span class="t-soon">Soon</span>`}</button>`).join('');
     $app.innerHTML = `<section class="hub">
@@ -938,7 +938,15 @@
       };
       await Promise.all([worker(), worker(), worker()]);
     } catch (e) { console.warn('[offline sounds]', e); }
-    OFF.running = false; OFF.done = true; showOffline();
+    OFF.running = false; OFF.done = true; showOffline(); fillPics();
+  }
+  /* The Adventure Map's painted pictures (listed in js/map/pics.js) are saved the same way, after the sounds, so the map works offline too. */
+  async function fillPics() {
+    if (!OFF.ok || !LG.mapPics || !navigator.onLine) return;
+    try { const cache = await caches.open('pip-img-v1'), have = new Set((await cache.keys()).map(r => new URL(r.url).pathname));
+      for (const id of LG.mapPics) { const u = new URL(`img/map/${id}.webp`, location.href).pathname; if (have.has(u)) continue;
+        try { const r = await fetch(u, { cache: 'no-cache' }); if (r.status === 200) await cache.put(u, r); } catch (e) { return; } }
+    } catch (e) { console.warn('[offline pictures]', e); }
   }
   if (OFF.ok) { setTimeout(() => fillAudio(false), 4000); window.addEventListener('online', () => fillAudio(false)); }
   /* Another tab or the installed app saved (js/store.js): redraw the calm screens so they show the same progress. A game in play is left alone. */

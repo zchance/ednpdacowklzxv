@@ -1,0 +1,29 @@
+/* Adventure Map questions (js/aq.js): painted picture cards */
+.game.aq .card .pic { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1cqh; width: 100%; height: 100%; }
+.aq-img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: cover; border-radius: 2.4vmin; pointer-events: none; user-select: none; }
+.card.aq-card { padding: 1.2vmin; overflow: hidden; }
+.card.aq-card .aq-img { flex: 1 1 0; }
+.aq-word { font-size: min(9cqw, 11cqh); font-weight: 700; color: var(--ink); line-height: 1.1; pointer-events: none; }
+.aq-phrase { font-size: min(10cqw, 14cqh); font-weight: 700; color: var(--ink); line-height: 1.2; text-align: center; padding: 0 4cqw; pointer-events: none; }
+.kit .k-q .aq-ask { font-size: max(48px, 12vmin); font-weight: 700; line-height: 1; color: #ff6fa8; }
+.aq-board { display: grid; grid-template-rows: minmax(0, 1.15fr) minmax(0, 1fr); gap: 2vmin; min-height: 0; }
+.aq-board .cards { min-height: 0; grid-template-rows: minmax(0, 1fr); }
+.aq-stage { display: flex; align-items: center; justify-content: center; min-height: 0; background: rgba(255,255,255,.92); border-radius: 3vmin; padding: 1.2vmin; box-shadow: var(--shadow); }
+.aq-stage .aq-img { width: auto; max-width: 100%; height: 100%; object-fit: contain; }
+.aq-stage.aq-look { animation: pulse 1.2s ease-in-out 2; }
+/* the question is spoken and shown in words, so the "hear it again" button is just the speaker (more room for the pictures) */
+.game.aq .k-target .k-q { display: none; }
+.game.aq .k-target { padding: 1.6vmin 2.4vmin; }
+/* a card with a word: the picture on top, the word under it, the speaker in the top corner so it never covers the word */
+.card.aq-card .hear { top: 2.4cqh; bottom: auto; }
+.card.aq-card .aq-word { font-size: min(13cqw, 15cqh); flex: none; }
+.card.aq-card.aq-say .hear { top: auto; bottom: 2.4cqh; }
+@media (orientation: portrait) { .game.aq .g-target .pip { width: 16vmin; height: 16vmin; } }
+/* the whole picture always shows (a cropped picture can lose the part that answers the question) */
+.card.aq-card .aq-img { object-fit: contain; }
+/* wide screens: picture questions sit two by two, so each picture keeps its shape and stays big */
+@media (orientation: landscape) {
+  .game.aq:not(.aq-scene) .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); }
+  .game.aq.n2:not(.aq-scene) .cards { grid-template-rows: minmax(0, 1fr); }
+  .game.aq.n3:not(.aq-scene) .card:last-child { grid-column: 1 / -1; justify-self: center; width: calc(50% - 1vmin); }
+}

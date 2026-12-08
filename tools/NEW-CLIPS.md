@@ -315,3 +315,12 @@ One lesson line per step (`new_tr_ls_1` to `_24`, `new_tr_mt_1` to `_36`) plus t
 | `new_tr_mt_34` | Paying with coins! Count the coins, the biggest value first. |
 | `new_tr_mt_35` | Bar models: how many more! Put two bars side by side. The part that sticks out tells how many more. |
 | `new_tr_mt_36` | Big review! You finished the whole trail! Let's play a little bit of everything. |
+
+# Lines added on 2026-12-08 (later): Ollie's Adventure Map and Feelings & Friends (not recorded yet)
+
+87 lines are spoken by the device voice until they are recorded in the same voice and added to the pack (about 720 Artlist credits at the current rate):
+
+- 4 map lines in `tools/new-clips/trail.json`: `new_tr_maptitle`, `new_tr_where`, `new_tr_soon`, `new_tr_alldone2`.
+- 83 lines in `tools/new-clips/feel.json`: 71 question, clue and answer lines (`new_am_feel_*`) and the 12 lesson cards (`new_tr_feel_1` to `new_tr_feel_12`).
+
+`node tools/map-clips.js` rewrites both lists from the code and prints what is still not recorded. `new_tr_title` ("Ollie's Trail!") is no longer used and was removed from the pack.

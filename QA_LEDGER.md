@@ -30,8 +30,35 @@ Nothing has regressed yet.
 - regressed: 0
 - status: active
 
+### QA-3: every painted picture is looked at before it goes into the app
+- flagged: 2026-12-08. "Be sure to carefully qa the images". Flagged again the same day after pictures passed on small contact sheets were wrong: "what is happening with the car in s_broken?", "one of the owls in L2 is floating?", "the child in L7 has two bodies and one head", "most of the car images are odd in some way", "is the dog in s_dog supposed to be 5 feet tall sitting down?", "the child in s_present has no body", "l8, police man has 3 legs", "c_draw, child is not sitting on the chair, he is sitting on air".
+- rule: The Adventure Map's painted pictures (`games/img/map/`) are machine-made, so each one is checked on its own at full size before it is built into the app, and again on the real question screen. A contact sheet is only for choosing between tries, never for passing a picture. A picture passes only if all of these hold:
+  1. It shows what Ollie says about it: the right feeling, the right action, the right number of people, and the person the line names (he or she) doing it.
+  2. The right answer is clearly right and no wrong answer could fairly be right too (a "surprised" picture must not also read as scared or happy; an "unkind" picture must show the unkind act).
+  3. No letters, numbers, signature, scribble or watermark anywhere in it (look in every corner).
+  4. Every body is whole and its own: one head, one body, two arms, two legs, counted limb by limb and followed back to the body; no hand with six fingers; no sleeve or leg that ends with nothing; no head without a body; no two children run together.
+  5. Everything rests on something: whoever sits is on the seat, whoever stands has feet on the ground, and nothing hangs in the air unless it is meant to (a balloon, a thrown toy).
+  6. Sizes make sense next to each other (a dog is smaller than the child, a frog is tiny).
+  7. Every object can be named and is drawn whole (no melted or mixed-up toys, no stray extra things). If the painter cannot draw a thing cleanly after two rounds, change the scene, as with the broken toy car, which became a ripped drawing.
+  8. Faces are right (two matching eyes, ordinary teeth, no fangs) and nothing in it would frighten a small child.
+  9. Grown-ups look like grown-ups and children like children where the question depends on it.
+  Exception, decided by the owner on 2026-12-08: the home map (`map_home`) keeps its odd details (a little aeroplane and a log on the beach, a sailing boat, busy corners). "all of the issues you found with map A are what make it the most interesting and mysterious. Go with A. It is an adventure map after all." Do not clean or replace it for those; items 3 and 8 still apply to it.
+- root cause: the picture maker often ignores part of the request and gets bodies and objects wrong, most of all when two or more people touch or a hand is in view. The first check was done on small sheets by the one who made the pictures, and it missed these.
+- verify:
+  1. Paint six tries of each picture (`tools/map-art/render.py ... --cand`) and choose the best two on a close sheet (`SHEET_COLS=3 SHEET_N=6` with `tools/map-art/sheet.py`).
+  2. Have a separate checker, who did not choose them, open each chosen picture on its own at full size and go down the list above, counting limbs and fingers and enlarging anything doubtful. Only a picture that checker passes goes into the app. Prefer scenes with few people and with hands out of view.
+  3. `node tools/t-map.js` must exit 0: every picture a question can show exists, and near-identical feelings are never offered together.
+  4. Play at least one question of each skill in the browser and look at the pictures at their real size.
+- baseline: `tools/qa-evidence/QA-3-2026-12-08-pictures-01.jpg` to `-16.jpg` (all 93 pictures as built into the app after the second check; sheets are a record, not the check itself). Not yet confirmed by the user. The first sheets of 2026-12-08 were withdrawn: they included the pictures the user rejected.
+- category: correctness (picture must match what is being taught)
+- regressed: 1 (2026-12-08: eight pictures the user caught after a pass)
+- status: active
+
 ## Gate log
 
-| Date | Change | QA-1 | QA-2 |
-|---|---|---|---|
-| 2026-12-07 | Two-layer "in" drawing; shut box for "on" | pass: `tools/qa-evidence/QA-1-2026-12-07-t-ss.log` (936 checked, controls fail as they should), the five "after" screenshots, each looked at; all 12 test files exit 0 | pass: owl on the profile screen and question screen in `tools/qa-evidence/QA-1-2026-12-07-after-real-question.jpg` |
+| Date | Change | QA-1 | QA-2 | QA-3 |
+|---|---|---|---|---|
+| 2026-12-07 | Two-layer "in" drawing; shut box for "on" | pass: `tools/qa-evidence/QA-1-2026-12-07-t-ss.log` (936 checked, controls fail as they should), the five "after" screenshots, each looked at; all 12 test files exit 0 | pass: owl on the profile screen and question screen in `tools/qa-evidence/QA-1-2026-12-07-after-real-question.jpg` | not in use yet |
+| 2026-12-08 | Adventure Map and Feelings & Friends: 93 painted pictures | not touched (`node tools/t-ss.js` exits 0) | pass: owl on the lesson card and question screens | QA-3 pass: 40 of the first 94 pictures were painted again after the first look (stray signatures or letters, the wrong feeling on a face, the unkind act not shown, odd hands or teeth, grown-ups drawn like children); one (helping a friend up) never passed and was dropped; all 93 looked at again on the final sheets; one question of each kind played in the browser; `node tools/t-map.js` exits 0 |
+| 2026-12-08 | Second check of the 93 pictures after the user rejected eight that had passed; 52 painted again | not touched (`node tools/t-ss.js` exits 0) | pass: owl on the lesson card | QA-3 failed on the first pass (regressed +1), then pass: separate checkers opened all pictures one at a time at full size and failed 23 more than the user's eight, with about a dozen doubtful; 52 were painted again (six or eight tries each, some three rounds) and each replacement was passed by a checker that did not choose it; four scenes were changed because the painter could not draw them (broken toy car to a ripped drawing, surprise party to a butterfly on her nose, dog to a dog behind a fence, police officer on the lesson card to a grown-up holding her hand); three were trimmed or touched up to remove a signature or scribble (`s_bench`, `x_baby`, home map chosen clean); passed with a small doubt and worth the user's eye: `k_hugfriend` and `k_ask` (sad but no tears), `n_stomp` (very red nose), `s_butterfly` (butterfly sits on the bridge of the nose), `u_laugh` (finger points beside her), `x_baby` (legs hidden), `c_hug` (three hair tails); map and a lesson card looked at in the browser; all 15 test files exit 0 |
+| 2026-12-08 | Home map put back to the first painting at the owner's choice | not touched | not touched | QA-3: the plain replacement was dropped; the first map is kept with its odd details by the owner's decision (exception written into the rule); it has no letters or signature; `node tools/t-map.js` exits 0 |

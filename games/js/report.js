@@ -49,6 +49,18 @@
 
   /* ---- things to try away from the screen (PROG-007) ---- */
   const OFF = {
+    amf: 'Name feelings together during the day: "You look proud!", "I feel tired." Read a picture book and ask how each person feels and why.',
+    'amf:hs': 'Make happy and sad faces in a mirror together and name them. Point out smiles and tears in picture books.',
+    'amf:as': 'Make angry and scared faces in the mirror. Talk about what made you feel angry or scared once, and what helped.',
+    'amf:st': 'Play "guess my face": make a happy, sad, angry, scared, surprised or tired face and let the child name it, then swap.',
+    'amf:story': 'When something happens (a toy breaks, a friend visits) ask "How do you feel?" and "How would you feel if...?"',
+    'amf:body': 'Notice body clues together: "Your fists are tight, are you feeling angry?" Put a hand on your heart after running and feel it beat.',
+    'amf:calm': 'Practise a calm-down plan when everyone is calm: smell the flower, blow out the candle (slow breaths), hug a teddy, sit in a cosy corner.',
+    'amf:comfort': 'When someone is sad, ask together what would help: a hug, a tissue, a kind word, or finding a grown-up.',
+    'amf:help': 'Name the grown-ups who can help (family, teacher, police officer, doctor). Practise saying your name and asking "Can you help me?"',
+    'amf:share': 'Play a game that needs turns (rolling a ball, building a tower) and say "my turn, your turn". Use a timer for a popular toy.',
+    'amf:kind': 'Catch kind acts and name them: "You shared your crayons, that was kind." Talk about how kind and unkind things make people feel.',
+    'amf:sorry': 'Model saying sorry yourself, then helping fix it: "I am sorry I bumped you. Are you okay?" Practise with toys.',
     nn: 'Count, measure and compare things around the house: how many spoons, which shoe is longer, how many more forks than knives. Say the numbers and write a few of them down together.',
     'nn:find': 'Hunt for numbers on a walk or in the kitchen (clocks, doors, buttons, packets). Say each number you find and hold up that many fingers.',
     'nn:words': 'Write the number words one to ten on cards and match each to a pile of that many buttons. Read each word together, pointing as you say it.',

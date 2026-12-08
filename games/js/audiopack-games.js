@@ -400,7 +400,6 @@
   A.new_tr_mt_8 = 'audio/new_tr_mt_8.mp3';
   A.new_tr_mt_9 = 'audio/new_tr_mt_9.mp3';
   A.new_tr_pick = 'audio/new_tr_pick.mp3';
-  A.new_tr_title = 'audio/new_tr_title.mp3';
   A.new_wb_notword = 'audio/new_wb_notword.mp3';
   A.new_wb_read = 'audio/new_wb_read.mp3';
   A.new_wb_readall = 'audio/new_wb_readall.mp3';

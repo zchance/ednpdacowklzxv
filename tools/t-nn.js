@@ -1,4 +1,4 @@
-/* Number Nook and Ollie's Trail.  Run: node tools/t-nn.js */
+/* Number Nook and the math trails of Ollie's Adventure Map (the other trails: tools/t-map.js).  Run: node tools/t-nn.js */
 const boot = require('./harness'); const assert = require('assert');
 const fs = require('fs'), path = require('path');
 const h = boot(), { LG, S, kit } = h;
@@ -32,7 +32,7 @@ Object.keys(G.newLines).forEach(k => assert.strictEqual(nnJson['new_nn_' + k], G
 const TR = LG.trail.TRAILS; assert.strictEqual(TR.ls.steps.length, 24); assert.strictEqual(TR.mt.steps.length, 36);
 assert.strictEqual(TR.ls.lands.length * TR.ls.per, 24); assert.strictEqual(TR.mt.lands.length * TR.mt.per, 36);
 const trJson = JSON.parse(fs.readFileSync(path.join(__dirname, 'new-clips', 'trail.json'), 'utf8'));
-for (const t of Object.values(TR)) t.steps.forEach(([title, text, pic, stops], i) => {
+for (const t of Object.values(TR).filter(x => x.math)) t.steps.forEach(([title, text, pic, stops], i) => {
   const where = `${t.id} step ${i + 1}`;
   assert.ok(title && text && typeof pic === 'function' && /<svg|<div/.test(pic()), where + ': title, text and picture');
   assert.ok(stops.length >= 1 && stops.length <= 4, where + ': 1 to 4 stops');
@@ -69,6 +69,6 @@ scan(path.join(__dirname, '..', 'games')).concat(['HANDOFF.md', 'CLAUDE.md', 'QA
   assert.strictEqual(info.parts[0].k, 'new_tr_again');
   info = await play('ls', 2, true); assert.strictEqual(T.prog(p).ls[2], 3, 'best stars kept'); assert.strictEqual(T.nextStep(p, 'ls'), 3);
   T.prog(p).open = true; assert.ok(T.isOpen(p, 'mt', 30), 'a grown-up can open every stone');
-  assert.ok(/Ollie's Trail/.test(T.parentCard(p)));
+  assert.ok(/Ollie's Adventure Map/.test(T.parentCard(p))); assert.ok(!/Coming soon/.test(T.parentCard(p)), 'places not built yet are not listed');
   console.log('t-nn: ok');
 })().catch(e => { console.error(e); process.exit(1); });

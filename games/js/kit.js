@@ -137,7 +137,7 @@
     $ov.innerHTML = `<div class="modal"><div class="panel choose">${levelChoices(unlockedLevels(p, id), recLevel(p, id), `data-act="k-level" data-g="${id}"`)}
       <button class="btn round close" data-act="close-modal" aria-label="Close">${UI.x}</button></div></div>`;
   }
-  /* opts (from Ollie's Trail, js/trail.js): { skills: [skill ids to practise, in turn], total: questions in this round, trail: what to report back } */
+  /* opts (from Ollie's Adventure Map, js/trail.js): { skills: [skill ids to practise, in turn], total: questions in this round, trail: what to report back } */
   function start(id, level, opts) {
     const game = GAMES[id], p = S.current(); if (!game || !p) return;
     stop(); opts = opts || {};
@@ -197,7 +197,7 @@
   /* Sound Hunt has its own play loop (js/app.js); for a check it lends the kit one-answer questions. */
   const SHX = { id: 'sh', total: 6, how: [], get skills() { const o = {}; LG.data.SKILLS.forEach(k => (o[k.level] = o[k.level] || []).push({ id: k.id, label: k.label })); return o; }, make: (l, c) => app().shCheckItem(l, c) };
   const gameOf = id => (id === 'sh' ? SHX : GAMES[id]);
-  const checkGames = () => LG.data.GAMES.filter(g => g.play && gameOf(g.id)).map(g => g.id);
+  const checkGames = () => LG.data.GAMES.filter(g => g.play && !g.map && gameOf(g.id)).map(g => g.id);
   const topOf = (p, id) => (id === 'sh' ? LV.reduce((m, l, i) => (p.unlocked[l] ? i : m), 0) : topIdx(p, id));
   function startCheck(ids, startLevel) {
     const p = S.current(), queue = (ids || []).filter(id => gameOf(id)); if (!p || !queue.length) return false;

@@ -1,5 +1,7 @@
-/* Ollie's Trail: a week-by-week math path on top of the games.
-   Two trails: Little Steps (24 steps, Beginner and Kindergarten) and Math Trail (36 weeks, 1st grade), each in four lands.
+/* Ollie's Adventure Map: seven trails, each a path of short lessons. The map opens on a painted picture of all seven places.
+   Math: Little Steps (24 steps, Beginner and Kindergarten) and Math Trail (36 weeks, 1st grade), each in four lands.
+   The other trails (Feelings & Friends so far; Words & Letters, Discover the World, Art & Music and Healthy & Safe to come) are
+   defined in js/map/*.js with their own questions (js/aq.js) and painted pictures (img/map/), never another game's rounds.
    Every step is a short lesson built the same way:
      - Ollie explains one idea with a picture (the lesson card);
      - then two to four short practice rounds, in the order objects -> pictures -> numbers (things to count, then ten frames,
@@ -123,20 +125,34 @@
     ['Bar models: how many more', 'Put two bars side by side. The part that sticks out tells how many more.', () => V.barcmp(8, 5), [['nn', '1', ['bars'], 6, 'p']]],
     ['Big review', 'You finished the whole trail! Let\'s play a little bit of everything.', () => V.review(), [['snk', '1', ['pay'], 3, 'c'], ['cd', '1', ['half'], 3, 'p'], ['nn', '1', ['bars'], 3, 'p'], ['nlr', '1', ['add20'], 3, 'a']]],
   ];
+  const MT = LG.mapTrails || {}, soon = (id, name, col) => ({ id, name, sub: 'Coming soon', icon: 'ic_' + id, col, soon: true, lands: [], per: 1, steps: [] });
+  /* the order of the places on the map; pos = where the place sits on the map picture (percent across, down) */
   const TRAILS = {
-    ls: { id: 'ls', name: 'Little Steps', sub: 'Beginner and Kindergarten', lands: LS_LANDS, per: 6, steps: LS },
-    mt: { id: 'mt', name: 'Math Trail', sub: '1st grade', lands: MT_LANDS, per: 9, steps: MTR },
+    ls: { id: 'ls', name: 'Little Steps', sub: 'Math: Beginner and Kindergarten', icon: 'ic_ls', col: '#ffb020', pos: [14, 30], lands: LS_LANDS, per: 6, steps: LS, math: true },
+    mt: { id: 'mt', name: 'Math Trail', sub: 'Math: 1st grade', icon: 'ic_mt', col: '#b79bff', pos: [36, 20], lands: MT_LANDS, per: 9, steps: MTR, math: true },
+    words: Object.assign(soon('words', 'Words & Letters', '#4d96ff'), { pos: [60, 18] }, MT.words),
+    world: Object.assign(soon('world', 'Discover the World', '#3fc46a'), { pos: [84, 30] }, MT.world),
+    feel: Object.assign(soon('feel', 'Feelings & Friends', '#ff6fa8'), { pos: [22, 70] }, MT.feel),
+    art: Object.assign(soon('art', 'Art & Music', '#ff9f43'), { pos: [50, 62] }, MT.art),
+    safe: Object.assign(soon('safe', 'Healthy & Safe', '#2ec4b6'), { pos: [78, 72] }, MT.safe),
   };
+  Object.values(TRAILS).forEach(t => { if (t.steps.length) t.soon = false; });
+  const pic = p => typeof p === 'function' ? p() : `<img class="tr-img" src="img/map/${p}.webp" alt="" draggable="false">`;
+  const thumb = id => `<img class="tr-thumb" src="img/map/${id}.webp" alt="" draggable="false">`;
+  const unit = t => t.per === 9 ? 'Week' : 'Step';
   const KIND = { c: ['Objects', '#ff9f43'], p: ['Pictures', '#4d96ff'], a: ['Numbers', '#3fc46a'] };
+  const kindOf = (t, k) => (t.kinds && t.kinds[k]) || KIND[k];
   const KIND_ART = {
     c: () => mk('<circle cx="20" cy="30" r="11" fill="#ff5a5f"/><circle cx="46" cy="30" r="11" fill="#ffb020"/><circle cx="33" cy="12" r="11" fill="#3fc46a"/>', '4 0 58 44'),
     p: () => mk('<rect x="4" y="6" width="56" height="30" rx="3" fill="#fff" stroke-width="2.4"/><path d="M15 6v30M26 6v30M37 6v30M48 6v30M4 21h56" stroke-width="1.6"/><circle cx="9.5" cy="13.5" r="4" fill="#ff5a5f"/><circle cx="20.5" cy="13.5" r="4" fill="#ff5a5f"/><circle cx="31.5" cy="13.5" r="4" fill="#ff5a5f"/>', '0 0 64 42'),
     a: () => mk(`${T(32, 30, '3+2', 24)}`, '0 0 64 42'),
   };
 
-  /* ---------- lines (no recording yet: the device voice says them; keys listed in tools/new-clips/trail.json) ---------- */
+  /* ---------- lines (keys new_tr_*, listed in tools/new-clips/trail.json; a line with no clip yet is said by the device voice) ---------- */
   const NEW = {
-    title: "Ollie's Trail!", pick: 'Tap the shining stone to start.', go: "Let's go!", locked: 'Finish the stones before this one first.',
+    maptitle: "Ollie's Adventure Map!", where: 'Where shall we go today? Tap a place on the map.', soon: 'This place is coming soon!',
+    alldone2: 'You finished the whole trail! Well done!',
+    pick: 'Tap the shining stone to start.', go: "Let's go!", locked: 'Finish the stones before this one first.',
     more: 'Great! Now the next part.', done3: 'Step done! Three stars! The next stone is open.', done2: 'Step done! The next stone is open.',
     again: "Good work! Let's practise this step again to open the next stone.", alldone: 'You finished the whole trail! You are a math star!',
   };
@@ -144,24 +160,41 @@
   const intro = (tr, n) => ({ k: `new_tr_${tr}_${n}`, t: TRAILS[tr].steps[n - 1][0] + '! ' + TRAILS[tr].steps[n - 1][1] });
 
   /* ---------- progress ---------- */
-  const prog = p => { p.trail = p.trail || {}; p.trail.ls = p.trail.ls || {}; p.trail.mt = p.trail.mt || {}; return p.trail; };
+  const prog = p => { p.trail = p.trail || {}; Object.keys(TRAILS).forEach(k => { p.trail[k] = p.trail[k] || {}; }); return p.trail; };
   const starsFor = (got, total) => (total && got / total >= 0.8 ? 3 : total && got / total >= 0.5 ? 2 : 1);
   /* the first step that is not passed (2 stars or more); every step before it is open */
   const nextStep = (p, tr) => { const d = prog(p)[tr], n = TRAILS[tr].steps.length; for (let i = 1; i <= n; i++) if (!(d[i] >= 2)) return i; return n; };
   const isOpen = (p, tr, i) => !!prog(p).open || i <= nextStep(p, tr);
-  const trailDone = (p, tr) => TRAILS[tr].steps.every((_, i) => prog(p)[tr][i + 1] >= 2);
-  const defTab = p => { const t = prog(p).tab; if (t) return t; const lv = LG.kit.LV.indexOf(p.startLevel || 'B'); return lv >= 2 || trailDone(p, 'ls') ? 'mt' : 'ls'; };
+  const trailDone = (p, tr) => TRAILS[tr].steps.length > 0 && TRAILS[tr].steps.every((_, i) => prog(p)[tr][i + 1] >= 2);
+  /* the trail on screen, or null for the map itself */
+  const defTab = p => { const t = prog(p).tab; return t && TRAILS[t] && !TRAILS[t].soon ? t : null; };
+  const starsIn = (p, tr) => Object.values(prog(p)[tr]).reduce((s, x) => s + x, 0);
 
   /* ---------- the map ---------- */
   let run = null;   // the step being played: { tr, n, i (stop), got, total }
+  function renderMap(p) {
+    const total = Object.keys(TRAILS).reduce((s, k) => s + starsIn(p, k), 0);
+    $app.innerHTML = `<section class="trail tr-home">
+      <header class="g-top tr-top">
+        <button class="btn round" data-act="home-final" aria-label="Home" style="--c:#4d96ff;--cd:#2f6fd6">${UI().home}</button>
+        <h1 class="tr-h1">Ollie's Adventure Map</h1>
+        <div class="count big-count">${star('#ffd93d')}<b>${total}</b></div>
+      </header>
+      <div class="tr-world"><img class="tr-mapimg" src="img/map/map_home.webp" alt="" draggable="false">
+        ${Object.values(TRAILS).map(t => { const n = t.steps.length, passed = t.steps.filter((_, i) => prog(p)[t.id][i + 1] >= 2).length;
+          return `<button class="tr-place ${t.soon ? 'soon' : ''}" data-act="tr-tab" data-t="${t.id}" style="--x:${t.pos[0]}%;--y:${t.pos[1]}%;--pc:${t.col}" aria-label="${esc(t.name)}${t.soon ? ', coming soon' : `, ${passed} of ${n} steps`}">
+            <span class="tr-pin">${thumb(t.icon)}</span><b>${esc(t.name)}</b>${t.soon ? '<small>Soon</small>' : `<small>${passed} / ${n}</small>`}</button>`; }).join('')}
+      </div></section>`;
+  }
   function render() {
     const p = S.current(); if (!p) return LG.app.nav('profiles', false);
-    const tr = defTab(p), T0 = TRAILS[tr], d = prog(p)[tr], nx = nextStep(p, tr), done = trailDone(p, tr);
+    const tr = defTab(p); if (!tr) return renderMap(p);
+    const T0 = TRAILS[tr], d = prog(p)[tr], nx = nextStep(p, tr), done = trailDone(p, tr);
     const stones = T0.lands.map(([name, col], li) => {
       const ids = Array.from({ length: T0.per }, (_, j) => li * T0.per + j + 1);
       return `<section class="tr-land" style="--lc:${col}"><h2>${esc(name)}</h2><div class="tr-path" style="--per:${T0.per}">${ids.map(i => {
         const st = d[i] || 0, open = isOpen(p, tr, i), now = i === nx && !done;
-        return `<button class="tr-stone ${st >= 2 ? 'done' : ''} ${open ? 'open' : 'locked'} ${now ? 'now' : ''}" data-act="tr-step" data-n="${i}" aria-label="${T0.per === 9 ? 'Week' : 'Step'} ${i}: ${esc(T0.steps[i - 1][0])}${st ? ', ' + st + ' stars' : ''}${open ? '' : ', locked'}">
+        return `<button class="tr-stone ${st >= 2 ? 'done' : ''} ${open ? 'open' : 'locked'} ${now ? 'now' : ''}" data-act="tr-step" data-n="${i}" aria-label="${unit(T0)} ${i}: ${esc(T0.steps[i - 1][0])}${st ? ', ' + st + ' stars' : ''}${open ? '' : ', locked'}">
           <b>${i}</b><span class="tr-st">${[1, 2, 3].map(k => `<i class="${k <= st ? 'on' : ''}">${star(k <= st ? '#ffd93d' : '#ffffff')}</i>`).join('')}</span>
           ${now ? `<span class="tr-ollie">${art.mascot('happy')}</span>` : ''}</button>`;
       }).join('')}</div></section>`;
@@ -170,26 +203,26 @@
     $app.innerHTML = `<section class="trail tr-${tr}">
       <header class="g-top tr-top">
         <button class="btn round" data-act="home-final" aria-label="Home" style="--c:#4d96ff;--cd:#2f6fd6">${UI().home}</button>
-        <div class="tr-tabs" role="tablist">${Object.values(TRAILS).map(t => `<button class="tr-tab ${t.id === tr ? 'on' : ''}" role="tab" aria-selected="${t.id === tr}" data-act="tr-tab" data-t="${t.id}"><b>${esc(t.name)}</b><small>${esc(t.sub)}</small></button>`).join('')}</div>
+        <button class="tr-back" data-act="tr-tab" data-t="" aria-label="Back to the map" style="--pc:${T0.col}"><span class="tr-pin">${thumb(T0.icon)}</span><span><b>${esc(T0.name)}</b><small>${esc(T0.sub)}</small></span></button>
         <div class="count big-count">${star('#ffd93d')}<b>${total}</b></div>
       </header>
       <div class="tr-map">${stones}</div>
-      <button class="btn huge tr-play" data-act="tr-step" data-n="${nx}" style="--c:#ffb800;--cd:#d98f00" aria-label="Play ${T0.per === 9 ? 'week' : 'step'} ${nx}"><svg viewBox="0 0 48 48" class="ui"><path d="M14 8l26 16-26 16z" fill="#fff" stroke-width="0"/></svg><span><b>${done ? 'Play again' : (T0.per === 9 ? 'Week ' : 'Step ') + nx}</b><small>${esc(T0.steps[nx - 1][0])}</small></span></button>
+      <button class="btn huge tr-play" data-act="tr-step" data-n="${nx}" style="--c:#ffb800;--cd:#d98f00" aria-label="Play ${unit(T0).toLowerCase()} ${nx}"><svg viewBox="0 0 48 48" class="ui"><path d="M14 8l26 16-26 16z" fill="#fff" stroke-width="0"/></svg><span><b>${done ? 'Play again' : unit(T0) + ' ' + nx}</b><small>${esc(T0.steps[nx - 1][0])}</small></span></button>
     </section>`;
     const cur = document.querySelector('.tr-stone.now'); if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'center' });
   }
-  function open() { const p = S.current(); if (!p) return; LG.app.nav('trail'); say([line('title'), line(trailDone(p, defTab(p)) ? 'alldone' : 'pick')]); }
+  function open() { const p = S.current(); if (!p) return; LG.app.nav('trail'); const tr = defTab(p); say(tr ? [line('maptitle'), line(trailDone(p, tr) ? (TRAILS[tr].math ? 'alldone' : 'alldone2') : 'pick')] : [line('maptitle'), line('where')]); }
 
   /* ---------- the lesson card ---------- */
   function lesson(tr, n) {
     const p = S.current(), st = TRAILS[tr].steps[n - 1]; if (!st) return;
     if (!isOpen(p, tr, n)) { sfx('soft'); const e = document.querySelector(`.tr-stone[data-n="${n}"]`); if (e) { e.classList.remove('wiggle'); void e.offsetWidth; e.classList.add('wiggle'); } say(line('locked')); return; }
-    const [title, text, pic, stops] = st;
+    const [title, text, pc, stops] = st, T0 = TRAILS[tr];
     $ov.innerHTML = `<div class="modal"><div class="panel tr-lesson" role="dialog" aria-modal="true" aria-label="${esc(title)}">
-      <h2><small>${TRAILS[tr].per === 9 ? 'Week' : 'Step'} ${n}</small>${esc(title)}</h2>
-      <div class="tr-pic">${pic()}</div>
+      <h2><small>${unit(T0)} ${n}</small>${esc(title)}</h2>
+      <div class="tr-pic ${typeof pc === 'string' ? 'tr-paint' : ''}">${pic(pc)}</div>
       <div class="tr-say"><span class="tr-o">${art.mascot('happy')}</span><div class="bubble">${esc(text)}</div><button class="btn round" data-act="tr-hear" data-t="${tr}" data-n="${n}" aria-label="Hear it again" style="--c:#4d96ff;--cd:#2f6fd6">${UI().speaker}</button></div>
-      <ol class="tr-stops">${stops.map(s => `<li style="--k:${KIND[s[4]][1]}"><span class="tr-k">${KIND_ART[s[4]]()}</span><b>${KIND[s[4]][0]}</b><small>${esc((LG.data.GAMES.find(g => g.id === s[0]) || {}).name || '')}</small></li>`).join('<li class="tr-arr" aria-hidden="true">&#10140;</li>')}</ol>
+      <ol class="tr-stops">${stops.map(s => { const k = kindOf(T0, s[4]); return `<li style="--k:${k[1]}"><span class="tr-k">${k[2] ? thumb(k[2]) : KIND_ART[s[4]]()}</span><b>${k[0]}</b>${T0.math ? `<small>${esc((LG.data.GAMES.find(g => g.id === s[0]) || {}).name || '')}</small>` : ''}</li>`; }).join('<li class="tr-arr" aria-hidden="true">&#10140;</li>')}</ol>
       <button class="btn huge tr-go" data-act="tr-go" data-t="${tr}" data-n="${n}" style="--c:#3fc46a;--cd:#25963f" aria-label="Start"><svg viewBox="0 0 48 48" class="ui"><path d="M14 8l26 16-26 16z" fill="#fff" stroke-width="0"/></svg></button>
       <button class="btn round close" data-act="close-modal" aria-label="Close">${UI().x}</button></div></div>`;
     say(intro(tr, n));
@@ -208,7 +241,7 @@
     const p = S.current(), d = prog(p)[run.tr], s = starsFor(run.got, run.total), before = nextStep(p, run.tr);
     d[run.n] = Math.max(d[run.n] || 0, s); S.save();
     const opened = nextStep(p, run.tr) > before || (trailDone(p, run.tr) && s >= 2);
-    const out = { more: false, stars: s, parts: [line(trailDone(p, run.tr) && run.n === TRAILS[run.tr].steps.length && s >= 2 ? 'alldone' : s >= 3 ? 'done3' : s >= 2 ? 'done2' : 'again')], opened };
+    const out = { more: false, stars: s, parts: [line(trailDone(p, run.tr) && run.n === TRAILS[run.tr].steps.length && s >= 2 ? (TRAILS[run.tr].math ? 'alldone' : 'alldone2') : s >= 3 ? 'done3' : s >= 2 ? 'done2' : 'again')], opened };
     run.finished = true; return out;
   }
   /* the buttons on the celebration screen after a trail round */
@@ -223,9 +256,9 @@
   function parentCard(p) {
     const row = t => { const d = prog(p)[t.id], passed = t.steps.filter((_, i) => d[i + 1] >= 2).length, stars = Object.values(d).reduce((s, x) => s + x, 0);
       return `<tr><td>${esc(t.name)} (${esc(t.sub)})</td><td>${passed} of ${t.steps.length}</td><td>${stars}</td><td>${esc(t.steps[nextStep(p, t.id) - 1][0])}</td><td><button class="mini danger" data-act="tr-reset" data-t="${t.id}">Start over</button></td></tr>`; };
-    return `<div class="card-a"><h3>Ollie's Trail</h3><div class="table-wrap"><table><thead><tr><th>Trail</th><th>Steps passed</th><th>Stars</th><th>Next step</th><th></th></tr></thead><tbody>${Object.values(TRAILS).map(row).join('')}</tbody></table></div>
+    return `<div class="card-a"><h3>Ollie's Adventure Map</h3><div class="table-wrap"><table><thead><tr><th>Trail</th><th>Steps passed</th><th>Stars</th><th>Next step</th><th></th></tr></thead><tbody>${Object.values(TRAILS).filter(t => !t.soon).map(row).join('')}</tbody></table></div>
       <label class="row"><input type="checkbox" data-trail-open ${prog(p).open ? 'checked' : ''}> Open every stone (skip ahead or go back freely)</label>
-      <p class="note">Each step is a short lesson: Ollie explains one idea with a picture, then two to four short rounds go from things to count, to pictures (ten frames, number bonds, bar models), to plain numbers. A step is passed with 2 or 3 stars (stars come from answers found on the first try); the next stone opens then. With 1 star Ollie asks to practise the step again. The rounds count toward each game's levels and show in the report.</p></div>`;
+      <p class="note">Each step is a short lesson: Ollie explains one idea with a picture, then one to four short rounds. In the math trails the rounds go from things to count, to pictures (ten frames, number bonds, bar models), to plain numbers. A step is passed with 2 or 3 stars (stars come from answers found on the first try); the next stone opens then. With 1 star Ollie asks to practise the step again. The rounds show in the report.</p></div>`;
   }
   const parentP = () => { const c = document.querySelector('.chip.on[data-act=ppick]'); return S.profile(c ? c.dataset.id : S.db.current); };
 
@@ -235,8 +268,9 @@
     const p = S.current();
     switch (t.dataset.act) {
       case 'tr-open': open(); break;
-      case 'tr-tab': if (p) { prog(p).tab = t.dataset.t; S.save(); render(); sfx('pop'); } break;
-      case 'tr-step': if (p) lesson(defTab(p), +t.dataset.n); break;
+      case 'tr-tab': if (p) { const id = t.dataset.t; if (id && TRAILS[id].soon) { sfx('soft'); say(line('soon')); break; }
+        prog(p).tab = id || null; S.save(); render(); sfx('pop'); if (!id) say(line('where')); else say(line(trailDone(p, id) ? (TRAILS[id].math ? 'alldone' : 'alldone2') : 'pick')); } break;
+      case 'tr-step': if (p && defTab(p)) lesson(defTab(p), +t.dataset.n); break;
       case 'tr-hear': say(intro(t.dataset.t, +t.dataset.n)); break;
       case 'tr-go': $ov.innerHTML = ''; run = { tr: t.dataset.t, n: +t.dataset.n, i: 0, got: 0, total: 0 }; say(line('go')); startStop(); break;
       case 'tr-next': if (run && !run.finished) { run.i++; startStop(); } else open(); break;
@@ -246,7 +280,7 @@
     }
   }
   $app.addEventListener('click', onClick); $ov.addEventListener('click', onClick);
-  $app.addEventListener('change', e => { const t = e.target; if (!t || !t.dataset || !('trailOpen' in t.dataset)) return; const pp = parentP(); if (!pp) return; prog(pp).open = !!t.checked; S.db.history.push({ p: pp.id, d: S.today(), note: `Ollie's Trail: every stone ${t.checked ? 'opened' : 'back to step by step'} (adult)` }); S.save(); });
+  $app.addEventListener('change', e => { const t = e.target; if (!t || !t.dataset || !('trailOpen' in t.dataset)) return; const pp = parentP(); if (!pp) return; prog(pp).open = !!t.checked; S.db.history.push({ p: pp.id, d: S.today(), note: `Ollie's Adventure Map: every stone ${t.checked ? 'opened' : 'back to step by step'} (adult)` }); S.save(); });
 
   LG.trail = { TRAILS, V, NEW, render, open, lesson, roundDone, celebrateBtns, parentCard, prog, nextStep, isOpen, starsFor, trailDone, get run() { return run; }, _setRun: r => { run = r; } };
 })(window.LG = window.LG || {});

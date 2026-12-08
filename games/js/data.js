@@ -36,8 +36,10 @@
     { id: 'mt', name: 'Make Ten', a: '#ffd23d', b: '#e0a800', play: true },
     { id: 'cd', name: 'Clock Detective', a: '#6fa8ff', b: '#4a74d9', play: true },
     { id: 'spy', name: 'Shape Spy', a: '#ff9bd0', b: '#d9569c', play: true },
-    /* Number Nook is played from Ollie's Trail (js/trail.js), so it has no tile of its own on the hub (hub: false) */
+    /* Number Nook is played from Ollie's Adventure Map (js/trail.js), so it has no tile of its own on the hub (hub: false) */
     { id: 'nn', name: 'Number Nook', a: '#ffb800', b: '#e07a00', play: true, hub: false },
+    /* the Adventure Map's own trails (js/map/*.js): played only from the map, never in a warm-up check (map: true) */
+    { id: 'amf', name: 'Feelings & Friends', a: '#ff6fa8', b: '#d94c86', play: true, hub: false, map: true },
   ];
   LG.data = { SOUNDS, SKILLS, LEVELS, GAMES };
 })(window.LG = window.LG || {});

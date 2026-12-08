@@ -1,4 +1,4 @@
-/* Number Nook: the number and measuring skills that no other game covers. It is mostly played from Ollie's Trail (js/trail.js).
+/* Number Nook: the number and measuring skills that no other game covers. It is mostly played from Ollie's Adventure Map (js/trail.js).
    Beginner     find    - "Find the number 7": tap the numeral (0 to 10; 1 to 5 when the round is easing off).
    Kindergarten words   - a numeral is shown; tap the word that says it (one to ten).
                 same    - two rows of counters, one spread out: which row has more, or are they the same? (moving them does not change how many)

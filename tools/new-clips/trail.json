@@ -1,5 +1,8 @@
 {
-  "new_tr_title": "Ollie's Trail!",
+  "new_tr_maptitle": "Ollie's Adventure Map!",
+  "new_tr_where": "Where shall we go today? Tap a place on the map.",
+  "new_tr_soon": "This place is coming soon!",
+  "new_tr_alldone2": "You finished the whole trail! Well done!",
   "new_tr_pick": "Tap the shining stone to start.",
   "new_tr_go": "Let's go!",
   "new_tr_locked": "Finish the stones before this one first.",

@@ -65,3 +65,26 @@
 .tr-pic text { stroke: none; }
 @media (max-width: 560px) { .tr-tab small { display: none; } .tr-tab { padding: 1.4vmin 3vmin; } }
 .tr-two { display: flex; gap: 2vmin; justify-content: center; } .tr-pic .tr-two svg { width: min(28vmin, 40vw); height: auto; }
+
+/* Ollie's Adventure Map: the map of all seven places */
+.trail.tr-home { grid-template-rows: auto minmax(0, 1fr); }
+.tr-h1 { margin: 0; flex: 1; text-align: center; font-size: max(22px, 4.2vmin); color: #fff; text-shadow: 0 .3vmin 0 rgba(0,0,0,.25); }
+.tr-world { position: relative; min-height: 0; border-radius: 3.6vmin; overflow: hidden; box-shadow: var(--shadow); background: #f6ecd2; }
+.tr-mapimg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.tr-place { position: absolute; left: var(--x); top: var(--y); transform: translate(-50%, -50%); border: 0; background: none; padding: 0; font: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: .6vmin; width: max(110px, 19vmin); }
+.tr-place .tr-pin { width: max(72px, 14vmin); height: max(72px, 14vmin); border-radius: 50%; border: max(4px, .9vmin) solid var(--pc); background: #fff; overflow: hidden; box-shadow: 0 1vmin 0 rgba(0,0,0,.18); animation: float 3s ease-in-out infinite; }
+.tr-place:nth-child(odd) .tr-pin { animation-delay: -1.5s; }
+.tr-place b { background: var(--pc); color: #fff; border-radius: 99px; padding: .4vmin 1.6vmin; font-size: max(14px, 2.3vmin); white-space: nowrap; box-shadow: 0 .5vmin 0 rgba(0,0,0,.18); }
+.tr-place small { background: rgba(255,255,255,.92); border-radius: 99px; padding: .1vmin 1.2vmin; font-size: max(12px, 1.8vmin); font-weight: 700; color: var(--ink); }
+.tr-place.soon .tr-pin { filter: grayscale(.7) opacity(.75); animation: none; }
+.tr-place.soon b { background: #9b93bd; }
+.tr-place:active .tr-pin { transform: scale(.94); }
+.tr-thumb { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.tr-back { flex: 1; display: flex; align-items: center; gap: 1.6vmin; border: 0; background: rgba(255,255,255,.9); border-radius: 99px; padding: .6vmin 2.4vmin .6vmin .6vmin; box-shadow: var(--shadow); font: inherit; color: var(--ink); cursor: pointer; text-align: left; }
+.tr-back .tr-pin { width: max(48px, 7.5vmin); height: max(48px, 7.5vmin); border-radius: 50%; overflow: hidden; border: .6vmin solid var(--pc); flex: none; }
+.tr-back span:last-child { display: flex; flex-direction: column; } .tr-back b { font-size: max(18px, 3vmin); } .tr-back small { font-size: max(12px, 1.8vmin); opacity: .75; }
+.tr-back::before { content: '\2039'; font-size: max(30px, 5vmin); line-height: 1; color: var(--pc); font-weight: 700; margin-left: 1vmin; order: -1; }
+.tr-pic.tr-paint { padding: 0; overflow: hidden; background: none; }
+.tr-img { display: block; width: 100%; height: min(26vh, 34vmin); object-fit: cover; border-radius: 3vmin; }
+.tr-stops .tr-k .tr-thumb { width: max(48px, 7vmin); height: max(48px, 7vmin); border-radius: 1.6vmin; }
+@media (orientation: portrait) { .tr-place { width: max(90px, 22vmin); } .tr-place b { white-space: normal; text-align: center; } }

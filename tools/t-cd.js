@@ -146,7 +146,7 @@ function checkItem(it, level, skill, ctx) {
     assert.strictEqual(f.log.right.length + f.log.wrong.length, 0, where + ': tapping numbers only moves the hand');
     it.act('cd-check', btn, f.api); assert.strictEqual(f.log.wrong.length, 1, where + ': one answer per check'); fbOk(f.log.wrong, where + ' wrong');
     assert.ok(keysOf(f.log.wrong[0].fb.parts).includes('cd_yours') && keysOf(f.log.wrong[0].fb.parts).includes('cd_h_' + hh), where + ': says her time, then the clue again (CD-016)');
-    f.api.K.lock = true; it.act('cd-check', btn, f.api); assert.strictEqual(f.log.wrong.length, 1, where + ': no answer while Pip is talking'); f.api.K.lock = false;
+    f.api.K.lock = true; it.act('cd-check', btn, f.api); assert.strictEqual(f.log.wrong.length, 1, where + ': no answer while Ollie is talking'); f.api.K.lock = false;
     it.tap('h' + hh, f.api); assert.ok(new RegExp(`cd-hand hr" style="transform:rotate\\(${(hh % 12) * 30}deg\\)"`).test(it.board()), where + ': the board keeps the hand where it was put');
     it.act('cd-check', btn, f.api); assert.strictEqual(f.log.right.length, 1, where + ': right after the check'); fbOk(f.log.right, where + ' right');
     assert.ok(keysOf(it.prompt).includes('spy_thencheck'), where + ': the prompt says to tap the check');
@@ -261,7 +261,7 @@ assert.strictEqual(G.masteryAcc, 0.9);
   K.item = mk('K', 'setHour', { p: p2, round: K }); const it = K.item, before = S.db.items.length, btn = fake().el();
   it.act('cd-check', btn, kit.api);
   const recs = S.db.items.slice(before); assert.strictEqual(recs.length, 1); assert.strictEqual(S.isMiss(recs[0]), true, 'the first wrong check is scored as a miss');
-  assert.strictEqual(K.lock, true); it.act('cd-check', btn, kit.api); assert.strictEqual(S.db.items.length, before + 1, 'locked while Pip answers');
+  assert.strictEqual(K.lock, true); it.act('cd-check', btn, kit.api); assert.strictEqual(S.db.items.length, before + 1, 'locked while Ollie answers');
   await h.flush();
   assert.ok(K.hinted && K.maxHint >= 1, 'the wrong answer walked the hint ladder');
 

@@ -27,11 +27,21 @@
       p.unlocked = Object.assign({ B: true, K: false, '1': false, '2': false, '3': false }, p.unlocked || {});
       p.settings = Object.assign({ slow: false, sfx: true, reduceMotion: false, dailyMin: 20, bigText: false, withAdult: false, moreTime: false }, p.settings || {});
       p.overrides = p.overrides || {}; p.time = p.time || {}; p.extra = p.extra || {}; p.stickers = p.stickers || [];
+      p.pronouns = PRON[p.pronouns] ? p.pronouns : null;   // 'she' or 'he'; null until a grown-up picks (then the name is used instead)
+      p.sayAs = typeof p.sayAs === 'string' ? p.sayAs : '';   // how the device voice should say the name, e.g. a nickname said as a word
+      p.callBy = p.callBy === 'name' ? 'name' : 'nick';       // which name Ollie says aloud
+      p.clips = p.clips && typeof p.clips === 'object' ? p.clips : {};
+      p.photo = typeof p.photo === 'string' && /^data:image\//.test(p.photo) ? p.photo : '';   // an uploaded picture used instead of the drawn animal   // { nick, name }: recordings of the names, kept on this device only
     });
     d.checks = Array.isArray(d.checks) ? d.checks : [];   // results of warm-up (placement) checks, newest last
     d.mastery = Object.assign({ acc: 0, items: 20, days: 2 }, d.mastery || {});   // acc 0 = each game's own default (85%, Clock Detective 90%)
     return d;
   }
+  /* Pronouns for the player, chosen in setup. They / them is never used for one player: when no pronoun is set, the name is said instead. */
+  const PRON = {
+    she: { sub: 'she', obj: 'her', pos: 'her', abs: 'hers', refl: 'herself' },
+    he: { sub: 'he', obj: 'him', pos: 'his', abs: 'his', refl: 'himself' },
+  };
   const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
   const uid = () => Math.random().toString(36).slice(2, 9);
   const SESSION = Date.now().toString(36);
@@ -56,10 +66,10 @@
     profile: id => db.profiles.find(p => p.id === id),
     current: () => S.profile(db.current),
     setCurrent(id) { db.current = id; save(); },
-    addProfile({ nick, name, avatar, level }) {
+    addProfile({ nick, name, avatar, level, pronouns, sayAs, photo }) {
       const p = {
         id: uid(), nick: (nick || 'Player').slice(0, 12), name: (name || '').slice(0, 40),
-        avatar: avatar || 'cat', created: today(),
+        avatar: avatar || 'cat', created: today(), pronouns: PRON[pronouns] ? pronouns : null, sayAs: (sayAs || '').trim().slice(0, 40), callBy: 'nick', clips: {}, photo: photo || '',
         unlocked: { B: true, K: level === 'K', '1': false, '2': false, '3': false }, startLevel: level || 'B',
         stickers: [], stars: 0, time: {}, extra: {}, overrides: {},
         settings: { slow: false, sfx: true, reduceMotion: false, dailyMin: 20, bigText: false, withAdult: false, moreTime: false },
@@ -69,6 +79,32 @@
     /* Short name on the profile card and in child-facing greetings; full name is local-only and optional. */
     shortName: p => ((p && (p.nick || p.name)) || 'Player').trim(),
     fullName: p => ((p && (p.name || p.nick)) || 'Player').trim(),
+    PRON,
+    /* A pronoun for the player in a given form (sub, obj, pos, abs, refl); with no pronoun set, the name (or "Name's") stands in. cap = capitalise. */
+    pro(p, form, cap) {
+      const w = p && PRON[p.pronouns] ? PRON[p.pronouns][form || 'sub'] : (form === 'pos' || form === 'abs' ? S.shortName(p) + "'s" : S.shortName(p));
+      return cap ? w.charAt(0).toUpperCase() + w.slice(1) : w;
+    },
+    /* The spoken name: a recording made for this player if there is one, else the device voice saying sayAs (or the name). */
+    nameName: p => (p && p.callBy === 'name' && p.name ? p.name : S.shortName(p)),
+    namePart(p) {
+      const which = p && p.callBy === 'name' && p.name ? 'name' : 'nick';
+      return { name: true, t: S.nameName(p), say: (which === 'nick' && p && p.sayAs) || '', clip: (p && p.clips && p.clips[which]) || '' };
+    },
+    /* A spoken pronoun (recorded clip pr_she, pr_him ...) or, with no pronoun set, the spoken name. */
+    proPart(p, form) {
+      if (p && PRON[p.pronouns]) { const w = PRON[p.pronouns][form || 'sub']; return { k: 'pr_' + w, t: w }; }
+      return S.namePart(p);
+    },
+    setWho(p, { pronouns, sayAs, callBy }) {
+      if (!p) return;
+      if (pronouns !== undefined) p.pronouns = PRON[pronouns] ? pronouns : null;
+      if (sayAs !== undefined) p.sayAs = String(sayAs || '').trim().slice(0, 40);
+      if (callBy !== undefined) p.callBy = callBy === 'name' ? 'name' : 'nick';
+      save();
+    },
+    setPicture(p, { avatar, photo }) { if (!p) return false; if (avatar) p.avatar = avatar; if (photo !== undefined) p.photo = photo || ''; return save(); },
+    setClip(p, which, dataUrl) { if (!p || (which !== 'nick' && which !== 'name')) return false; if (dataUrl) p.clips[which] = dataUrl; else delete p.clips[which]; return save(); },
     saveNames(p, { nick, name }) {
       if (!p) return;
       const n = (nick == null ? p.nick : String(nick)).trim().slice(0, 12);

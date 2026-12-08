@@ -1,4 +1,4 @@
-/* Word Builder: word chains. Each item is one step of a chain: Pip says "Change cat to hat." The learner taps the tile that changes
+/* Word Builder: word chains. Each item is one step of a chain: Ollie says "Change cat to hat." The learner taps the tile that changes
    (Beginner has it ready), then picks the new tile from a small letter bank. The word to make is spoken and, where there is one, pictured:
    it is never printed before she has built it. Spec 4.3 (WB-001..020).
    Word lists: "hate" and "wine" were taken out of the silent-e list in December 2026 (WB-010). */
@@ -32,8 +32,8 @@
   D.SILENTE.forEach(([a, e]) => { REAL.add(a.replace(/-/g, '')); REAL.add(a.replace(/-/g, '') + e); });
   D.ENDINGS.forEach(([b, s]) => { REAL.add(b); REAL.add(b + s); });
   D.PREFIX.forEach(([b, a]) => { REAL.add(b); REAL.add(a + b); }); D.SUFFIX.forEach(([b, a]) => { REAL.add(b); REAL.add(b + a); });
-  /* What a wrong tile made (WB-007, WB-018). REAL = our own lists: every one has a recorded clip, so Pip can say "You made hot. That's a real word!".
-     MAYBE = other real words and names: Pip has no clip for them and must not call them "not a word", so they get a plain "Not quite" and are only
+  /* What a wrong tile made (WB-007, WB-018). REAL = our own lists: every one has a recorded clip, so Ollie can say "You made hot. That's a real word!".
+     MAYBE = other real words and names: Ollie has no clip for them and must not call them "not a word", so they get a plain "Not quite" and are only
      used as wrong tiles when nothing better is left. BAD = never put on screen. Anything else that a B/K tile can make is a made-up word. */
   const MAYBE = new Set(('cab dab fab gab jab lab nab tab bad dad fad gad had lad mad pad rad sad tad wad cad bag gag jag lag mag nag rag sag tag wag zag bam cam dam gam ham jam lam mam pam ram sam tam yam ban can dan fan man nan pan ran tan van jan san wan ' +
     'cap gap lap map nap pap rap sap tap yap zap bat cat fat hat mat pat rat sat tat vat gat nat lat fax lax max pax sax tax wax gas has was gal pal sal cal hal val bed fed led red wed zed ned ted beg leg peg keg meg reg gem hem ben den hen ken men pen ten yen zen fen wen len jen ' +
@@ -56,7 +56,7 @@
   /* Some made-up spellings sound just like a real word (wat, kat, cet, bil, mis, rox, pak), so a three-letter word is never called made-up when it starts
      with w, with soft c, or with k before a/o/u, or when it ends in anything but b, d, g, m, n, p or t. */
   const kind = w => (REAL.has(w) ? 'real' : BAD.has(w) ? 'bad' : MAYBE.has(w) || /^(w..|c[eiy].|k[aou].|..[^bdgmnpt])$/.test(w) ? 'maybe' : 'non');
-  /* Pip only says "that is not a real word" when it is certain: a plain consonant-vowel-consonant word that is on none of the lists above (the list of
+  /* Ollie only says "that is not a real word" when it is certain: a plain consonant-vowel-consonant word that is on none of the lists above (the list of
      real ones is complete for that shape), or three tiles with no vowel at all. */
   const isV = x => VOW.includes(x);
   const cvc = res => res.length === 3 && res.every(x => x.length === 1) && !isV(res[0]) && isV(res[1]) && !isV(res[2]);
@@ -200,7 +200,7 @@
   const tileHTML = c => `<div class="card wb-tile ${c.id === 'm_ok' || c.id === 'm_no' ? 'wb-mean' : ''}" role="button" tabindex="0" data-act="k-card" data-id="${c.id}" aria-label="${c.label}"><span class="pic"><span class="word ${c.label.length > 5 ? 'wb-w5' : c.label.length > 3 ? 'wb-w4' : ''}">${c.label}</span></span>${c.hear ? `<button type="button" class="hear" data-act="k-hear" data-id="${c.id}" aria-label="Hear ${c.label}">${SPK}</button>` : ''}</div>`;
   function repaint(it, units, mark) { const s = document.querySelector('.wb-slotwrap'); if (s) s.innerHTML = rowHTML(it, units || it.cur, mark); }
   const paintSel = it => document.querySelectorAll('.wb-slot').forEach(x => { x.classList.toggle('sel', x.dataset.id === it.sel); x.classList.toggle('wb-here', x.dataset.id === it.here); });
-  /* what she just made stays on screen while Pip talks about it, then the row goes back to the word she is working on */
+  /* what she just made stays on screen while Ollie talks about it, then the row goes back to the word she is working on */
   function show(it, res, at, cls, api) {
     it.shown = true; repaint(it, res, { at, cls });
     clearTimeout(it.shownT); it.shownT = setTimeout(() => { if (it.shown && api.K && api.K.item === it && !api.K.lock) revert(it); }, 6000);
@@ -313,7 +313,7 @@
 
   /* ---------- free build (WB-009): change one tile to make new words; three new words finish the item ----------
      Every tile that helps is in the bank, a plainly made-up word is a miss (so trying every tile is no longer "first try"), and the two spare tiles
-     only ever make made-up words. A word Pip cannot judge (a real word that is not on the lists, or an odd shape) is passed over without a mark. */
+     only ever make made-up words. A word Ollie cannot judge (a real word that is not on the lists, or an odd shape) is passed over without a mark. */
   const FREEX = 'b d g m n p t'.split(' ');
   function freeItem(c) {
     const all = WORDS.K.concat(WORDS.DIG).filter(b => b.length === 3);
@@ -387,7 +387,7 @@
 
   /* ---------- read it aloud (WB-017), only with a grown-up alongside ----------
      After a build she reads the word she made (from 1st grade the last two or three words of the chain); the grown-up taps the tick or "try again".
-     "Try again" walks the ladder: the question slowly, then the first sound and the ending, then Pip reads it and they say it together. */
+     "Try again" walks the ladder: the question slowly, then the first sound and the ending, then Ollie reads it and they say it together. */
   function readItem(lv, skill, s) {
     const many = lv !== 'B' && lv !== 'K' && s.built.length > 1, ws = s.built.slice(many ? -3 : -1), words = ws.map(b => b.w);
     const cl = ws.map(readClue), parts = cl.every(Boolean) ? cl.reduce((a, b) => a.concat(b), []) : null;

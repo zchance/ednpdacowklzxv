@@ -1,10 +1,10 @@
-/* Number Line Race: Pip hops along a number line. The round is the race: the lane at the top shows Pip one step nearer the flag
+/* Number Line Race: Ollie hops along a number line. The round is the race: the lane at the top shows Ollie one step nearer the flag
    for every finished question, and a friendly duck that wanders along on its own (nobody loses; the round ends with "Good race!").
-   Beginner: 0-10 stones, a dot die (1-3, then 1-6), plus only. Pip hops one stone per tap, every hop is counted aloud and leaves a
-     counter, and SHE decides where Pip stops by tapping the green check (NLR-009). Then before / after / the hidden number to 10.
+   Beginner: 0-10 stones, a dot die (1-3, then 1-6), plus only. Ollie hops one stone per tap, every hop is counted aloud and leaves a
+     counter, and SHE decides where Ollie stops by tapping the green check (NLR-009). Then before / after / the hidden number to 10.
    Kindergarten: plus and minus within 10 on the stones (the minus die has dots and an arrow), counting on and back across 11 to 20
      (NLR-010), then before / after / between to 20, first-second-third-last, counting by tens to 100, and which number is more.
-   1st grade: facts within 20 by tapping where Pip lands, bridging through 10, then 0-100 with a tens die and a ones die (NLR-011).
+   1st grade: facts within 20 by tapping where Ollie lands, bridging through 10, then 0-100 with a tens die and a ones die (NLR-011).
    2nd grade: 0-100 with two-digit moves, skip counting cards, even or odd on landing, then 0-1,000 (NLR-012).
    3rd grade (NLR-013): equal jumps (multiply and divide within 100), rounding, and fractions on a 0-1 or 0-2 line. */
 (function (LG) {
@@ -14,13 +14,13 @@
   const NP = n => LG.kit.numParts(n);
   const P = (k, t) => ({ k, t });
   const PLUS = P('nw_plus', 'plus'), MINUS = P('nw_minus', 'minus'), EQ = P('nw_equals', 'equals'), AND = P('mt_and', 'and');
-  const ON = P('nlr_on', 'Pip is on'), WHERE = P('nlr_where', 'Where does Pip land?'), LANDED = P('nlr_landed', 'Pip landed on'), COUNT = P('nlr_count', 'Count the hops with me.');
-  const YES = P('fb_yes', 'Yes!'), TRY = P('fb_try', "Let's try another one."), WIN = P('nlr_win', 'Pip made it to the flag!');
+  const ON = P('nlr_on_ollie', 'Ollie is on'), WHERE = P('nlr_where_ollie', 'Where does Ollie land?'), LANDED = P('nlr_landed_ollie', 'Ollie landed on'), COUNT = P('nlr_count', 'Count the hops with me.');
+  const YES = P('fb_yes', 'Yes!'), TRY = P('fb_try', "Let's try another one."), WIN = P('nlr_win_ollie', 'Ollie made it to the flag!');
   const RIGHT = P('nlr_right', 'Go right for plus!'), LEFT = P('nlr_left', 'Go left for minus!');
-  const HOW = P('nlr_how', 'Pip is racing to the flag! Tap the stone where Pip should hop.'), GOODRACE = P('nlr_goodrace', 'Good race!');
+  const HOW = P('nlr_how_ollie', 'Ollie is racing to the flag! Tap the stone where Ollie should hop.'), GOODRACE = P('nlr_goodrace', 'Good race!');
   const IS = P('sw_w_is', 'is'), TAP_THE = P('snk_tapthe', 'Tap the');
   /* lines with no recorded clip yet: listed in tools/new-clips/nlr.json, spoken by the device voice until they are recorded */
-  const HERE = P('new_nlr_here', 'Tap the green check when Pip gets there.');
+  const HERE = P('new_nlr_here_ollie', 'Tap the green check when Ollie gets there.');
   const AFTER = P('new_nlr_after', 'What comes after'), BEFORE = P('new_nlr_before', 'What comes before'), BETWEEN = P('new_nlr_between', 'What comes between'), HIDING = P('new_nlr_hiding', 'Which number is hiding?');
   const BYTENS = P('new_nlr_bytens', 'Count by tens.');
   const WHICH_MORE = P('new_nlr_which_more', 'Which is more?'), FURTHER = P('new_nlr_further', 'The one further along the line is more.'), IS_MORE = P('new_nlr_is_more', 'is more.');
@@ -49,7 +49,7 @@
   const wait = ms => new Promise(r => setTimeout(r, ms));
   function jump(sel) { const pip = q(sel); if (pip) { pip.classList.remove('jump'); void pip.offsetWidth; pip.classList.add('jump'); } }
 
-  /* ----- the race: a lane above every question. Pip moves one step for each finished question; the duck moves by itself (NLR-001/006) ----- */
+  /* ----- the race: a lane above every question. Ollie moves one step for each finished question; the duck moves by itself (NLR-001/006) ----- */
   function lane(K) {
     const t = (K && K.total) || 1, me = Math.min(t, (K && K.idx) || 0), dk = Math.min(t, (K && K.nlrDuck) || 0);
     return `<div class="nlr-lane" style="--t:${t};--me:${me};--duck:${dk}" aria-hidden="true"><i class="nlr-lane-road"></i>${Array.from({ length: t + 1 }, (_, i) => `<i class="nlr-lane-tick" style="--i:${i}"></i>`).join('')}<span class="nlr-lane-flag">${flag}</span><span class="nlr-lane-duck">${art.pic('duck')}</span><span class="nlr-lane-pip">${art.mascot('happy')}</span></div>`;
@@ -68,7 +68,7 @@
     const stones = Array.from({ length: 11 }, (_, i) => ({ id: 's' + i, label: String(i), hear: [num(i)], ok: i === x }));
     const it = {
       key: `${p}${dir > 0 ? '+' : '-'}${k}`, skill: o.skill, mode: 'hop', type: 'hop', answer: 's' + x, cards: stones, pos: p, p, n: 11, cur: p, dir, k, x, cls: 'nlr nlrK n0',
-      caption: `Pip is on ${p}. ${dir > 0 ? 'Hop' : 'Hop back'} ${k}, then tap the green check.`,
+      caption: `Ollie is on ${p}. ${dir > 0 ? 'Hop' : 'Hop back'} ${k}, then tap the green check.`,
       prompt: [ON, num(p), sign, num(k), WHERE],
       target: `<span class="nlr-q">${die(k, dir, o.way)}</span>`,
       demoEl: () => stoneEl(p + dir), hintEl: () => stoneEl(x),
@@ -84,7 +84,7 @@
     return it;
   }
   function movePip(i) { const b = q('.nlr-board'); if (!b) return; b.style.setProperty('--pos', i); jump('.nlr-board .nlr-pip'); }
-  /* counters on the stones Pip has hopped over, and the check button wakes up once Pip has left the start */
+  /* counters on the stones Ollie has hopped over, and the check button wakes up once Ollie has left the start */
   function paint(it) {
     const b = q('.nlr-board'); if (!b) return;
     b.style.setProperty('--pos', it.cur);
@@ -93,7 +93,7 @@
     const h = b.querySelector('.nlr-here'); if (h) { h.classList.toggle('ready', far > 0); h.classList.toggle('glow', !!it.shown && it.cur === it.x); }
   }
   function goHome(it) { it.cur = it.p; it.back = false; paint(it); }
-  /* the first few rounds, Pip says what the green check is for after her first hop */
+  /* the first few rounds, Ollie says what the green check is for after her first hop */
   function hereTip(api) {
     const K = api.K, p = LG.store.current(); if (!p || K.nlrTip) return false;
     const g = LG.kit.gp(p, 'nlr'); if ((g.hereTip || 0) >= 3) return false;
@@ -101,9 +101,9 @@
   }
   function landed(it, api, extra) {
     advance(); const x = it.x;
-    api.right(stoneEl(x), { caption: `Yes! Pip landed on ${x}.`, parts: [YES, LANDED, num(x)].concat(x === 10 ? [WIN] : []), wait: 8000 }, Object.assign({ land: x }, extra));
+    api.right(stoneEl(x), { caption: `Yes! Ollie landed on ${x}.`, parts: [YES, LANDED, num(x)].concat(x === 10 ? [WIN] : []), wait: 8000 }, Object.assign({ land: x }, extra));
   }
-  /* a wrong landing or a wrong far stone: one wrong answer. Pip then goes back to the start for the next try (NLR-017). */
+  /* a wrong landing or a wrong far stone: one wrong answer. Ollie then goes back to the start for the next try (NLR-017). */
   function hopWrong(it, api, e, fb, extra) {
     it.back = true; api.wrong(e, fb, extra);
     setTimeout(() => { if (alive(it, api) && it.back) goHome(it); }, 1600);
@@ -111,14 +111,14 @@
   function hopTap(id, api) {
     const K = api.K, it = K.item, i = +String(id).slice(1); if (it.mode !== 'hop' || it.busy || isNaN(i)) return;
     if (it.back) goHome(it);
-    if (i === it.cur) return api.armIdle();                         // a second tap on the stone Pip is standing on does nothing
+    if (i === it.cur) return api.armIdle();                         // a second tap on the stone Ollie is standing on does nothing
     if (Math.abs(i - it.cur) === 1) {                                // one hop, forward or back
       it.cur = i; movePip(i); paint(it); api.sfx('pop');
       const n = Math.abs(it.cur - it.p); api.setCap(n ? String(n) : it.caption);
       if (!n) return api.armIdle();
       return api.say([num(n)].concat(hereTip(api) ? [HERE] : [])).then(ok => { if (ok && alive(it, api)) api.armIdle(); });
     }
-    if (i === it.x) {                                                // she knows where Pip lands: accept it, then hop it out and count
+    if (i === it.x) {                                                // she knows where Ollie lands: accept it, then hop it out and count
       it.busy = true; K.lock = true; goHome(it); api.setMood('cheer');
       const e = stoneEl(it.x); if (e) e.classList.add('picked');
       let h = 0;
@@ -131,16 +131,16 @@
       return step();
     }
     if (i === it.p) { goHome(it); api.sfx('pop'); api.setCap(it.caption); return api.armIdle(); }   // back to the start stone: start over, no penalty
-    hopWrong(it, api, stoneEl(i), { caption: `Not ${i}. Pip is on ${it.p}: count ${it.k} ${it.k === 1 ? 'hop' : 'hops'}.`, parts: [num(i), TRY] }, { pic: 's' + i });
+    hopWrong(it, api, stoneEl(i), { caption: `Not ${i}. Ollie is on ${it.p}: count ${it.k} ${it.k === 1 ? 'hop' : 'hops'}.`, parts: [num(i), TRY] }, { pic: 's' + i });
   }
   function hopHere(api) {
     const K = api.K, it = K && K.item; if (!it || it.mode !== 'hop' || K.lock || K.done || it.busy) return;
     api.clearIdle();
     if (it.back) goHome(it);
-    if (it.cur === it.p) { api.sfx('pop'); return api.prompt(); }   // Pip has not hopped yet: ask again, nothing is scored
+    if (it.cur === it.p) { api.sfx('pop'); return api.prompt(); }   // Ollie has not hopped yet: ask again, nothing is scored
     if (it.cur === it.x) return landed(it, api);
     const at = it.cur;
-    hopWrong(it, api, stoneEl(at), { caption: `Pip is on ${at}. The die says ${it.dir > 0 ? 'plus' : 'minus'} ${it.k} from ${it.p}.`, parts: [ON, num(at), num(it.p), it.dir > 0 ? PLUS : MINUS, num(it.k)] }, { pic: 's' + at, here: 1 });
+    hopWrong(it, api, stoneEl(at), { caption: `Ollie is on ${at}. The die says ${it.dir > 0 ? 'plus' : 'minus'} ${it.k} from ${it.p}.`, parts: [ON, num(at), num(it.p), it.dir > 0 ? PLUS : MINUS, num(it.k)] }, { pic: 's' + at, here: 1 });
   }
 
   /* ----- landing mode: a ruler and three numbers to choose from ----- */
@@ -261,7 +261,7 @@
       const plus = c.rnd(2) === 0, b = c.easy ? 1 + c.rnd(2) : 2 + c.rnd(4), a = plus ? 10 + c.rnd(11 - b) : 10 + b + c.rnd(11 - b);
       const ans = plus ? a + b : a - b;
       return landItem(c, { key: `near:${a}${plus ? '+' : '-'}${b}`, skill: 'near', ans, wrong: others(c, ans, [ans + 1, ans - 1, plus ? a - b : a + b], 0, 20), start: a, line: { min: 0, max: 20, major: 1, minor: 1 },
-        show: `${a} ${plus ? '+' : '−'} ${b}`, caption: `Pip is on ${a}. ${plus ? 'Plus' : 'Minus'} ${b}. Where does Pip land?`, prompt: [ON].concat(NP(a), [plus ? PLUS : MINUS], NP(b), [WHERE]), say: x => `${a} ${plus ? '+' : '−'} ${b} = ${x}`, steps: seq(a, ans, 1), sentence: pm(a, plus, b, ans),
+        show: `${a} ${plus ? '+' : '−'} ${b}`, caption: `Ollie is on ${a}. ${plus ? 'Plus' : 'Minus'} ${b}. Where does Ollie land?`, prompt: [ON].concat(NP(a), [plus ? PLUS : MINUS], NP(b), [WHERE]), say: x => `${a} ${plus ? '+' : '−'} ${b} = ${x}`, steps: seq(a, ans, 1), sentence: pm(a, plus, b, ans),
         hint2: [plus ? RIGHT : LEFT, COUNT], targetHTML: '' });
     },
     between: c => {
@@ -288,7 +288,7 @@
       if (plus) { a = 2 + c.rnd(13); b = 2 + c.rnd(Math.min(c.easy ? 2 : 8, 20 - a - 1)); } else { a = 8 + c.rnd(13); b = 2 + c.rnd(Math.min(c.easy ? 2 : 9, a - 1)); }
       const ans = plus ? a + b : a - b;
       return landItem(c, { key: `a20:${a}${plus ? '+' : '-'}${b}`, skill: 'add20', ans, wrong: others(c, ans, [ans + 1, ans - 1, plus ? Math.max(0, a - b) : a + b, ans + 2], 0, 20), start: a, line: { min: 0, max: 20, major: 1, minor: 1 },
-        show: `${a} ${plus ? '+' : '−'} ${b}`, caption: `Pip is on ${a}. ${plus ? 'Plus' : 'Minus'} ${b}. Where does Pip land?`, prompt: [ON].concat(NP(a), [plus ? PLUS : MINUS], NP(b), [WHERE]), say: x => `${a} ${plus ? '+' : '−'} ${b} = ${x}`, steps: seq(a, ans, 1), sentence: pm(a, plus, b, ans),
+        show: `${a} ${plus ? '+' : '−'} ${b}`, caption: `Ollie is on ${a}. ${plus ? 'Plus' : 'Minus'} ${b}. Where does Ollie land?`, prompt: [ON].concat(NP(a), [plus ? PLUS : MINUS], NP(b), [WHERE]), say: x => `${a} ${plus ? '+' : '−'} ${b} = ${x}`, steps: seq(a, ans, 1), sentence: pm(a, plus, b, ans),
         hint2: [plus ? RIGHT : LEFT, COUNT] });
     },
     bridge: c => {
@@ -296,35 +296,35 @@
       if (plus) { a = 5 + c.rnd(5); b = 11 - a + c.rnd(Math.max(1, Math.min(9 - 1, 20 - a - (11 - a)))) ; if (a + b > 20) b = 20 - a; } else { a = 12 + c.rnd(8); b = a - 10 + 1 + c.rnd(Math.min(5, 10 - 1)); if (b >= a) b = a - 2; }
       const ans = plus ? a + b : a - b;
       return landItem(c, { key: `br:${a}${plus ? '+' : '-'}${b}`, skill: 'bridge', ans, wrong: others(c, ans, [ans + 1, ans - 1, ans + 10, ans - 10, plus ? a - b : a + b], 0, 20), start: a, line: { min: 0, max: 20, major: 1, minor: 1 },
-        show: `${a} ${plus ? '+' : '−'} ${b}`, caption: `Pip is on ${a}. ${plus ? 'Plus' : 'Minus'} ${b}. Hop to ten first!`, prompt: [ON].concat(NP(a), [plus ? PLUS : MINUS], NP(b), [WHERE]), say: x => `${a} ${plus ? '+' : '−'} ${b} = ${x}`, steps: seq(a, ans, 1),
+        show: `${a} ${plus ? '+' : '−'} ${b}`, caption: `Ollie is on ${a}. ${plus ? 'Plus' : 'Minus'} ${b}. Hop to ten first!`, prompt: [ON].concat(NP(a), [plus ? PLUS : MINUS], NP(b), [WHERE]), say: x => `${a} ${plus ? '+' : '−'} ${b} = ${x}`, steps: seq(a, ans, 1),
         hint2: [{ k: 'nlr_bridge', t: 'Hop to ten first, then the rest!' }], sentence: pm(a, plus, b, ans) });
     },
     tens: c => {
       let s, t, o, ans; for (let i = 0; i < 40; i++) { s = c.rnd(40); t = 1 + c.rnd(c.easy ? 2 : 5); o = c.rnd(c.easy ? 4 : 10); ans = s + 10 * t + o; if (ans <= 100) break; }
       const alt = s + 10 * o + t;
       return landItem(c, { key: `tens:${s}:${t}:${o}`, skill: 'tens', ans, wrong: others(c, ans, [alt, ans + 10, ans - 10, ans + 1, ans - 1], 0, 100), start: s, line: { min: 0, max: 100, major: 10, minor: 1 },
-        caption: `Pip is on ${s}. Jump ${t} tens and ${o} ones.`, prompt: [ON].concat(NP(s), [{ k: 'nlr_jump', t: 'Jump' }], NP(t), [{ k: 'nlr_tens', t: 'tens' }], o ? [AND].concat(NP(o), [{ k: 'nlr_ones', t: 'ones' }]) : [], [WHERE]), say: x => `${s} + ${10 * t} + ${o} = ${x}`,
+        caption: `Ollie is on ${s}. Jump ${t} tens and ${o} ones.`, prompt: [ON].concat(NP(s), [{ k: 'nlr_jump', t: 'Jump' }], NP(t), [{ k: 'nlr_tens', t: 'tens' }], o ? [AND].concat(NP(o), [{ k: 'nlr_ones', t: 'ones' }]) : [], [WHERE]), say: x => `${s} + ${10 * t} + ${o} = ${x}`,
         steps: seq(s, s + 10 * t, 10).concat(o ? seq(s + 10 * t, ans, 1) : []), targetHTML: `<span class="nlr-dice2"><span class="tens"><b>${t}</b>tens</span><span class="ones"><b>${o}</b>ones</span></span>` });
     },
     jumps100: c => {
       const plus = c.rnd(10) < 7; let a, b, ans;
       for (let i = 0; i < 40; i++) { if (plus) { a = 10 + c.rnd(60); b = 11 + c.rnd(c.easy ? 15 : 40); ans = a + b; if (ans <= 100) break; } else { a = 30 + c.rnd(70); b = 11 + c.rnd(Math.min(c.easy ? 15 : 50, a - 5)); ans = a - b; if (ans >= 0) break; } }
       return landItem(c, { key: `j100:${a}${plus ? '+' : '-'}${b}`, skill: 'jumps100', ans, wrong: others(c, ans, [ans + 10, ans - 10, ans + 1, ans - 1, plus ? a - b : a + b], 0, 100), start: a, line: { min: 0, max: 100, major: 10, minor: 1 },
-        show: `${a} ${plus ? '+' : '−'} ${b}`, caption: `Pip is on ${a}. ${plus ? 'Plus' : 'Minus'} ${b}. Where does Pip land?`, prompt: [ON].concat(NP(a), [plus ? PLUS : MINUS], NP(b), [WHERE]), say: x => `${a} ${plus ? '+' : '−'} ${b} = ${x}`,
+        show: `${a} ${plus ? '+' : '−'} ${b}`, caption: `Ollie is on ${a}. ${plus ? 'Plus' : 'Minus'} ${b}. Where does Ollie land?`, prompt: [ON].concat(NP(a), [plus ? PLUS : MINUS], NP(b), [WHERE]), say: x => `${a} ${plus ? '+' : '−'} ${b} = ${x}`,
         steps: seq(a, plus ? a + Math.floor(b / 10) * 10 : a - Math.floor(b / 10) * 10, 10).concat(seq(plus ? a + Math.floor(b / 10) * 10 : a - Math.floor(b / 10) * 10, ans, 1)).slice(0, 14), sentence: pm(a, plus, b, ans) });
     },
     skip: c => {
       const step = c.pick([2, 5, 10]), j = 2 + c.rnd(c.easy ? 2 : 4); let s; do { s = step * c.rnd(Math.floor(60 / step)); } while (s + step * j > 100);
       const ans = s + step * j;
       return landItem(c, { key: `skip:${s}:${step}:${j}`, skill: 'skip', ans, wrong: others(c, ans, [ans + step, ans - step, s + step + j, ans + 1, ans - 1], 0, 100), start: s, line: { min: 0, max: 100, major: 10, minor: step === 10 ? 10 : 1 },
-        show: `+${step} · ${j}×`, caption: `Pip is on ${s}. Jump by ${step} for ${j} jumps.`, prompt: [ON].concat(NP(s), [{ k: 'nlr_jump_by', t: 'Jump by' }], NP(step), [{ k: 'nlr_for', t: 'for' }], NP(j), [{ k: 'nlr_jumps', t: 'jumps.' }, WHERE]), say: x => `${s}, ${seq(s, ans, step).join(', ')}`,
+        show: `+${step} · ${j}×`, caption: `Ollie is on ${s}. Jump by ${step} for ${j} jumps.`, prompt: [ON].concat(NP(s), [{ k: 'nlr_jump_by', t: 'Jump by' }], NP(step), [{ k: 'nlr_for', t: 'for' }], NP(j), [{ k: 'nlr_jumps', t: 'jumps.' }, WHERE]), say: x => `${s}, ${seq(s, ans, step).join(', ')}`,
         steps: seq(s, ans, step), sentence: NP(ans) });
     },
     evenodd: c => {
       const n = 11 + c.rnd(89), even = n % 2 === 0;
       const cards = [{ id: 'even', label: 'even', ok: even, hear: [{ k: 'nlr_even', t: 'even' }], html: `<span class="num"><b>Even</b></span>` }, { id: 'odd', label: 'odd', ok: !even, hear: [{ k: 'nlr_odd', t: 'odd' }], html: `<span class="num"><b>Odd</b></span>` }];
       const pr = [LANDED].concat(NP(n), [{ k: 'nlr_evenodd', t: 'Is it even or odd?' }]);
-      return { key: 'eo:' + n, skill: 'evenodd', mode: 'line', type: 'land', answer: even ? 'even' : 'odd', cards, cls: 'n2 nlr nlr-line', caption: `Pip landed on ${n}. Is it even or odd?`, prompt: pr, promptShort: pr,
+      return { key: 'eo:' + n, skill: 'evenodd', mode: 'line', type: 'land', answer: even ? 'even' : 'odd', cards, cls: 'n2 nlr nlr-line', caption: `Ollie landed on ${n}. Is it even or odd?`, prompt: pr, promptShort: pr,
         ruler: ruler({ min: 0, max: 100, major: 10, minor: 1, pos: n }), target: `<span class="nlr-q"><b>${n}</b></span>`,
         right: () => ({ caption: `Yes! ${n} is ${even ? 'even' : 'odd'}.`, parts: [YES].concat(NP(n), [{ k: even ? 'nlr_even' : 'nlr_odd', t: even ? 'even' : 'odd' }]) }),
         wrong: () => ({ caption: "Let's try another one.", parts: [TRY] }), hint1: pr, hint2Drop: true, hint3: NP(n).concat([{ k: even ? 'nlr_even' : 'nlr_odd', t: even ? 'even' : 'odd' }]), hint3Caption: `${n} is ${even ? 'even' : 'odd'}. Can you tap it?` };
@@ -333,13 +333,13 @@
       const plus = c.rnd(10) < 7; let a, b, ans;
       for (let i = 0; i < 40; i++) { if (plus) { a = 100 * (1 + c.rnd(7)) + (c.rnd(3) === 0 ? 50 : 0); b = 100 * (1 + c.rnd(5)); ans = a + b; if (ans <= 1000) break; } else { a = 300 + 100 * c.rnd(8); b = 100 * (1 + c.rnd(5)); ans = a - b; if (ans >= 0) break; } }
       return landItem(c, { key: `h:${a}${plus ? '+' : '-'}${b}`, skill: 'hundreds', ans, wrong: others(c, ans, [ans + 100, ans - 100, ans + 10, ans - 10, plus ? a - b : a + b], 0, 1000), start: a, line: { min: 0, max: 1000, major: 100, minor: 10 },
-        show: `${a} ${plus ? '+' : '−'} ${b}`, caption: `Pip is on ${a}. ${plus ? 'Plus' : 'Minus'} ${b}. Where does Pip land?`, prompt: [ON].concat(NP(a), [plus ? PLUS : MINUS], NP(b), [WHERE]), say: x => `${a} ${plus ? '+' : '−'} ${b} = ${x}`, steps: seq(a, ans, 100), sentence: pm(a, plus, b, ans) });
+        show: `${a} ${plus ? '+' : '−'} ${b}`, caption: `Ollie is on ${a}. ${plus ? 'Plus' : 'Minus'} ${b}. Where does Ollie land?`, prompt: [ON].concat(NP(a), [plus ? PLUS : MINUS], NP(b), [WHERE]), say: x => `${a} ${plus ? '+' : '−'} ${b} = ${x}`, steps: seq(a, ans, 100), sentence: pm(a, plus, b, ans) });
     },
     mult: c => {
       let g, k, t = 0; do { g = 2 + c.rnd(c.easy ? 4 : 8); k = 2 + c.rnd(c.easy ? 4 : 9); } while ((g * k > 100 || c.recent.includes(`mul:${g}x${k}`)) && ++t < 200);
       const ans = g * k, max = ans <= 20 ? 20 : ans <= 50 ? 50 : 100;
       return landItem(c, { key: `mul:${g}x${k}`, skill: 'mult', ans, wrong: others(c, ans, [ans + k, ans - k, g + k, ans + g], 1, 100), start: 0, line: { min: 0, max, major: max <= 20 ? 1 : 10, minor: 1 },
-        show: `${g} × ${k}`, caption: `${g} jumps of ${k}. Where does Pip land?`, prompt: NP(g).concat([{ k: 'nlr_jumps_of', t: 'jumps of' }], NP(k), [WHERE]), say: x => `${g} × ${k} = ${x}`, steps: seq(0, ans, k), sentence: NP(g).concat([{ k: 'nw_times', t: 'times' }], NP(k), [EQ], NP(ans)) });
+        show: `${g} × ${k}`, caption: `${g} jumps of ${k}. Where does Ollie land?`, prompt: NP(g).concat([{ k: 'nlr_jumps_of', t: 'jumps of' }], NP(k), [WHERE]), say: x => `${g} × ${k} = ${x}`, steps: seq(0, ans, k), sentence: NP(g).concat([{ k: 'nw_times', t: 'times' }], NP(k), [EQ], NP(ans)) });
     },
     divide: c => {
       let j, k, t = 0; do { j = 2 + c.rnd(c.easy ? 4 : 9); k = 2 + c.rnd(c.easy ? 4 : 8); } while ((j * k > 100 || c.recent.includes(`div:${j}x${k}`)) && ++t < 200);
@@ -362,7 +362,7 @@
       const prompt = [{ k: 'nlr_hop_to', t: 'Hop to' }].concat(fracParts(n, d));
       return { key: `frac:${n}/${d}:${maxN}`, skill: 'fractions', mode: 'stones', type: 'frac', answer: 's' + n, cards: stones, pos: 0, n: maxN + 1, frac: d, cls: 'nlr nlrK nlr-frac n0', caption: `Hop to ${n % d === 0 ? n / d : n + '/' + d}.`, prompt, promptShort: prompt,
         target: `<span class="nlr-q"><b class="frb">${fracHTML(n, d)}</b></span>`,
-        right: () => { movePip(n); return { caption: `Yes! Pip landed on ${n}/${d}.`, parts: [YES, LANDED].concat(fracParts(n, d)), wait: 8000 }; },
+        right: () => { movePip(n); return { caption: `Yes! Ollie landed on ${n}/${d}.`, parts: [YES, LANDED].concat(fracParts(n, d)), wait: 8000 }; },
         wrong: cd => ({ caption: "Count the equal parts. Let's try another one.", parts: [COUNT, TRY] }),
         hint3: Array.from({ length: n }, (_, i) => fracParts(i + 1, d)).flat(), hint3Caption: `${n} of ${d} equal parts. Can you tap it?`, hint2Replace: [COUNT].concat(fracParts(1, d)), hint2Caption: `Count the equal parts from zero.` };
     },
@@ -385,7 +385,7 @@
     make(level, c) {
       const sk = c.skill && GEN[c.skill] ? c.skill : DEF[level]; let it = GEN[sk](c);
       for (let t = 0; t < 8 && c.recent.includes(it.key); t++) it = GEN[sk](c);
-      if (typeof it.right === 'function') { const r = it.right; it.right = cd => { advance(); return r(cd); }; }   // every finished question moves Pip along the race lane
+      if (typeof it.right === 'function') { const r = it.right; it.right = cd => { advance(); return r(cd); }; }   // every finished question moves Ollie along the race lane
       return it;
     },
     board(it, K) {
@@ -398,7 +398,7 @@
         <div class="nlr-sky"><div class="nlr-pip">${art.mascot('happy')}${hop ? `<span class="nlr-dir">${arrow(it.dir)}</span>` : ''}</div><div class="nlr-flag">${flag}</div></div>
         <div class="nlr-stones" style="--n:${nn}">${it.cards.map(c => `<div class="card nlr-stone${hop && c.id === 's' + it.p ? ' start' : ''}" role="button" tabindex="0" data-act="k-card" data-id="${c.id}" aria-label="${c.label}"><span class="pic"><b>${it.frac ? (+c.id.slice(1) % it.frac === 0 ? c.id.slice(1) / it.frac : `<span class="fr"><i>${c.id.slice(1)}</i><i>${it.frac}</i></span>`) : c.label}</b></span></div>`).join('')}</div>
         <div class="nlr-road"></div>
-        ${hop ? `<button type="button" class="nlr-here" data-act="nlr-here" aria-label="Here! Pip stops here">${LG.kit.api.UI.check}<b>Here!</b></button>` : ''}</div></div>`;
+        ${hop ? `<button type="button" class="nlr-here" data-act="nlr-here" aria-label="Here! Ollie stops here">${LG.kit.api.UI.check}<b>Here!</b></button>` : ''}</div></div>`;
     },
     tap(id, api) { const it = api.K.item; if (it.mode === 'hop') return hopTap(id, api); return api.defaultTap(id); },
     act(a, el, api) { if (a === 'nlr-here') hopHere(api); },

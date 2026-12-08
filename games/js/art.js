@@ -246,6 +246,11 @@
     spy: () => `<path d="M10 80L34 34l24 46z" fill="#ff5a5f"/><rect x="50" y="24" width="38" height="38" rx="4" fill="#4d96ff"/>
       <circle cx="50" cy="66" r="22" fill="#ffd93d"/>${eye(42, 62, 3.4)}${eye(58, 62, 3.4)}<path d="M42 74Q50 80 58 74" fill="none"/>
       <path d="M28 54h44" stroke-width="0"/><path d="M32 56h36v8H32z" fill="${INK}" opacity="0"/>`,
+    trail: () => `<path d="M14 88Q8 66 30 62T60 44 82 18" fill="none" stroke="#c58b5a" stroke-width="9" stroke-linecap="round" stroke-dasharray="2 13"/>
+      <ellipse cx="16" cy="86" rx="11" ry="7" fill="#9be15d"/><ellipse cx="44" cy="58" rx="11" ry="7" fill="#9be15d"/><ellipse cx="68" cy="36" rx="11" ry="7" fill="#9be15d"/>
+      <path d="M82 30V6" stroke-width="3.6" fill="none"/><path d="M82 6l14 6-14 7z" fill="#ff5a5f"/>${star5(44, 56, 8, 3.4, '#ffd93d')}`,
+    nn: () => `<rect x="6" y="58" width="88" height="28" rx="4" fill="#ffe9a8"/><path d="M14 58v10M26 58v6M38 58v10M50 58v6M62 58v10M74 58v6M86 58v10" fill="none" stroke-width="2.6"/>
+      <rect x="10" y="14" width="46" height="26" rx="5" fill="#4d96ff"/><rect x="56" y="14" width="30" height="26" rx="5" fill="#ff9f43"/>`,
     st: () => `<path d="M8 22Q30 12 50 24V86Q30 74 8 84z" fill="#fff"/><path d="M92 22Q70 12 50 24V86Q70 74 92 84z" fill="#fff"/>
       <path d="M50 24V86" fill="none"/><path d="M16 36q16-4 28 4M16 50q16-4 28 4" fill="none" stroke="#c9b6ff" stroke-width="3.4"/>
       ${star5(70, 48, 14, 6, '#ffd93d')}`,

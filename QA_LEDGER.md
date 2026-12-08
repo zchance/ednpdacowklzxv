@@ -1,4 +1,4 @@
-# QA ledger: Pip's Playground
+# QA ledger: Ollie's Playground
 
 Every correction becomes a rule here. Every later change is checked against all active rules before it is shown.
 

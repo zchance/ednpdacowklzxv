@@ -1,4 +1,4 @@
-/* Pip's Playground. Font: "Kid Reader" = bundled Latin subset of Andika (SIL OFL), single-story a and g. See fonts/OFL-NOTICE.txt. */
+/* Ollie's Playground. Font: "Kid Reader" = bundled Latin subset of Andika (SIL OFL), single-story a and g. See fonts/OFL-NOTICE.txt. */
 @font-face { font-family: 'Kid Reader'; src: url(fonts/KidReader-Regular.woff2) format('woff2'); font-weight: 400; font-display: swap; }
 @font-face { font-family: 'Kid Reader'; src: url(fonts/KidReader-Bold.woff2) format('woff2'); font-weight: 700; font-display: swap; }
 :root { --ink: #2d2a5a; --shadow: 0 1vmin 0 rgba(0,0,0,.13), 0 1.6vmin 2.4vmin rgba(40,40,100,.18); }
@@ -105,6 +105,8 @@ svg.ui { display: block; width: 100%; height: 100%; stroke: #fff; stroke-linecap
 .card.demo-press { transform: scale(.95) translateY(.7vmin); box-shadow: 0 .25vmin 0 rgba(40,40,80,.14), var(--shadow); }
 .card .pic { display: block; width: min(80cqw, 78cqh); height: min(80cqw, 78cqh); pointer-events: none; }
 .hear { position: absolute; left: 2.4cqw; bottom: 2.4cqh; z-index: 2; box-sizing: border-box; width: max(44px, min(15cqw, 15cqh, 56px)); height: max(44px, min(15cqw, 15cqh, 56px)); border: 0; border-radius: 50%; background: #4d96ff; padding: 0; color: #fff; box-shadow: 0 3px 0 #2f6fd6, 0 0 0 2px #fff; cursor: pointer; display: grid; place-items: center; overflow: visible; }
+/* An invisible ring around the speaker: a tap just beside it plays the word instead of answering with the card (review bug 9). */
+.hear::before { content: ''; position: absolute; inset: -10px; border-radius: 50%; }
 .hear .ui { width: 62%; height: 62%; display: block; stroke: #fff; overflow: visible; }
 .hear:active { transform: scale(.9); box-shadow: 0 1px 0 #2f6fd6, 0 0 0 2px #fff; }
 .fnd { display: none; position: absolute; top: 3cqh; right: 3cqw; width: min(26cqw, 30cqh); height: min(26cqw, 30cqh); pointer-events: none; }
@@ -188,7 +190,7 @@ svg.ui { display: block; width: 100%; height: 100%; stroke: #fff; stroke-linecap
 .panel.danger-panel { border-top: 10px solid #e0525a; } .panel.danger-panel h2 { color: #b0343c; }
 .kreset { white-space: nowrap; } .kreset-all { margin-top: .8em; gap: .4em; flex-wrap: wrap; align-items: center; }
 .row { display: flex; align-items: center; gap: 1.2vmin; margin: .6em 0; flex-wrap: wrap; } .row.col { flex-direction: column; align-items: flex-start; }
-.row input[type=checkbox] { width: 28px; height: 28px; } select, #nick, #pname, #pnick { font-size: 1em; padding: .5em .8em; border-radius: 12px; border: 3px solid #d9e2f5; background: #fff; } #nick, #pname, #pnick { width: min(100%, 24em); }
+.row input[type=checkbox] { width: 28px; height: 28px; } select, #nick, #pname, #pnick, #sayas, #psayas { font-size: 1em; padding: .5em .8em; border-radius: 12px; border: 3px solid #d9e2f5; background: #fff; } #nick, #pname, #pnick, #sayas, #psayas { width: min(100%, 24em); }
 .av-pick { display: flex; flex-wrap: wrap; gap: 1.2vmin; } .av { width: max(64px, 10vmin); height: max(64px, 10vmin); border-radius: 50%; border: .7vmin solid #fff; background: var(--bg); padding: 1.2vmin; box-shadow: var(--shadow); } .av.on { border-color: #4d96ff; outline: .6vmin solid #bcd5ff; }
 
 /* ---------- animation ---------- */
@@ -217,3 +219,9 @@ svg.ui { display: block; width: 100%; height: 100%; stroke: #fff; stroke-linecap
 body.rm *, body.rm *::before, body.rm *::after { animation: none !important; transition: none !important; }
 body.rm .confetti { display: none; }
 @media (prefers-reduced-motion: reduce) { body *, body *::before, body *::after { animation-duration: .01ms !important; } .confetti { display: none; } }
+/* Uploaded player photo (stays on the device) and the picker's photo button; pronoun and "Ollie says" chips */
+.face-photo { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+.av-photo { overflow: hidden; display: inline-flex; align-items: center; justify-content: center; } .av-photo .face-photo { border-radius: 50%; }
+.av-up { font-weight: 800; font-size: max(15px, 2.2vmin); color: #2f6fd6; }
+.pr-pick .chip, .call-pick .chip { padding-left: 2.4vmin; display: inline-flex; margin-right: 1vmin; min-height: 44px; }
+.chip[disabled] { opacity: .45; }

@@ -1,10 +1,10 @@
 /* Game kit: the shared play loop for every game after Sound Hunt.
-   One tap chooses. Pip shows how on the very first round, and the prompt replays when nothing happens for a while.
+   One tap chooses. Ollie shows how on the very first round, and the prompt replays when nothing happens for a while.
    The lightbulb (or a wrong tap) climbs the hint ladder (FB-005..007):
      1 the question again, more slowly;
      2 a clue that narrows the choice (one wrong choice goes away, or the game shows the key feature). The answer is NOT shown;
-     3 the model: Pip shows and says the answer, and the learner then gives it herself.
-   Waiting never climbs the ladder by itself. Choices stay locked while Pip is answering a wrong tap, so fast guessing is not faster.
+     3 the model: Ollie shows and says the answer, and the learner then gives it herself.
+   Waiting never climbs the ladder by itself. Choices stay locked while Ollie is answering a wrong tap, so fast guessing is not faster.
    A star is earned for a question answered without a wrong tap and without a clue; finishing the round always earns the sticker.
    A question that ended with the model comes back later (FB-009); after three wrong taps the next question is an easier one (FB-010).
    Spoken lines are recorded Samara clips from LG.audioPack; a line with no clip yet is spoken by the device voice (see NEW-CLIPS.md).
@@ -137,13 +137,15 @@
     $ov.innerHTML = `<div class="modal"><div class="panel choose">${levelChoices(unlockedLevels(p, id), recLevel(p, id), `data-act="k-level" data-g="${id}"`)}
       <button class="btn round close" data-act="close-modal" aria-label="Close">${UI.x}</button></div></div>`;
   }
-  function start(id, level) {
+  /* opts (from Ollie's Trail, js/trail.js): { skills: [skill ids to practise, in turn], total: questions in this round, trail: what to report back } */
+  function start(id, level, opts) {
     const game = GAMES[id], p = S.current(); if (!game || !p) return;
-    stop();
-    K = { id, game, level, idx: 0, total: (typeof game.total === 'function' ? game.total(level, p) : game.total) || 5, stars: 0, items: 0, hint: 0, hintReq: false, lock: false, item: null, recent: [], idleN: 0 };
+    stop(); opts = opts || {};
+    K = { id, game, level, idx: 0, total: opts.total || (typeof game.total === 'function' ? game.total(level, p) : game.total) || 5, trail: opts.trail || null, stars: 0, items: 0, hint: 0, hintReq: false, lock: false, item: null, recent: [], idleN: 0 };
     const sp = planSkills(p, id, game, level, K.total); K.skillPlan = sp.plan; K.easy = sp.easy; K.focus = sp.focus; K.prev = sp.prev;
+    if (opts.skills && opts.skills.length) { const ok = opts.skills.filter(s => (skillsOf(game, level) || []).some(x => x.id === s)); if (ok.length) { K.skillPlan = Array.from({ length: K.total }, (_, i) => ok[i % ok.length]); K.prev = null; K.easy = false; } }
     K.adult = !!p.settings.withAdult;   // a grown-up is sitting alongside: games may ask for spoken answers the grown-up confirms (AUD-007)
-    const g = gp(p, id); if (g.redo && g.redo.l === level && K.skillPlan.length) { K.skillPlan[0] = g.redo.s; } if (g.redo) { delete g.redo; S.save(); }   // FB-009: last round's modelled question comes back first
+    const g = gp(p, id); if (g.redo && g.redo.l === level && K.skillPlan.length && !K.trail) { K.skillPlan[0] = g.redo.s; } if (g.redo) { delete g.redo; S.save(); }   // FB-009: last round's modelled question comes back first
     if (game.round) game.round(K, p);
     app().nav('mini');
     next();
@@ -176,7 +178,7 @@
     }
     const p = S.current(), g = gp(p, K.id); g.rounds++; S.save();
     const unlocked = checkUnlock(p, K.id);
-    const res = { game: K.id, level: K.level, stars: K.stars, unlocked };
+    const res = { game: K.id, level: K.level, stars: K.stars, total: K.total, unlocked, trail: K.trail };
     clearIdle(); K = null;
     app().finishMini(res);
   }
@@ -350,7 +352,7 @@
 
   /* ---------- answering ---------- */
   /* One record per tap. ok + ft = first try. A wrong tap carries a = how many wrong taps came before it on this question (only a = 0 is scored). */
-  /* What a question asked, in plain words for the grown-up report: the game's own item.desc, or the question as Pip says it. */
+  /* What a question asked, in plain words for the grown-up report: the game's own item.desc, or the question as Ollie says it. */
   function describe(it) {
     let t = it.desc || (it.prompt || []).map(x => x && x.t).filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
     const c = !it.desc && it.cards && !it.tap && it.cards.filter(x => x.ok); if (c && c.length === 1 && c[0].label) t += ' (answer: ' + c[0].label + ')';
@@ -367,7 +369,7 @@
     S.logItem(p, Object.assign({}, extra || {}, rec));
     K.items++;
   }
-  /* A star is for an answer she found herself: no wrong tap and no clue (hearing the question again is fine). Otherwise Pip still cheers. */
+  /* A star is for an answer she found herself: no wrong tap and no clue (hearing the question again is fine). Otherwise Ollie still cheers. */
   const earned = () => !K.wrongs && K.maxHint <= 1;
   function addStar(target) {
     if (K.chk) return false;
@@ -404,7 +406,7 @@
     say(fb.parts).then(ok => { if (ok) go(); });
     K.nextT2 = setTimeout(() => { if (live() && K.done) go(); }, fb.wait || 7000);
   }
-  /* A wrong tap: Pip says what was picked, and only then can she tap again. The next hint step always follows, so a fast second tap cannot skip it. */
+  /* A wrong tap: Ollie says what was picked, and only then can she tap again. The next hint step always follows, so a fast second tap cannot skip it. */
   function wrong(e, fb, extra) {
     if (K.chk) return chkAnswer(false, e);
     log(false, extra); K.wrongs++; sfx('soft');
@@ -439,7 +441,7 @@
       setCap(it.hint2Caption || (dropped ? 'One is gone. Listen again.' : it.hint1Caption || it.caption));
       p = say(clue && clue.length ? clue : (it.hint1 || it.prompt), clue && clue.length ? undefined : { slow: true });
     } else {
-      /* The model: Pip shows and says the answer; she then gives it herself (FB-007). The question will come back (FB-009). */
+      /* The model: Ollie shows and says the answer; she then gives it herself (FB-007). The question will come back (FB-009). */
       K.modelled = true;
       const target = it.hintEl ? it.hintEl() : el(it.answer);
       if (target) target.classList.add('glow', 'arrow');
@@ -453,7 +455,7 @@
   /* ---------- spoken answers a grown-up confirms (AUD-007, ROLE-006) ----------
      sayItem() builds a question with nothing to tap for the child: she says or reads something aloud and the grown-up beside her taps
      the tick ("I heard it") or the round arrow ("try again"). "Try again" is scored like a wrong tap and walks the same hint ladder;
-     step 3 is the model (Pip says it, she repeats it, the grown-up ticks). Games only make these when ctx.adult is true.
+     step 3 is the model (Ollie says it, she repeats it, the grown-up ticks). Games only make these when ctx.adult is true.
        o: { key, skill, target, caption, prompt, stim (html shown big), ask (short line for the grown-up strip),
             clue: {caption, parts}, model: {caption, parts}, right: {caption, parts}, again: {caption, parts} } */
   function sayItem(o) {

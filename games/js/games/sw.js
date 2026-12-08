@@ -1,9 +1,9 @@
-/* Sight Word Hopscotch: Pip says a sight word (or phrase, or sentence); hop on (tap) the square that shows it.
+/* Sight Word Hopscotch: Ollie says a sight word (or phrase, or sentence); hop on (tap) the square that shows it.
    Every round is one hopscotch board (6 squares at Beginner, 8 after) that never holds a word twice.
    Squares are asked in RANDOM order and carry no numbers. A hopped square keeps its word, shows footprints and stays a (wrong)
    choice. Two questions of a full round go back to a square hopped earlier (first the ones that needed help, SWH-019), so at
    least three squares are still un-hopped on every question, the last one included: "the one without feet" is never the answer
-   for free. Pip tosses the marker on one square; it is left for the way back (second half of the round, SWH-005).
+   for free. Ollie tosses the marker on one square; it is left for the way back (second half of the round, SWH-005).
    Words are taught most-frequent-first (Dolch frequency order, SWH-011). A word is KNOWN when it was answered first try on two
    different days (SWH-015/016, light). At most 3 new words go on a board, after the words still in progress, and none while six
    words are still being learned; the rest are known words and look-alikes (me/my/we, was/saw, it/in/is). Matching never counts
@@ -12,7 +12,7 @@
    Kindergarten: Dolch pre-primer and primer. 1st: Dolch 1st grade plus two- to four-word phrases (SWH-012).
    2nd: Dolch 2nd grade plus short sentences on one square (SWH-013). 3rd: Dolch 3rd grade plus expression: the same sentence
    ending in . ? or ! is read one way and she hops on the one that matches (SWH-014).
-   Hints (SWH-018): 1 the word again, slowly; 2 one wrong square goes away and a decodable word is sounded out; 3 Pip says it
+   Hints (SWH-018): 1 the word again, slowly; 2 one wrong square goes away and a decodable word is sounded out; 3 Ollie says it
    and shows the square. With a grown-up alongside (ctx.adult) about one question in three is read aloud instead (SWH-003):
    the square is shown big, she reads it, the grown-up taps the tick or "try again".
    The squares have no speaker buttons on purpose: reading the word is the skill. */
@@ -194,7 +194,7 @@
       }),
       wrong: card => { const o = R.board.find(x => x.id === card.id); return { caption: `That says "${o.x}". Let's try another one.`, parts: [SAYS, KIND[o.sk].clip(o.x), TRY] }; },
       /* SWH-018: 1 the word again, slowly (hint1). 2 a clue that is not the answer: one wrong square goes away, and a decodable
-         word is sounded out. 3 Pip says it and the square glows. */
+         word is sounded out. 3 Ollie says it and the square glows. */
       hint2Drop: true, hint2: snd ? [SND].concat(snd) : undefined,
       hint2Caption: snd ? 'One is gone. Listen to the sounds.' : match ? 'One is gone. Look again.' : 'One is gone. Listen again.',
       hint3: [clip], hint3Caption: 'This one! Can you hop on it?',
@@ -256,7 +256,7 @@
       2: [{ id: 'second', label: '2nd grade words' }, { id: 'sentences', label: 'Short sentences' }],
       3: [{ id: 'third', label: '3rd grade words' }, { id: 'expression', label: 'Reading with expression (. ? !)' }],
     },
-    how: [{ k: 'sw_how', t: 'Pip says a word. Hop on the square that shows it!' }],
+    how: [{ k: 'sw_how_ollie', t: 'Ollie says a word. Hop on the square that shows it!' }],
     round(K, p) {
       const hist = LG.store.db.items.filter(i => i.p === p.id && i.g === 'sw');
       K.sw = build(K.level, K.skillPlan.length ? K.skillPlan : Array(K.total).fill(DEF[K.level]), hist, { shuffle: LG.kit.api.shuffle, rnd: LG.kit.api.rnd, easy: K.easy });

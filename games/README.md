@@ -1,9 +1,9 @@
-# Pip's Playground
+# Ollie's Playground
 
 Ten early reading and math games for young children: a hub, Sound Hunt, and nine games that share one game loop. Plain HTML/CSS/JS. No build step, no dependencies, no accounts, no network calls of its own. Works offline once the sounds are saved (see "Offline play").
 
 ## Players
-A fresh device has no players. A grown-up adds one from the "New player" card (behind the grown-up gate): a short name for the profile card and greetings, an optional full name that never leaves the device, an avatar and a starting level. Nothing about any child is in the source code.
+A fresh device has no players. A grown-up adds one from the "New player" card (behind the grown-up gate): a short name for the profile card and greetings, an optional "say it as" spelling so the device voice says a nickname as a word, pronouns (she / her or he / him, kept for future lines about the player), a picture (a drawn animal or an uploaded photo, shrunk to a small square) and a starting level. The grown-up area can also hold a recording of each name, which Ollie then says in the greeting. Full name, photo and name recordings never leave the device except in its backup file. Nothing about any child is in the source code.
 
 ## Run locally
     python -m http.server 8765 --bind 127.0.0.1      # from the folder above games/, then open http://127.0.0.1:8765/games/
@@ -34,9 +34,10 @@ After you change any shell file, bump `VERSION` in `sw.js` (for example `pip-v36
 ## Recorded audio
 `js/audiopack.js` and `js/audiopack-games.js` fill `LG.audioPack` with the recorded clips in `audio/` (one voice throughout). A spoken line is a list of parts, each `{ k: '<clip key>', t: '<the words>' }`.
 
+- When Ollie starts talking after more than 4 seconds of quiet (or for the first line after the page loads), a 0.7 s silent clip (`audio/lead_silence.mp3`) plays first, so a tablet or Bluetooth speaker that is waking up does not clip the first word. Parts inside a sentence are never padded.
 - If a key has a clip, the clip plays. If the clip fails to load, the device voice says `t` for that part, once.
-- If a key has no clip yet, the device voice says `t`. Lines added after the last recording session use keys that start with `new_`; they are listed with their words in `tools/NEW-CLIPS.md` (and per game in `tools/new-clips/`) so they can be recorded in one batch and added to the pack.
-- Seven recorded lines say the old mascot name "Pip" (`nlr_on`, `nlr_where`, `nlr_landed`, `nlr_win`, `nlr_how`, `spy_how`, `sw_how`), and the captions and the app title match them. Renaming the character to Ollie in speech means re-recording those seven and changing the captions together.
+- If a key has no clip yet, the device voice says `t`. Lines added after the last recording session use keys that start with `new_`; they are listed with their words in `tools/NEW-CLIPS.md` (and per game in `tools/new-clips/`) so they can be recorded in one batch and added to the pack. All lines listed there so far are recorded.
+- The character was called "Pip" until December 2026. The eight lines that said the name were re-recorded as "Ollie" under new keys ending in `_ollie` (`nlr_on_ollie`, `nlr_where_ollie`, `nlr_landed_ollie`, `nlr_win_ollie`, `nlr_how_ollie`, `new_nlr_here_ollie`, `spy_how_ollie`, `sw_how_ollie`), so devices that cached the old clips fetch the new ones. Internal names (CSS classes like `.nlr-pip`, `movePip`, the `pip-v…` cache names and the backup id `pips-playground`) keep the old name on purpose: changing them would break old backups and caches.
 - Bare letter sounds (`ph_*`) are never spoken by the device voice, because a synthetic voice says the letter name or adds a vowel.
 - "Slower speech" and the first hint play clips at a lower speed.
 
@@ -88,10 +89,21 @@ Ollie names a sound; tap the pictures (from 1st Grade, the words) that start wit
 With "a grown-up is playing along" on, each round has one thing to say instead of tap, after the second hunt. The two kinds take turns. In one, Ollie shows a picture and asks for its first (or last) sound; the grown-up taps the tick or the round arrow. The arrow is a miss and walks the three hint steps: the question again, the word stretched, then Ollie says the sound for her to echo. From 1st Grade she reads a word aloud instead. In the other, a real-world hunt, she finds something nearby that starts with the sound; the tick gives a star, the arrow skips it, and nothing is scored.
 
 <!-- kit-games -->
-## The other nine games (js/kit.js)
+## Ollie's Trail (js/trail.js)
+A wide tile at the top of the hub opens a map of stepping stones. Two trails, picked with the tabs at the top: **Little Steps** (24 steps for Beginner and Kindergarten, in four lands: Counting Corner, Compare Cove, Pattern Pond, Shape Garden) and **Math Trail** (36 weeks of 1st grade, in four lands of nine: Number Meadow, Twenty Woods, Hundred Hills, Clock Tower Town). The suggested pace is 3 to 5 steps a week.
+
+Every step is a short lesson built the same way:
+- **The idea first.** The lesson card shows one picture (a ten frame, a number bond, a bar model, a number line, a clock...) and Ollie explains the idea in one or two sentences.
+- **Objects, then pictures, then numbers.** Two to four short rounds follow, always in that order: things to count and move (Snack Shop, Make Ten counters), then pictures of the same idea (ten frames, number bonds, bar models, graphs), then the plain numbers (numerals, the number line). Each round is an ordinary round of a game, set to that step's skill and length (6 to 12 questions in all), so it counts toward the game's levels and shows in the report.
+- **Mastery before moving on.** The step gets 1 to 3 stars from the answers found on the first try (80% or more: 3, 50% or more: 2). The next stone opens at 2 stars; with 1 star Ollie asks to practise the step again. Review steps close every land. A grown-up can open every stone, or start a trail over, in the grown-up area.
+
+## Number Nook (js/games/nn.js)
+The trail's own game, for the skills no other game covers; it has no hub tile. Beginner: find a numeral. Kindergarten: number words (one to ten); "still the same" (two rows, one spread out: which has more, or are they the same?). 1st grade: measuring with cubes and with a centimeter ruler, picture graphs (how many, most, fewest, how many more), comparing numbers to 100, and bar models drawn to scale (two parts and the whole, a missing part, how many more).
+
+## The other games (js/kit.js)
 Each game is one file in `js/games/` (plus its own stylesheet in `css/`) that plugs into `js/kit.js`, which runs the shared loop described above. A round is 5 to 8 questions depending on the game and ends on the shared sticker celebration. Answers are logged per game and per skill. Extra art is in `js/art-more.js` and `js/art-spec.js`.
 
-The mascot is Ollie the owl (`mascot()` in `js/art.js`). The recorded voice and the captions still call the character "Pip"; see "Recorded audio".
+The mascot is Ollie the owl (`mascot()` in `js/art.js`). The voice, captions and app title call the character Ollie too.
 
 - **Rhyme Time.** Beginner: Ollie says a word and shows its picture; tap the one of three pictures that rhymes (two when the game eases off), and at most two questions in six are "Do they rhyme?" with thumbs up or down. Nothing is printed. Kindergarten: pick the rhyme from three pictures or tap the odd one out; word families start with -an -en -un and the others open as answers come right first try. 1st to 3rd: printed word families, rhyme chains, rhymes that are spelled differently, look-alike yes/no, finish the poem. With a grown-up: two questions in six become "Say a word that rhymes with cat" (made-up words count at Beginner and Kindergarten).
 - **Word Builder.** Ollie says a word and the child changes one tile to make it. The word to make is never printed; she sees the start word and, where there is one, a picture. Beginner: change the first letter of a picture word (the place is already chosen). Kindergarten: first, last or middle sound; she picks the place, then the tile. 1st: digraphs, silent e, and free build. 2nd: vowel teams, r-vowels, endings. 3rd: prefixes, suffixes (with a meaning question), compounds, homophones. A wrong tile shows the word she made beside the picture she was asked for. With a grown-up she is sometimes asked to read aloud the word she just built. Older Beginner records are relabelled to the Beginner skill (`wb:bfirst`) the first time the game loads.
@@ -115,7 +127,7 @@ The mascot is Ollie the owl (`mascot()` in `js/art.js`). The recorded voice and 
 `tools/harness.js` loads the real scripts in the order `index.html` does, against a stand-in page.
 
 ## Data and privacy
-Everything is stored in this browser only (localStorage key `lg.v1`): short name, optional full name, avatar, levels, stars, stickers, settings, one record per answer (game, skill, right or wrong, hints, the date), minutes played per day and per game, warm-up check results (the newest 30 per player). No photos, location, recordings or accounts; nothing is sent anywhere. Deleting a player removes all of their data. A link that leaves the games can be put behind the grown-up gate under "Whole app".
+Everything is stored in this browser only (localStorage key `lg.v1`): short name, optional full name, how to say it, pronouns, the picture or photo, any name recordings, levels, stars, stickers, settings, one record per answer (game, skill, right or wrong, hints, the date), minutes played per day and per game, warm-up check results (the newest 30 per player). No location, no recordings of the child's voice, and no accounts; nothing is sent anywhere. Deleting a player removes everything stored about that player. A link that leaves the games can be put behind the grown-up gate under "Whole app".
 
 ## Licenses
 All art is original inline SVG made for this project (`js/art.js`, `js/art-more.js`, `js/art-spec.js`). Sound effects are synthesized in code. The font is a subset of Andika (SIL Open Font License 1.1), renamed "Kid Reader"; see `fonts/OFL-NOTICE.txt`.

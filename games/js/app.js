@@ -1,4 +1,4 @@
-/* Pip's Playground: hub + Sound Hunt prototype. Plain JS, no build step. */
+/* Ollie's Playground: hub + Sound Hunt prototype. Plain JS, no build step. */
 (function (LG) {
   const { art, store: S, audio: AU, data: D } = LG;
   const $app = document.getElementById('app'), $ov = document.getElementById('overlay');
@@ -31,10 +31,24 @@
   };
   const star = (c) => art.star(c);
   const avatarSvg = id => art.pic(id);
+  /* A player's picture: the uploaded photo if there is one, else the drawn animal. */
+  const faceOf = p => (p && p.photo ? `<img class="face-photo" src="${p.photo}" alt="">` : avatarSvg(p ? p.avatar : 'cat'));
+  /* Shrink an uploaded picture to a 256 px square (centre crop) so it fits in the browser's storage. */
+  function shrinkPhoto(file, cb) {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      const n = 256, c = document.createElement('canvas'), m = Math.min(im.naturalWidth, im.naturalHeight); c.width = c.height = n;
+      c.getContext('2d').drawImage(im, (im.naturalWidth - m) / 2, (im.naturalHeight - m) / 2, m, m, 0, 0, n, n);
+      URL.revokeObjectURL(url); cb(c.toDataURL('image/jpeg', 0.82));
+    };
+    im.onerror = () => { URL.revokeObjectURL(url); cb(null); };
+    im.src = url;
+  }
+  const photoBtn = (src, act) => `<button class="av av-photo ${src ? 'on' : ''}" data-act="${act}" aria-label="Use a photo" style="--bg:#eef3ff">${src ? `<img class="face-photo" src="${src}" alt="">` : '<span class="av-up">Photo</span>'}</button>`;
 
   /* ------------------------------ app state ------------------------------ */
   let screen = 'profiles', G = null, tickBuf = 0, warned = '', lastInput = Date.now();
-  const PARENT = { profiles: null, hub: 'profiles', game: 'hub', mini: 'hub', celebrate: 'hub', levelup: 'hub', stickers: 'hub', parent: 'hub', newplayer: 'profiles' };
+  const PARENT = { profiles: null, hub: 'profiles', game: 'hub', mini: 'hub', celebrate: 'hub', levelup: 'hub', stickers: 'hub', parent: 'hub', newplayer: 'profiles', trail: 'hub' };
 
   function applySettings() {
     const p = S.current(), st = p ? p.settings : {};
@@ -50,7 +64,7 @@
   window.addEventListener('popstate', () => { const t = PARENT[screen]; if (t) { screen = t; if (t === 'profiles') S.setCurrent(null); AU.stop(); render(); } else history.pushState({ s: screen }, ''); });
   function render() {
     applySettings(); $ov.innerHTML = '';
-    ({ profiles: rProfiles, hub: rHub, game: rGame, mini: () => LG.kit && LG.kit.render(), celebrate: rCelebrate, levelup: rLevelUp, stickers: rStickers, parent: rParent, newplayer: rNewPlayer })[screen]();
+    ({ profiles: rProfiles, hub: rHub, game: rGame, mini: () => LG.kit && LG.kit.render(), celebrate: rCelebrate, levelup: rLevelUp, stickers: rStickers, parent: rParent, newplayer: rNewPlayer, trail: () => LG.trail.render() })[screen]();
   }
   const sfx = n => AU.sfx(n, !S.current() || S.current().settings.sfx);
   const say = (parts, o) => AU.say(parts, o);
@@ -65,7 +79,7 @@
       <button class="btn round parent-btn" data-act="gate-parent" aria-label="Grown-ups">${UI.grown}</button>
       <div class="pf-hero"><div class="pf-pip">${art.mascot('happy')}</div><div class="bubble">Who is playing?</div></div>
       <div class="pf-grid">${ps.map((p, i) => `<button class="avatar-btn" data-act="pick" data-id="${p.id}" style="--bg:${AV_BG[AV.indexOf(p.avatar) % 8]}">
-          <span class="avatar-face">${avatarSvg(p.avatar)}</span><span class="avatar-name">${esc(S.shortName(p))}</span></button>`).join('')}
+          <span class="avatar-face">${faceOf(p)}</span><span class="avatar-name">${esc(S.shortName(p))}</span></button>`).join('')}
         <button class="avatar-btn add" data-act="gate-new" aria-label="New player (grown-ups)"><span class="avatar-face plus">${UI.plus}</span><span class="avatar-name">New player</span><span class="mini-lock">${UI.lock}</span></button>
       </div></section>`;
   }
@@ -73,12 +87,12 @@
   /* ------------------------------ hub ------------------------------ */
   function rHub() {
     const p = S.current(); if (!p) return nav('profiles', false);
-    const tiles = D.GAMES.map(g => `<button class="tile ${g.play ? 'play' : 'locked'}" data-act="tile" data-id="${g.id}" style="--a:${g.a};--b:${g.b}" aria-label="${esc(g.name)}">
+    const tiles = `<button class="tile trail-tile" data-act="tr-open" style="--a:#ffb800;--b:#e07a00" aria-label="Ollie's Trail"><span class="t-art">${art.icon('trail')}</span><span class="t-label">Ollie's Trail</span></button>` + D.GAMES.filter(g => g.hub !== false).map(g => `<button class="tile ${g.play ? 'play' : 'locked'}" data-act="tile" data-id="${g.id}" style="--a:${g.a};--b:${g.b}" aria-label="${esc(g.name)}">
         <span class="t-art">${art.icon(g.id)}</span><span class="t-label">${esc(g.name)}</span>
         ${g.play ? '' : `<span class="t-lock">${UI.lock}</span><span class="t-soon">Soon</span>`}</button>`).join('');
     $app.innerHTML = `<section class="hub">
       <header class="hub-top">
-        <button class="who" data-act="switch" aria-label="Change player"><span class="who-face" style="--bg:${AV_BG[AV.indexOf(p.avatar) % 8]}">${avatarSvg(p.avatar)}</span><span class="who-name">${esc(S.shortName(p))}</span></button>
+        <button class="who" data-act="switch" aria-label="Change player"><span class="who-face" style="--bg:${AV_BG[AV.indexOf(p.avatar) % 8]}">${faceOf(p)}</span><span class="who-name">${esc(S.shortName(p))}</span></button>
         <div class="hub-pip"><div class="pip-small">${art.mascot('happy')}</div><div class="bubble sm" id="cap">Hi ${esc(S.shortName(p))}! Pick a game!</div></div>
         <div class="counters"><span class="count">${star('#ffd93d')}<b>${p.stars}</b></span><span class="count">${art.icon('sticker')}<b>${p.stickers.length}</b></span></div>
         <button class="btn round parent-btn" data-act="gate-parent" aria-label="Grown-ups">${UI.grown}</button>
@@ -288,7 +302,7 @@
   function clearIdle() { if (G && G.idleT) { clearTimeout(G.idleT); G.idleT = null; } }
   function armIdle() {
     clearIdle(); if (!G || screen !== 'game') return;
-    if ((G.idleN || 0) >= 4) return;   // after four reminders Pip waits quietly instead of talking to an empty room
+    if ((G.idleN || 0) >= 4) return;   // after four reminders Ollie waits quietly instead of talking to an empty room
     const slow = S.current() && S.current().settings.moreTime ? 2 : 1;
     G.idleT = setTimeout(() => {
       if (!G || screen !== 'game' || G.lock) return;
@@ -363,7 +377,7 @@
       });
       if (done) setTimeout(() => { if (G && G.lock && G.scene === sc) sceneDone(); }, 5200);
     } else {
-      /* The cards stay locked until Pip has said what was picked, and the next hint step always follows: a fast second tap cannot skip it or pass as a first try. */
+      /* The cards stay locked until Ollie has said what was picked, and the next hint step always follows: a fast second tap cannot skip it or pass as a first try. */
       G.wrong++; sfx('soft'); el.classList.add('oops');
       const other = sc.word ? null : sc.mode === 'fin' ? c.fin : c.init;
       const hasPh = !!(other && LG.audioPack['ph_' + other]);
@@ -393,8 +407,8 @@
   /* ---- Sound Hunt with a grown-up playing along (AUD-007, ROLE-006, SH-008) ----
      Once a round, after the second hunt, there is one thing to SAY instead of tap, and the grown-up answers with the tick or the round arrow.
      Two kinds take turns:
-       sound: Pip shows a picture and asks for its first (or last) sound; from 1st grade on she reads a word aloud instead. It is scored like any
-              other answer: the arrow is a miss and walks the hint ladder (the question again, then the word stretched, then Pip says it and she echoes).
+       sound: Ollie shows a picture and asks for its first (or last) sound; from 1st grade on she reads a word aloud instead. It is scored like any
+              other answer: the arrow is a miss and walks the hint ladder (the question again, then the word stretched, then Ollie says it and she echoes).
        real:  a real-world hunt: find something nearby that starts with the sound. A bonus: a star for the tick, the arrow skips it, nothing is scored. */
   const SAYQ = { init: { k: 'new_sh_say_start', t: 'What sound does it start with? Say the sound.' }, fin: { k: 'new_sh_say_end', t: 'What sound does it end with? Say the sound.' } };
   const SAYCLUE = { init: { k: 'new_sh_listen_start', t: 'Listen to the start.' }, fin: { k: 'new_sh_listen_end', t: 'Listen to the end.' } };
@@ -448,7 +462,7 @@
     const st = G && G.say; if (!st || st.lock || st.done || st.kind === 'real') return; const sc = st.sc;
     st.hint = Math.min(3, st.hint + 1); if (requested) st.hintReq = true; setMood('think'); sfx('hint');
     if (st.hint === 1) return promptSay(true);
-    if (st.kind === 'read') {   // a word to read: the sound it is about first, then Pip reads it and she echoes
+    if (st.kind === 'read') {   // a word to read: the sound it is about first, then Ollie reads it and she echoes
       if (st.hint === 2) { setGCap('Look at each letter. Say the sounds, then the word.'); return say(sndParts(sc).length ? sndParts(sc) : [READW], { slow: true }); }
       setGCap(`${st.pic.id}. Say it with me!`); return say([wclip(st.pic.id), { k: 'sw_echo', t: 'Say it with me!' }]);
     }
@@ -477,7 +491,7 @@
       say(st.kind === 'read' ? [{ k: 'fb_yes', t: 'Yes!' }, wclip(st.pic.id)] : [{ k: 'fb_yes', t: 'Yes!' }, { k: 'stretch_' + st.pic.id, t: st.pic.name }, { k: sc.mode === 'fin' ? 'fb_ends' : 'fb_starts', t: sc.mode === 'fin' ? 'ends with' : 'starts with' }, { k: 'ph_' + sc.target, t: (D.SOUNDS[sc.target] || {}).tts || sc.target }]).then(go);
       setTimeout(go, 6000); return;
     }
-    st.wrong++; sfx('soft');   // "try again": the next hint step follows, exactly as after a wrong tap, and the buttons wait until Pip has said it
+    st.wrong++; sfx('soft');   // "try again": the next hint step follows, exactly as after a wrong tap, and the buttons wait until Ollie has said it
     const p2 = sayHint(false) || Promise.resolve(); let over = false; const un = () => { if (!over) { over = true; st.lock = false; if (G && G.say === st) setMood('happy'); } };
     st.lock = true; p2.then(un); setTimeout(un, 9000);
   }
@@ -542,17 +556,17 @@
     say(lvlLine(G.game, l).concat(lim ? [{ k: 'cel_limit', t: "That's all for today. See you tomorrow!" }] : []));
   }
   function rCelebrate() {
-    const p = S.current(), lim = limitReached(), st = G.sticker, bk = LG.art.STICKER_BOOKS;
+    const p = S.current(), lim = limitReached(), st = G.sticker, bk = LG.art.STICKER_BOOKS, trl = G.trailInfo;
     const bookBanner = st && st.bookDone ? `<div class="bookdone">${st.allDone ? 'Every sticker book is full!' : `Sticker book full! Next: <b>${esc(bk[st.nextBook].name)}</b>`}</div>` : '';
     $app.innerHTML = `<section class="celebrate"><div class="confetti" aria-hidden="true">${confetti()}</div>
       <div class="cel-pip">${art.mascot('cheer')}</div>
       <div class="cel-main">
-        <div class="bubble">${G.check ? 'Great adventure!' : G.unlocked ? 'Level up!' : st.dup ? 'Great job!' : 'You got a sticker!'}</div>
+        <div class="bubble">${trl && !trl.more ? (trl.stars >= 2 ? 'Step done!' : 'Good practice!') : G.check ? 'Great adventure!' : G.unlocked ? 'Level up!' : st.dup ? 'Great job!' : 'You got a sticker!'}</div>
         <div class="sticker-pop"><span class="rays"></span>${art.sticker(st.id)}</div>
         ${bookBanner}
         <div class="cel-stars">${Array.from({ length: Math.min(G.stars, 10) }, (_, i) => `<span style="--i:${i}">${star('#ffd93d')}</span>`).join('')}</div>
         ${G.unlocked ? `<div class="levelup-big">${medal(G.unlocked)}<span>${G.unlocked === 'done' ? 'Every level mastered!' : esc(LG.kit.LVN[G.unlocked]) + ' is open'}</span></div>` : ''}
-        <div class="cel-btns">${G.check ? (G.more ? `<button class="btn huge play-next" data-act="k-chk-next" aria-label="Next adventure" style="--c:#ffb800;--cd:#d98f00"><svg viewBox="0 0 48 48" class="ui"><path d="M14 8l26 16-26 16z" fill="#fff" stroke-width="0"/></svg></button>` : '') : lim ? '' : G.unlocked && G.unlocked !== 'done' ? playNext(G, G.unlocked) : `<button class="btn huge" data-act="again" aria-label="Play again" style="--c:#3fc46a;--cd:#25963f">${UI.again}</button>`}
+        <div class="cel-btns">${trl && !lim ? LG.trail.celebrateBtns(trl) : G.check ? (G.more ? `<button class="btn huge play-next" data-act="k-chk-next" aria-label="Next adventure" style="--c:#ffb800;--cd:#d98f00"><svg viewBox="0 0 48 48" class="ui"><path d="M14 8l26 16-26 16z" fill="#fff" stroke-width="0"/></svg></button>` : '') : lim ? '' : G.unlocked && G.unlocked !== 'done' ? playNext(G, G.unlocked) : `<button class="btn huge" data-act="again" aria-label="Play again" style="--c:#3fc46a;--cd:#25963f">${UI.again}</button>`}
           <button class="btn huge" data-act="home-final" aria-label="Home" style="--c:#4d96ff;--cd:#2f6fd6">${UI.home}</button></div>
       </div></section>`;
     sfx('win'); setTimeout(() => sfx('sticker'), 600);
@@ -562,6 +576,7 @@
       : { k: six ? 'cel_sticker' : 'cel_sounds_sticker', t: six ? 'You found six sounds and got a new sticker!' : 'You found the sounds and got a new sticker!' }];
     if (st.bookDone) cel.push(st.allDone ? { k: 'book_all', t: 'You have every sticker in every book! You are amazing!' } : { k: 'cel_bookdone', t: 'You filled a whole sticker book!' }, ...(st.allDone ? [] : [{ k: 'cel_booknext', t: 'A brand new sticker book is ready!' }, { k: bk[st.nextBook].say, t: bk[st.nextBook].name }]));
     if (G.unlocked) cel = cel.concat(lvlLine(G.mini || 'sh', G.unlocked));
+    if (trl) cel = cel.concat(trl.parts);
     if (lim && !G.check) cel.push({ k: 'cel_limit', t: "That's all for today. See you tomorrow!" });
     say(cel);
   }
@@ -665,7 +680,7 @@
           <label class="row">Sound Hunt level <select data-act="setlevel"><option value="auto" ${p.shHold ? '' : 'selected'}>Automatic (by mastery)</option>${S.LEVELS.filter(l => D.SKILLS.some(x => x.level === l) || l === 'B').map((l, i) => `<option value="${l}" ${p.shHold && S.LEVELS.filter(x => p.unlocked[x]).pop() === l ? 'selected' : ''}>${i === 0 ? 'Beginner only' : 'Up to ' + LG.kit.LVN[l]}</option>`).join('')}</select></label>
           <p class="note">On Automatic the next level opens when a level is mastered. Pick a level here to hold Sound Hunt there, up or down, until you choose Automatic again.</p>
           <div class="row">Start Sound Hunt over at <select data-kreset-lv="sh" aria-label="Start Sound Hunt again at">${S.LEVELS.filter(l => D.SKILLS.some(x => x.level === l) || l === 'B').map(l => `<option value="${l}" ${l === 'B' ? 'selected' : ''}>${esc(LG.kit.LVN[l] || l)}</option>`).join('')}</select> <button class="mini danger" data-act="kreset" data-g="sh">Reset level</button></div></div>
-        ${LG.kit ? LG.kit.parentCard(p) : ''}
+        ${LG.trail ? LG.trail.parentCard(p) : ''}${LG.kit ? LG.kit.parentCard(p) : ''}
         <div class="card-a"><h3>Mix-ups to watch</h3><ul>${conf}</ul></div>
         <div class="card-a"><h3>Play time</h3><p>Today <b>${todayM} min</b> of ${p.settings.dailyMin ? p.settings.dailyMin + (p.extra[S.today()] || 0) : 'no limit'} · last 7 days <b>${week} min</b> · stickers ${p.stickers.length}/${art.STICKER_IDS.length} · stars ${p.stars}</p>
           <button class="mini" data-act="extend">+10 minutes today</button></div>
@@ -691,25 +706,42 @@
           <div class="row"><button class="mini" data-act="offline-now">Save all sounds for offline play now</button></div>
           <p class="${S.saveError ? 'warn' : 'note'}">${S.saveError ? 'Saving failed: the storage for this site is full. Download a backup below, then reset a game or delete a player to make room. Until then new progress is not kept.' : `Progress uses about ${Math.max(1, Math.round(S.bytes() / 1024))} KB of this site's storage (browsers allow about 5,000 KB).`}${S.trimmed ? ` ${S.trimmed} of the oldest answer records were dropped to make room; mastery is not affected.` : ''}</p></div>
         <div class="card-a"><h3>Level history</h3><ul>${hist}</ul></div>
+        <div class="card-a"><h3>Picture</h3>
+          <div class="av-pick">${AV.map((a, i) => `<button class="av ${!p.photo && p.avatar === a ? 'on' : ''}" data-act="pav" data-av="${a}" aria-label="${a}" style="--bg:${AV_BG[i]}">${avatarSvg(a)}</button>`).join('')}${photoBtn(p.photo, 'pphoto')}</div>
+          <input type="file" id="photofile" data-ctx="edit" accept="image/*" hidden>
+          ${p.photo ? '<button class="mini danger" data-act="pphoto-del">Remove the photo</button>' : ''}
+          <p class="note">A photo is shrunk to a small square and kept on this device and in backups only, never on the website.</p></div>
         <div class="card-a"><h3>Player names</h3>
           <label class="row col">Full name (kept only on this device)<input id="pname" maxlength="40" autocomplete="off" value="${esc(p.name || '')}" placeholder="Optional"></label>
           <label class="row col">Short name (on the profile card and in greetings)<input id="pnick" maxlength="12" autocomplete="off" value="${esc(p.nick || '')}" placeholder="A nickname"></label>
-          <p class="note">The short name is what the child sees, and it is the name spoken between the Samara “Hi” and “Pick a game!” clips. The full name stays on this device and is only shown in the grown-up area.</p>
-          <button class="mini" data-act="save-names">Save names</button></div>
-        <div class="card-a"><h3>What is stored (PRIV-008)</h3><p class="note">Only on this device: short name, optional full name, picture, levels, stars, stickers, and one record per answer (which sound, which picture, right or not, hint used, date). No photo, location, or recordings. Nothing is sent anywhere.</p>
+          <label class="row col">Say the short name as (optional)<input id="psayas" maxlength="40" autocomplete="off" value="${esc(p.sayAs || '')}" placeholder="How the voice should say it, e.g. Kay-tee for KT"></label>
+          <div class="row col">Ollie says<div class="call-pick" role="group" aria-label="Name Ollie says"><button class="chip ${p.callBy !== 'name' ? 'on' : ''}" data-act="callby" data-c="nick">the short name</button><button class="chip ${p.callBy === 'name' ? 'on' : ''}" data-act="callby" data-c="name" ${p.name ? '' : 'disabled'}>the full name</button></div></div>
+          ${prPick(p.pronouns, 'ppr')}
+          <p class="note">The short name is what the child sees. Ollie says a name between the recorded “Hi” and “Pick a game!”: a recording of the name if one is added below, otherwise the device voice (using “Say it as” if filled in). The full name stays on this device and is only shown in the grown-up area.</p>
+          <button class="mini" data-act="save-names">Save names</button>
+          <h4>Name recordings (optional)</h4>
+          ${['nick', 'name'].map(w => `<div class="row">${w === 'nick' ? 'Short name' : 'Full name'}: ${p.clips && p.clips[w] ? `<button class="mini" data-act="clip-play" data-w="${w}">Play</button> <button class="mini danger" data-act="clip-del" data-w="${w}">Remove</button>` : `<button class="mini" data-act="clip-add" data-w="${w}">Add a recording</button>`}</div>`).join('')}
+          <input type="file" id="clipfile" accept="audio/*" hidden>
+          <p class="note">A short sound file (mp3, under 300 KB) of the name being said. It is kept on this device and in backups only, never on the website.</p></div>
+        <div class="card-a"><h3>What is stored (PRIV-008)</h3><p class="note">Only on this device: short name, optional full name, how to say the name, pronouns, any name recordings added above, the picture (a drawn animal or a photo added above), levels, stars, stickers, and one record per answer (which sound, which picture, right or not, hint used, date). No location, and no recordings of the child's voice. Nothing is sent anywhere.</p>
           <button class="mini" data-act="export">Download backup (JSON)</button> <button class="mini" data-act="import">Restore from a backup file</button> <input type="file" id="bkfile" accept=".json,application/json" hidden> <button class="mini danger" data-act="delete">Delete ${esc(S.fullName(p))} and all their data</button>
           <p class="note">A backup holds one player. Keep a copy somewhere off this device: clearing the browser's data, or losing the tablet, loses the progress.</p></div>`;
     }
     $app.innerHTML = `<section class="parent"><header class="p-top"><button class="btn round" data-act="home-final" aria-label="Back" style="--c:#4d96ff;--cd:#2f6fd6">${UI.back}</button><h1>Grown-up area</h1></header>
-      <div class="p-body"><div class="chips">${ps.map(x => `<button class="chip ${x.id === parentPid ? 'on' : ''}" data-act="ppick" data-id="${x.id}"><span>${avatarSvg(x.avatar)}</span>${esc(S.shortName(x))}</button>`).join('')}<button class="chip add" data-act="newplayer">+ Add player</button></div>${body}</div></section>`;
+      <div class="p-body"><div class="chips">${ps.map(x => `<button class="chip ${x.id === parentPid ? 'on' : ''}" data-act="ppick" data-id="${x.id}"><span>${faceOf(x)}</span>${esc(S.shortName(x))}</button>`).join('')}<button class="chip add" data-act="newplayer">+ Add player</button></div>${body}</div></section>`;
   }
+  /* Pronoun chips: she / her or he / him. They / them is kept for groups, so it is not a choice for one player. */
+  const prPick = (cur, act) => `<div class="row col">Pronouns<div class="pr-pick" role="group" aria-label="Pronouns">${['she', 'he'].map(k => `<button class="chip ${cur === k ? 'on' : ''}" data-act="${act}" data-pr="${k}" aria-pressed="${cur === k}">${k === 'she' ? 'she / her' : 'he / him'}</button>`).join('')}</div></div>`;
   function rNewPlayer() {
-    const st = { av: 'cat', lv: 'B' };
+    const st = { av: 'cat', lv: 'B', pr: null, photo: '' };
     $app.innerHTML = `<section class="parent"><header class="p-top"><button class="btn round" data-act="back-profiles" aria-label="Back" style="--c:#4d96ff;--cd:#2f6fd6">${UI.back}</button><h1>New player</h1></header>
-      <div class="p-body"><div class="card-a"><label class="row col">Nickname <input id="nick" maxlength="12" autocomplete="off" placeholder="A nickname, not a full name"></label>
-      <p class="note">Only a nickname, a picture, and a starting level are needed (PROF-002). Using a nickname instead of a full real name is recommended (PROF-003).</p>
+      <div class="p-body"><div class="card-a"><label class="row col">Name <input id="nick" maxlength="12" autocomplete="off" placeholder="A first name or nickname"></label>
+      <label class="row col">Say it as (optional) <input id="sayas" maxlength="40" autocomplete="off" placeholder="How the voice should say it, e.g. Kay-tee for KT"></label>
+      ${prPick(null, 'prpick')}
+      <p class="note">A name, a picture, pronouns and a starting level are all that is needed (PROF-002). A nickname instead of a full real name is recommended (PROF-003). Everything stays on this device.</p>
       <p class="note">Not sure of the level? Create the player, then open the grown-up area and start a warm-up check: it finds the level for each game.</p>
-      <div class="row col">Picture<div class="av-pick">${AV.map((a, i) => `<button class="av ${a === 'cat' ? 'on' : ''}" data-act="avpick" data-av="${a}" aria-label="${a}" style="--bg:${AV_BG[i]}">${avatarSvg(a)}</button>`).join('')}</div></div>
+      <div class="row col">Picture<div class="av-pick">${AV.map((a, i) => `<button class="av ${a === 'cat' ? 'on' : ''}" data-act="avpick" data-av="${a}" aria-label="${a}" style="--bg:${AV_BG[i]}">${avatarSvg(a)}</button>`).join('')}${photoBtn('', 'photopick')}</div>
+        <input type="file" id="photofile" data-ctx="new" accept="image/*" hidden></div>
       <div class="row col">Start Sound Hunt at<div class="lv-pick"><button class="chip on" data-act="lvpick" data-lv="B">Beginner</button><button class="chip" data-act="lvpick" data-lv="K">Kindergarten</button></div></div>
       <button class="btn wide" data-act="create" style="--c:#3fc46a;--cd:#25963f">Create player</button></div></div></section>`;
     rNewPlayer.st = st;
@@ -720,7 +752,7 @@
     const t = e.target.closest('[data-act]'); if (!t) return; const act = t.dataset.act;
     const p = S.current();
     switch (act) {
-      case 'pick': S.setCurrent(t.dataset.id); nav('hub'); say([{ k: 'hi', t: 'Hi' }, { name: true, t: S.shortName(S.current()) }, { k: 'pick_a_game', t: 'Pick a game!' }]); break;
+      case 'pick': S.setCurrent(t.dataset.id); nav('hub'); say([{ k: 'hi', t: 'Hi' }, S.namePart(S.current()), { k: 'pick_a_game', t: 'Pick a game!' }]); break;
       case 'gate-new': openGate(() => nav('newplayer')); break;
       case 'gate-parent': openGate(() => { parentPid = S.db.current; nav('parent'); }); break;
       case 'switch': S.setCurrent(null); nav('profiles'); break;
@@ -761,11 +793,16 @@
       }
       case 'newplayer': nav('newplayer'); break;
       case 'back-profiles': nav('profiles'); break;
-      case 'avpick': document.querySelectorAll('.av').forEach(x => x.classList.toggle('on', x === t)); rNewPlayer.st.av = t.dataset.av; break;
+      case 'avpick': document.querySelectorAll('.av').forEach(x => x.classList.toggle('on', x === t)); rNewPlayer.st.av = t.dataset.av; rNewPlayer.st.photo = ''; break;
+      case 'photopick': case 'pphoto': { const f = document.getElementById('photofile'); if (f) { f.value = ''; f.click(); } break; }
+      case 'pav': { const pp = S.profile(parentPid); if (!pp) break; S.setPicture(pp, { avatar: t.dataset.av, photo: '' }); render(); break; }
+      case 'pphoto-del': { const pp = S.profile(parentPid); if (!pp) break; S.setPicture(pp, { photo: '' }); render(); toast('Photo removed'); break; }
       case 'lvpick': document.querySelectorAll('[data-act=lvpick]').forEach(x => x.classList.toggle('on', x === t)); rNewPlayer.st.lv = t.dataset.lv; break;
+      case 'prpick': document.querySelectorAll('[data-act=prpick]').forEach(x => { x.classList.toggle('on', x === t); x.setAttribute('aria-pressed', x === t); }); rNewPlayer.st.pr = t.dataset.pr; break;
       case 'create': {
-        const nick = document.getElementById('nick').value.trim(); if (!nick) { toast('Please type a nickname'); break; }
-        const np = S.addProfile({ nick, avatar: rNewPlayer.st.av, level: rNewPlayer.st.lv }); S.setCurrent(null); parentPid = np.id; nav('profiles', false); history.replaceState({ s: 'profiles' }, ''); break;
+        const nick = document.getElementById('nick').value.trim(); if (!nick) { toast('Please type a name'); break; }
+        if (!rNewPlayer.st.pr) { toast('Please pick pronouns'); break; }
+        const np = S.addProfile({ nick, avatar: rNewPlayer.st.av, photo: rNewPlayer.st.photo, level: rNewPlayer.st.lv, pronouns: rNewPlayer.st.pr, sayAs: (document.getElementById('sayas') || {}).value }); S.setCurrent(null); parentPid = np.id; nav('profiles', false); history.replaceState({ s: 'profiles' }, ''); break;
       }
       case 'ov': {   // ADM-006: mark a skill mastered or needing practice. Sound Hunt skills are "B1"; the other games' are "<game>:<skill>".
         const pp = S.profile(parentPid), key = t.dataset.s, kit = key.includes(':'), gid = kit ? key.split(':')[0] : 'sh';
@@ -777,9 +814,15 @@
       }
       case 'extend': { const pp = S.profile(parentPid); pp.extra[S.today()] = (pp.extra[S.today()] || 0) + 10; S.db.history.push({ p: pp.id, d: S.today(), note: '10 minutes added for today (adult)' }); S.save(); render(); toast('Added 10 minutes'); break; }
       case 'gate-extend': openGate(() => { p.extra[S.today()] = (p.extra[S.today()] || 0) + 10; S.save(); toast('Added 10 minutes'); }); break;
+      case 'ppr': { const pp = S.profile(parentPid); if (!pp) break; S.setWho(pp, { pronouns: t.dataset.pr }); render(); toast('Pronouns saved'); break; }
+      case 'callby': { const pp = S.profile(parentPid); if (!pp) break; S.setWho(pp, { callBy: t.dataset.c }); render(); break; }
+      case 'clip-add': { const f = document.getElementById('clipfile'); if (f) { f.dataset.w = t.dataset.w; f.value = ''; f.click(); } break; }
+      case 'clip-play': { const pp = S.profile(parentPid); if (pp && pp.clips[t.dataset.w]) say([{ name: true, t: '', clip: pp.clips[t.dataset.w] }]); break; }
+      case 'clip-del': { const pp = S.profile(parentPid); if (!pp) break; S.setClip(pp, t.dataset.w, null); render(); toast('Recording removed'); break; }
       case 'save-names': {
         const pp = S.profile(parentPid); if (!pp) break;
         S.saveNames(pp, { nick: (document.getElementById('pnick') || {}).value, name: (document.getElementById('pname') || {}).value });
+        S.setWho(pp, { sayAs: (document.getElementById('psayas') || {}).value });
         render(); toast('Names saved'); break;
       }
       case 'export': { const pp = S.profile(parentPid), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([S.exportJSON(pp)], { type: 'application/json' })); a.download = `learning-games-${S.shortName(pp)}-${S.today()}.json`; document.body.appendChild(a); a.click(); a.remove(); break; }
@@ -819,6 +862,25 @@
     if (t.dataset.set && p) { p.settings[t.dataset.set] = t.type === 'checkbox' ? t.checked : Number(t.value); S.save(); applySettings(); }
     else if (t.dataset.gset) { S.db[t.dataset.gset] = t.checked; S.save(); }
     else if (t.dataset.mset) { S.db.mastery[t.dataset.mset] = Number(t.value); S.save(); render(); }
+    else if (t.id === 'photofile' && t.files && t.files[0]) {
+      const f = t.files[0], ctx = t.dataset.ctx;
+      if (!/^image\//.test(f.type)) { toast('That is not a picture'); return; }
+      shrinkPhoto(f, data => {
+        if (!data) { toast('That picture could not be opened', 3500); return; }
+        if (ctx === 'new' && rNewPlayer.st) {
+          rNewPlayer.st.photo = data; document.querySelectorAll('.av').forEach(x => x.classList.remove('on'));
+          const b = document.querySelector('[data-act=photopick]'); if (b) { b.outerHTML = photoBtn(data, 'photopick'); }
+        } else if (p) { if (S.setPicture(p, { photo: data })) { render(); toast('Photo saved'); } else toast('Could not save: storage is full', 3500); }
+      });
+    }
+    else if (t.id === 'clipfile' && t.files && t.files[0] && p) {
+      const f = t.files[0], w = t.dataset.w;
+      if (!/^audio\//.test(f.type)) { toast('That is not a sound file'); return; }
+      if (f.size > 300 * 1024) { toast('That recording is too big (keep it under 300 KB)', 3500); return; }
+      const fr = new FileReader();
+      fr.onload = () => { if (S.setClip(p, w, String(fr.result))) { render(); toast('Recording added'); say([{ name: true, t: '', clip: String(fr.result) }]); } else toast('Could not save: storage is full', 3500); };
+      fr.readAsDataURL(f);
+    }
     else if (t.id === 'bkfile' && t.files && t.files[0]) {
       const fr = new FileReader();
       fr.onload = () => {
@@ -885,7 +947,7 @@
   /* finishMini: end of a round in a kit game (js/kit.js): sticker, then the shared celebration screen. */
   function finishMini(res) {
     const p = S.current(); const sticker = S.awardSticker(p);
-    G = { mini: res.game, level: res.level, stars: res.stars, sticker, unlocked: res.unlocked, levelDone: false };
+    G = { mini: res.game, level: res.level, stars: res.stars, sticker, unlocked: res.unlocked, levelDone: false, trailInfo: res.trail && LG.trail ? LG.trail.roundDone(res) : null };
     nav('celebrate', false);
   }
   /* finishCheck: the end of one game's warm-up check (js/kit.js). Always a happy ending and a sticker; "more" = another game is waiting. */
@@ -894,6 +956,6 @@
     G = { check: true, mini: res.game, level: null, stars: res.stars, sticker, unlocked: null, more: !!res.more };
     nav('celebrate', false);
   }
-  LG.app = { levelUpScreen, shCheckItem, finishCheck, makeScene: (lvl) => makeScene(S.current(), lvl), nav, get G() { return G; }, get screen() { return screen; }, limitReached, wrapUp, burst, toast, finishMini,
+  LG.app = { levelUpScreen, shCheckItem, finishCheck, makeScene: (lvl) => makeScene(S.current(), lvl), nav, get G() { return G; }, get screen() { return screen; }, limitReached, wrapUp, burst, toast, finishMini, confirmBox,
     _sh: { startRound, sceneDone, sayAnswer, sayHint } };   // handy for tests
 })(window.LG = window.LG || {});

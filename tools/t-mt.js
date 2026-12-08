@@ -118,9 +118,9 @@ async function checkItem(it, lv, sk, easy, adult, ctx) {
     for (let i = it.f; i < it.size; i++) it.tap('b' + i, api);
     it.tap('b' + (it.f - 1), api); it.tap('b' + it.size, api);   // boxes that are not hers to fill
     assert.strictEqual(it.put.length, it.a, where + ': she can only fill the empty boxes'); assert.strictEqual(countOf(it.board(), /class="mt-box on"/g), it.a, where + ': the board is drawn from what she placed');
-    if (it.a) assert.strictEqual(api.rec.said[api.rec.said.length - 1][0].k, 'num_' + it.a, where + ': Pip counts the counters as they go in');
+    if (it.a) assert.strictEqual(api.rec.said[api.rec.said.length - 1][0].k, 'num_' + it.a, where + ': Ollie counts the counters as they go in');
     it.tap('check', api); assert.strictEqual(api.rec.right.length, 1, where + ': full frame + check is right'); assert.strictEqual(api.rec.wrong.length, it.a > 0 ? 1 : 0);
-    assert.ok(api.rec.right[0].f.parts.some(x => x.k === 'mt_make_' + it.size), where + ': Pip says the bond');
+    assert.ok(api.rec.right[0].f.parts.some(x => x.k === 'mt_make_' + it.size), where + ': Ollie says the bond');
     assert.ok(api.rec.right[0].f.caption.includes(`${it.f} and ${it.a} make ${it.size}`), where + ': the number is confirmed');
     it.onHint(2); it.onHint(3); assert.ok(/mt-build clue model/.test(it.board()));
   }
@@ -130,11 +130,11 @@ async function checkItem(it, lv, sk, easy, adult, ctx) {
     assert.strictEqual(countOf(it.board(), /data-act="mt-finger"/g), it.size, where + ': one tappable finger each'); assert.strictEqual(countOf(it.board(), /class="mt-finger on[" ]/g), it.f, where + ': the question\'s fingers start up');
     let n = 0;
     if (it.f > 0) { it.act('mt-finger', finger(0, true), api); assert.strictEqual(it.add, 0, where + ': the question\'s own fingers stay up'); }
-    while (up() < it.size) { it.act('mt-finger', finger(up(), false), api); n++; assert.strictEqual(it.add, n, where + ': finger count goes up'); assert.strictEqual(api.rec.said[api.rec.said.length - 1][0].k, 'num_' + n, where + ': Pip says the count'); }
+    while (up() < it.size) { it.act('mt-finger', finger(up(), false), api); n++; assert.strictEqual(it.add, n, where + ': finger count goes up'); assert.strictEqual(api.rec.said[api.rec.said.length - 1][0].k, 'num_' + n, where + ': Ollie says the count'); }
     assert.strictEqual(n, it.a, where + ': fingers she can put up = the answer'); assert.ok(it.board().includes(`>${n}</b>`), where + ': the count shows beside the hands');
     assert.strictEqual(countOf(it.board(), /mt-finger on mt-add/g), n, where + ': her fingers are marked');
     if (n) { it.act('mt-finger', finger(up() - 1, true), api); assert.strictEqual(it.add, n - 1, where + ': a finger can go down again'); }
-    api.K.lock = true; const before = it.add; it.act('mt-finger', finger(up(), false), api); assert.strictEqual(it.add, before, where + ': no finger taps while Pip is answering');
+    api.K.lock = true; const before = it.add; it.act('mt-finger', finger(up(), false), api); assert.strictEqual(it.add, before, where + ': no finger taps while Ollie is answering');
     assert.strictEqual(api.rec.right.length + api.rec.wrong.length + api.rec.logs, 0, where + ': finger taps are not answers and are not logged');
     it.add = 0;
   }
@@ -256,7 +256,11 @@ async function checkItem(it, lv, sk, easy, adult, ctx) {
     same((b0.match(/class="mt-rn">(\d+)</g) || []).map(x => parseInt(x.split('>')[1], 10)), it.roof, where + ': the roof holds the three numbers');
     assert.strictEqual(countOf(b0, /class="mt-hrow /g), F.length); assert.strictEqual(countOf(b0, /class="mt-hrow cur"/g), 1); assert.strictEqual(countOf(b0, /class="mt-hrow todo"/g), F.length - 1);
     assert.strictEqual(countOf(b0, /class="mt-blank/g), F.length, where + ': one empty box in every row'); assert.strictEqual(countOf(b0, /data-act="k-card" data-id="n\d+"/g), tn.length);
-    assert.ok(!/mt-blank (in|ghost|bad)/.test(b0) && !/mt-bond/.test(it.target) && !/ hi"/.test(b0) && !/class="hear"/.test(b0), where + ': nothing is given away at the start');
+    assert.ok(!/mt-blank (in|ghost|bad)/.test(b0) && !/mt-bond/.test(it.target) && !/ hi"/.test(b0), where + ': nothing is given away at the start');
+    /* every tile has a speaker that says its own number (free: it names the tile, not the one that fits) */
+    assert.strictEqual(countOf(b0, /data-act="k-hear" data-id="n\d+"/g), tn.length, where + ': a speaker on every tile');
+    it.tiles.forEach(t => { const hp = mt.hear(t.id, it); assert.ok(hp && hp.length && hp.every(x => x.k in LG.audioPack), where + ': tile ' + t.n + ' says its number'); });
+    assert.ok(!it.hearHint, where + ': hearing a tile is not a hint');
     assert.strictEqual(it.answer, 'n' + F[0].ans); assert.strictEqual(it.caption, F[0].tk.map(x => (x === 'Q' ? '?' : x)).join(' '));
     same(it.hint2Replace.map(x => x.k), ['new_mt_same'], where + ': the clue line'); assert.ok(!/\d/.test(it.hint2Caption), where + ': the clue names no number');
     const api = fake(), script = houses % 2 === 0, step = async () => { await h.flush(); };
@@ -276,7 +280,7 @@ async function checkItem(it, lv, sk, easy, adult, ctx) {
       if (mul) assert.ok(/mt-arr mt-array hi"/.test(it.board()), where + ': the clue lights the rows'); else same(bondNums(it.target.split('mt-eqt')[0]), [T, a, b], where + ': the clue shows the family as a number bond');
       it.onHint(2, api); assert.strictEqual(it.tiles.filter(t => t.gone).length, gone.length, where + ': the clue drops a tile once only');
       if (gone.length) { it.tap(gone[0].id, api); assert.strictEqual(api.rec.wrong.length, 1, where + ': a tile that went away cannot be tapped'); }
-      /* step 3, the model: the number shows faintly, Pip says the whole fact, the tile to tap is the answer */
+      /* step 3, the model: the number shows faintly, Ollie says the whole fact, the tile to tap is the answer */
       it.onHint(3, api); Object.assign(api.K, { hint: 3, maxHint: 3, modelled: true });
       assert.ok(new RegExp(`mt-blank ghost">${F[0].ans}<`).test(it.board()), where + ': the model shows the number in the box'); parts(it.hint3, where + ' model'); assert.ok(!it.hint3.some(x => x.k === 'nw_what'), where + ': the model says the whole fact');
       assert.ok(it.hint3Caption.includes(F[0].text), where + ': model caption'); assert.strictEqual(it.hintEl(), null);   // no page here; on the page it is the tile whose data-id is it.answer
@@ -292,7 +296,7 @@ async function checkItem(it, lv, sk, easy, adult, ctx) {
         assert.strictEqual(api.rec.right.length, 0, where + ': the house is not finished until every fact is in');
         if (script) same([api.K.hint, api.K.hinted, api.K.maxHint], [0, true, 3], where + ': the next fact starts the ladder again, but the house stays hinted');
         assert.strictEqual(api.rec.said.length, said + 1); const line = api.rec.said[said], q = line.findIndex(x => x.k === 'nw_what');
-        assert.ok(q >= 5 && line.slice(0, q).filter(x => x.k === 'nw_equals').length >= 1, where + ': Pip says the finished fact, then asks the next: ' + keysOf(line));
+        assert.ok(q >= 5 && line.slice(0, q).filter(x => x.k === 'nw_equals').length >= 1, where + ': Ollie says the finished fact, then asks the next: ' + keysOf(line));
         const dt = it.tiles.find(t => !t.gone && t.n !== F[i + 1].ans); it.tap(dt.id, api); assert.strictEqual(api.rec.wrong.length, wrongs, where + ': a double tap is not an answer to the next fact'); assert.strictEqual(it.cur, i + 1);
         await step();
       }
@@ -340,7 +344,7 @@ async function playHouses() {
     /* (b) one wrong fact, then all right: one miss (a = 0) and one right record that is not first-try */
     { const { K, it, from, stars } = await stage(lv, sk, pred);
       it.tap('n' + it.facts[0].ans, kit.api); await settle(); assert.strictEqual(it.cur, 1);
-      const bad = it.tiles.find(t => t.n !== it.facts[1].ans); it.tap(bad.id, kit.api); assert.ok(K.lock, tag + ' (b): tiles lock while Pip answers');
+      const bad = it.tiles.find(t => t.n !== it.facts[1].ans); it.tap(bad.id, kit.api); assert.ok(K.lock, tag + ' (b): tiles lock while Ollie answers');
       await settle(); assert.strictEqual(K.hint, 1, tag + ' (b): the wrong tile starts the hint ladder'); assert.strictEqual(it.cur, 1); await finishHouse(it, K);
       const r = recsFrom(from); assert.strictEqual(r.length, 2, tag + ' (b): a miss and the finished house');
       assert.ok(r[0].ok === false && r[0].a === 0 && r[0].ft === false && S.isMiss(r[0]) && r[0].pic && r[0].s === 'mt:' + sk, tag + ' (b) miss: ' + JSON.stringify(r[0]));
@@ -414,13 +418,13 @@ async function playHouses() {
   { const css = fs.readFileSync(path.join(__dirname, '..', 'games', 'css', 'mt.css'), 'utf8');   // MT-006: touch targets of at least 60 px
     assert.ok(/\.mt-tiles \.card \{ min-width: 64px; min-height: 64px; \}/.test(css) && /\.mt-tiles \{[^}]*minmax\(64px, 1fr\)/.test(css), 'number tiles are never smaller than 64 px'); }
   await playHouses();
-  /* a zero question on a full frame: nothing to place, the check alone is right, and Pip says "... and zero make five" */
+  /* a zero question on a full frame: nothing to place, the check alone is right, and Ollie says "... and zero make five" */
   { let it; for (let i = 0; i < 5000 && !(it && it.form === 'build' && it.f === 5); i++) it = mt.make('B', { idx: 2, recent: [], p, shuffle, pick, rnd, round: {}, history: [], skill: 'm5', easy: false, adult: false });
     const api = fake(); it.tap('check', api); assert.strictEqual(api.rec.right.length, 1); assert.ok(api.rec.right[0].f.parts.some(x => x.k === 'num_0'), 'zero is said'); same(it.hint3.map(x => x.k), ['num_5', 'mt_and', 'num_0', 'mt_make_5']); }
   /* what the kit would store for a pair-match miss is one scored miss, and later wrong taps on the same question are not */
   assert.strictEqual(S.isMiss(Object.assign({ ok: false, a: 0 }, { pic: '3+4' })), true); assert.strictEqual(S.isMiss(Object.assign({ ok: false, a: 1 }, { pic: '3+4' })), false);
   /* every new line is used, and nothing else is in the list */
-  Object.keys(NEW).forEach(k => { assert.ok(/^new_mt_[a-z_]+$/.test(k), 'new key name ' + k); assert.ok(used.has(k), 'new line never used: ' + k); assert.ok(!(k in LG.audioPack)); });
+  Object.keys(NEW).forEach(k => { assert.ok(/^new_mt_[a-z_]+$/.test(k), 'new key name ' + k); assert.ok(used.has(k), 'new line never used: ' + k); assert.ok(!(k in LG.audioPack) || LG.audioPack[k] === 'audio/' + k + '.mp3', 'pack path for ' + k); });
   const src = fs.readFileSync(path.join(__dirname, '..', 'games', 'js', 'games', 'mt.js'), 'utf8');
   (src.match(/k: '([a-z0-9_]+)', t:/g) || []).map(x => x.slice(4, -5)).forEach(k => assert.ok(k in LG.audioPack || k in NEW, 'key in mt.js not recorded and not listed: ' + k));
   assert.ok(!/K\.hinted\s*=|K\.maxHint\s*=|K\.wrongs\s*=|K\.modelled\s*=/.test(src), 'mt.js never resets what the kit keeps about a question (hinted, the highest hint, wrong taps)');

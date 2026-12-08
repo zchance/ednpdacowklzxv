@@ -175,7 +175,7 @@ for (const who of [fresh, midB, doneB]) for (const adult of [false, true]) for (
   const K = planRound('B', who, adult, redo), plan = K.skillPlan, yn = plan.filter(s => s === 'yn').length;
   assert.ok(plan.every(s => s === 'pick' || s === 'yn') && plan.length === 6);
   assert.ok(yn >= 1 && yn <= 2, `Beginner: thumbs questions are at most one in three (got ${yn} of 6)`);
-  if (who === fresh) assert.strictEqual(plan[0], 'pick', "a player's first question is a pick (Pip's demo)");
+  if (who === fresh) assert.strictEqual(plan[0], 'pick', "a player's first question is a pick (Ollie's demo)");
   if (who !== fresh && redo) assert.strictEqual(plan[0], 'yn', 'a thumbs question owed from last round stays first');
   if (!adult) assert.strictEqual(K.rtSay.length, 0);
   const its = playRound('B', K, who), says = its.filter(it => it.say).length;

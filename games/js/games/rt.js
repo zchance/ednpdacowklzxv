@@ -1,13 +1,13 @@
 /* Rhyme Time (spec 4.2). One tap chooses; with a grown-up alongside, some questions are spoken answers the grown-up confirms.
-   - pick: Pip says a word; tap the picture that rhymes. Beginner shows 3 pictures (2 when the round is easing off, FB-010 / LVL-009);
+   - pick: Ollie says a word; tap the picture that rhymes. Beginner shows 3 pictures (2 when the round is easing off, FB-010 / LVL-009);
      Kindergarten shows 3 from short-vowel CVC families, one of them starting with the same sound (RT-010, RT-AC-003).
    - "Does it rhyme?" (Beginner): two words, thumbs up or thumbs down (RT-005). A coin flip for a guesser, so at most one question in three.
    - odd one out (Kindergarten): three words, tap the one that does not rhyme (RT-006).
    - say a rhyme (every level, only when a grown-up is playing along; RT-002/003/018): "Say a word that rhymes with cat."
      The grown-up taps the tick or "try again". At Beginner and Kindergarten a made-up word counts.
    Hints (RT-017): 1 the question again slowly, 2 the rime ("It ends with -at") and one wrong choice goes away when three or more are showing,
-   3 Pip says the rhyming word and she taps it (say items: "Say it with me!").
-   Beginner and Kindergarten never print the words: the bubble says what to do, the pictures and Pip's voice carry the words. */
+   3 Ollie says the rhyming word and she taps it (say items: "Say it with me!").
+   Beginner and Kindergarten never print the words: the bubble says what to do, the pictures and Ollie's voice carry the words. */
 (function (LG) {
   /* Beginner: single-syllable words with clear rimes, all pictured. [rime, words...] */
   const FAM_B = [['at', 'cat', 'hat', 'bat'], ['og', 'dog', 'frog', 'log'], ['ouse', 'mouse', 'house'], ['ee', 'bee', 'tree', 'key'], ['oon', 'moon', 'spoon'],
@@ -119,7 +119,7 @@
     };
   }
   /* Say a rhyme (RT-002/003/018), only with a grown-up alongside. Nothing for the child to tap: she says a word, the grown-up taps the tick or "try again".
-     "Try again" walks the ladder: the question slowly, then the rime, then Pip says a real rhyme and they say it together. */
+     "Try again" walks the ladder: the question slowly, then the rime, then Ollie says a real rhyme and they say it together. */
   function sayRhyme(lv, c, o) {
     const { word, mate, r, key } = o, small = lv === 'B' || lv === 'K', W = small ? N : WK;
     const one = (w, extra) => (small ? `<span class="rt-saypic ${extra || ''}">${pic(w)}</span>` : `<span class="rt-sayw ${extra || ''}">${w}</span>`);
@@ -295,7 +295,7 @@
     /* Shapes the round the kit planned (the kit calls this once, before the first question).
        - With a grown-up alongside, two questions that are not next to each other and not the first become "say a rhyme" (about one in three).
        - Beginner: thumbs up / thumbs down is a coin flip for a guesser, so it stays at one question in three; the rest are picks.
-       - A player's very first question is a pick, so Pip's demo shows a tap on a picture. */
+       - A player's very first question is a pick, so Ollie's demo shows a tap on a picture. */
     round(K, p) {
       const lv = K.level, plan = K.skillPlan, A = LG.kit.api; if (!plan || !plan.length || !SKILLS[lv]) return;
       const demoDone = !!(p && p.kitDemo && p.kitDemo.rt), n = plan.length;

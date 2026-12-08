@@ -121,7 +121,7 @@ function hop(skill, lv, want) {   // start a round and put a chosen hop item in 
 const far = it => it.k >= 3 && it.p >= 1 && it.p <= 5;
 (async () => {
   /* the "how" line fits the question type */
-  let it = hop('die3', 'B', far); parts(G.how('B'), 'how B'); assert.ok(G.how('B').some(x => x.k === 'nlr_how'), 'hop questions get the stone instruction');
+  let it = hop('die3', 'B', far); parts(G.how('B'), 'how B'); assert.ok(G.how('B').some(x => x.k === 'nlr_how_ollie'), 'hop questions get the stone instruction');
   kit.state.item = G.make('1', ctx('add20', false, false)); assert.ok(!G.how('1').some(x => /stone/i.test(x.t)), 'no "tap the stone" where there are no stones');
 
   /* A. tapping the neighbouring stone never finishes the question by itself */
@@ -132,7 +132,7 @@ const far = it => it.k >= 3 && it.p >= 1 && it.p <= 5;
   G.tap('s' + (it.x + 1), kit.api); G.tap('s' + it.x, kit.api); assert.strictEqual(it.cur, it.x, 'and hop back'); assert.strictEqual(recs().length, n0);
   G.act('nlr-here', null, kit.api);
   let r = recs().pop(); assert.strictEqual(recs().length, n0 + 1); assert.ok(r.ok && r.ft, 'Here! on the right stone is right on the first try'); assert.strictEqual(kit.state.done, true);
-  assert.strictEqual(kit.state.nlrStep, kit.state.idx, 'the finished question moves Pip along the race lane');
+  assert.strictEqual(kit.state.nlrStep, kit.state.idx, 'the finished question moves Ollie along the race lane');
   await tick();
 
   /* B. a second tap on the stone just reached does nothing */
@@ -158,13 +158,13 @@ const far = it => it.k >= 3 && it.p >= 1 && it.p <= 5;
   r = recs().slice(n0); assert.strictEqual(r.length, 1); assert.ok(!r[0].ok && S.isMiss(r[0]), 'a wrong far stone is a miss'); assert.strictEqual(kit.state.wrongs, 1); assert.strictEqual(kit.state.done, false);
   await tick(); assert.strictEqual(it.cur, it.p); said.forEach(s => parts(s, 'spoken in D'));
 
-  /* E. the wrong landing: one wrong answer, and Pip says where he is and what was asked */
+  /* E. the wrong landing: one wrong answer, and Ollie says where he is and what was asked */
   it = hop('minus', 'K', i => i.k >= 3); n0 = recs().length; said.length = 0;
   G.tap('s' + (it.p - 1), kit.api); G.tap('s' + (it.p - 2), kit.api); G.act('nlr-here', null, kit.api);
   r = recs().slice(n0); assert.strictEqual(r.length, 1); assert.ok(!r[0].ok && S.isMiss(r[0]), 'a wrong landing is a miss');
-  const fb = [...said[said.length - 1]].map(x => x.k); assert.deepStrictEqual(fb, ['nlr_on', 'num_' + (it.p - 2), 'num_' + it.p, 'nw_minus', 'num_' + it.k], 'feedback: where Pip is, then what was asked');
-  G.act('nlr-here', null, kit.api); assert.strictEqual(recs().length, n0 + 1, 'the check is locked while Pip is talking');
-  await tick(); assert.strictEqual(it.cur, it.p, 'Pip goes back to the start for the next try'); assert.strictEqual(kit.state.lock, false); assert.ok(kit.state.hinted, 'the hint ladder followed the wrong answer');
+  const fb = [...said[said.length - 1]].map(x => x.k); assert.deepStrictEqual(fb, ['nlr_on_ollie', 'num_' + (it.p - 2), 'num_' + it.p, 'nw_minus', 'num_' + it.k], 'feedback: where Ollie is, then what was asked');
+  G.act('nlr-here', null, kit.api); assert.strictEqual(recs().length, n0 + 1, 'the check is locked while Ollie is talking');
+  await tick(); assert.strictEqual(it.cur, it.p, 'Ollie goes back to the start for the next try'); assert.strictEqual(kit.state.lock, false); assert.ok(kit.state.hinted, 'the hint ladder followed the wrong answer');
   for (let i = 1; i <= it.k; i++) G.tap('s' + (it.p - i), kit.api); G.act('nlr-here', null, kit.api);
   r = recs().slice(n0); assert.strictEqual(r.length, 2); assert.ok(r[1].ok && !r[1].ft && r[1].w === 1, 'right after a miss is not first-try');
   said.forEach(s => parts(s, 'spoken in E')); await tick();

@@ -1,10 +1,27 @@
-# Spoken lines that still need recording
+# Spoken lines added after the first recording session
 
-102 lines were added after the last recording session. Until each one is recorded, the device voice says it; every other line is the recorded voice.
+All 110 lines below were recorded on 2026-12-07 in the original voice (Samara X, Eleven v3, stability 0.4) and are in the pack. Nine single-word clips had a stray breath or click after the word, and were cut just after the word (`pr_he`, `pr_her`, `pr_him`, `pr_his`, `new_spy_yellow`, `new_spy_green`, `new_spy_bigger`, `new_spy_smaller`, `new_ss_sleeping`). This list stays as the record of their words; start a new section here for lines added later.
 
-To finish one: record the words, save the file as `games/audio/<key>.mp3`, and add the line `A.<key> = 'audio/<key>.mp3';` to `games/js/audiopack-games.js`. No other change is needed: a key that is in the pack plays its clip. The same lists are kept per game as JSON in `tools/new-clips/`.
+To add a later one: record the words, save the file as `games/audio/<key>.mp3`, and add the line `A.<key> = 'audio/<key>.mp3';` to `games/js/audiopack-games.js`. No other change is needed: a key that is in the pack plays its clip. The same lists are kept per game as JSON in `tools/new-clips/`.
 
 Some lines are sentence parts that are joined to a recorded number, word or name (for example "Say a word that rhymes with" + "cat"), so record them with a level, unfinished tone where they end mid-sentence.
+
+## Pronouns, for player setup (8)
+
+Single words, said plainly with a level tone so they sit inside a sentence. Collected now for future lines about the player.
+
+| Key | Words |
+|---|---|
+| `pr_she` | she |
+| `pr_her` | her |
+| `pr_hers` | hers |
+| `pr_herself` | herself |
+| `pr_he` | he |
+| `pr_him` | him |
+| `pr_his` | his |
+| `pr_himself` | himself |
+
+Players' names are not recorded into the pack: a name recording is added on the device in the grown-up area (see D16 in `HANDOFF.md`).
 
 ## Sound Hunt (5)
 
@@ -84,7 +101,7 @@ Some lines are sentence parts that are joined to a recorded number, word or name
 
 | Key | Words |
 |---|---|
-| `new_nlr_here` | Tap the green check when Pip gets there. |
+| `new_nlr_here_ollie` | Tap the green check when Ollie gets there. |
 | `new_nlr_after` | What comes after |
 | `new_nlr_before` | What comes before |
 | `new_nlr_between` | What comes between |
@@ -162,3 +179,139 @@ Some lines are sentence parts that are joined to a recorded number, word or name
 | `new_spy_def_nextto` | Next to means right beside it. |
 | `new_spy_def_inside` | Inside means in it. |
 | `new_spy_def_between` | Between means in the middle of the two. |
+
+
+# Lines added on 2026-12-08: Ollie's Trail and Number Nook (recorded 2026-12-08)
+
+These 120 lines were recorded on 2026-12-08 in the same voice settings as the rest of the pack and are in `games/js/audiopack-games.js`. Per game they are also in `tools/new-clips/nn.json` and `tools/new-clips/trail.json`. Number Nook's name is spoken from `game_nn` ("Number Nook").
+
+## Number Nook (50)
+
+| Key | Words |
+|---|---|
+| `new_nn_how` | Listen to Ollie, then tap the answer. |
+| `new_nn_find` | Find the number |
+| `new_nn_that_is` | That is |
+| `new_nn_dots_clue` | It is this many. |
+| `new_nn_word_q` | Which word says |
+| `new_nn_word_says` | That word says |
+| `new_nn_same_q` | Which row has more? Or are they the same? |
+| `new_nn_same_clue` | Let's line them up. Now look. |
+| `new_nn_top_more` | The top row has more. |
+| `new_nn_bot_more` | The bottom row has more. |
+| `new_nn_same_yes` | They are the same! Moving them does not change how many. |
+| `new_nn_top` | The top row. |
+| `new_nn_bot` | The bottom row. |
+| `new_nn_same` | The same. |
+| `new_nn_cubes_pencil` | How many cubes long is the pencil? |
+| `new_nn_cubes_ribbon` | How many cubes long is the ribbon? |
+| `new_nn_cubes_worm` | How many cubes long is the worm? |
+| `new_nn_cubes_clue` | Count the cubes, from one end to the other. |
+| `new_nn_cubes` | cubes long. |
+| `new_nn_ruler_pencil` | How long is the pencil? Look at the ruler. |
+| `new_nn_ruler_ribbon` | How long is the ribbon? Look at the ruler. |
+| `new_nn_ruler_worm` | How long is the worm? Look at the ruler. |
+| `new_nn_ruler_clue` | It starts at zero. Look where it ends. |
+| `new_nn_cm` | centimeters. |
+| `new_nn_g_howmany` | How many |
+| `new_nn_g_are` | are there? |
+| `new_nn_g_most` | Which snack has the most? |
+| `new_nn_g_fewest` | Which snack has the fewest? |
+| `new_nn_g_more` | How many more |
+| `new_nn_g_than` | than |
+| `new_nn_g_clue` | Count the pictures in each row. |
+| `new_nn_g_most_is` | has the most. |
+| `new_nn_g_fewest_is` | has the fewest. |
+| `new_nn_cmp_greater` | Which number is greater? |
+| `new_nn_cmp_smaller` | Which number is smaller? |
+| `new_nn_cmp_clue` | Look at the tens first. More tens make a greater number. |
+| `new_nn_is_greater` | is greater. |
+| `new_nn_is_smaller` | is smaller. |
+| `new_nn_bar_parts` | The parts are |
+| `new_nn_bar_all` | How many in all? |
+| `new_nn_bar_whole` | The whole is |
+| `new_nn_bar_onepart` | One part is |
+| `new_nn_bar_missing` | What is the missing part? |
+| `new_nn_bar_top` | The top bar is |
+| `new_nn_bar_bottom` | The bottom bar is |
+| `new_nn_bar_more` | How many more is the top bar? |
+| `new_nn_bar_more_is` | more. |
+| `new_nn_bar_clue_all` | Put the two parts together to make the whole. |
+| `new_nn_bar_clue_part` | Take the part you know away from the whole. |
+| `new_nn_bar_clue_cmp` | Look at the part of the top bar that sticks out. |
+
+## Ollie's Trail (69)
+
+One lesson line per step (`new_tr_ls_1` to `_24`, `new_tr_mt_1` to `_36`) plus the trail's own lines.
+
+| Key | Words |
+|---|---|
+| `new_tr_title` | Ollie's Trail! |
+| `new_tr_pick` | Tap the shining stone to start. |
+| `new_tr_go` | Let's go! |
+| `new_tr_locked` | Finish the stones before this one first. |
+| `new_tr_more` | Great! Now the next part. |
+| `new_tr_done3` | Step done! Three stars! The next stone is open. |
+| `new_tr_done2` | Step done! The next stone is open. |
+| `new_tr_again` | Good work! Let's practise this step again to open the next stone. |
+| `new_tr_alldone` | You finished the whole trail! You are a math star! |
+| `new_tr_ls_1` | Counting to 5! Touch each one and say one number for each. The last number you say tells how many! |
+| `new_tr_ls_2` | Counting to 10! Ten fits in a ten frame. Five on the top, five on the bottom. |
+| `new_tr_ls_3` | Counting to 20! After ten comes eleven, twelve, thirteen... all the way to twenty! |
+| `new_tr_ls_4` | Finding numbers! Every number has its own shape. Let's find them! |
+| `new_tr_ls_5` | Number and how many! The number tells how many. Five means five things. |
+| `new_tr_ls_6` | Number words! Numbers can be written as words too. 5 and five say the same thing. |
+| `new_tr_ls_7` | More, fewer, same! Line them up, one across from one. Then you can see which group has more. |
+| `new_tr_ls_8` | Still the same! Spread them out or push them close. Count them: the number stays the same! |
+| `new_tr_ls_9` | Big, small, tall, short! Look closely. Which one is bigger? Which one is taller? Which one is longer? |
+| `new_tr_ls_10` | Which number is more?! On the number line, numbers get bigger as you go along. |
+| `new_tr_ls_11` | Odd one out! Look at what is the same and what is different. Which one does not belong? |
+| `new_tr_ls_12` | Before and after! Which number comes just before? Which number comes just after? |
+| `new_tr_ls_13` | Patterns: AB! A pattern repeats. Red, blue, red, blue. What comes next? |
+| `new_tr_ls_14` | Patterns: ABC! Some patterns have three parts that repeat. Say it with me! |
+| `new_tr_ls_15` | Parts of 5! Two parts make a whole. Three and two make five. |
+| `new_tr_ls_16` | Parts of 10! Ten can be made in lots of ways. Six and four make ten. |
+| `new_tr_ls_17` | Putting together! Put two groups together and count them all. That is adding! |
+| `new_tr_ls_18` | Taking away! Take some away. How many are left? That is subtracting! |
+| `new_tr_ls_19` | Four shapes! Circle, square, triangle, rectangle! Each shape has its own name. |
+| `new_tr_ls_20` | Same shape! A shape keeps its name when it is big or small, red or blue. |
+| `new_tr_ls_21` | Sides and corners! Count the sides. Count the corners. A triangle has three of each. |
+| `new_tr_ls_22` | Flat and solid! A ball is a sphere. A box is a cube. You can hold a solid shape in your hands. |
+| `new_tr_ls_23` | Where is it?! Above, below, next to, inside. Where is the ball? |
+| `new_tr_ls_24` | Big review! You know so much now! Let's play a little bit of everything. |
+| `new_tr_mt_1` | Numbers to 10! A ten frame shows a number at a glance. Seven is five and two more. |
+| `new_tr_mt_2` | Number bonds to 10! A number bond shows a whole and its two parts. Ten is seven and three. |
+| `new_tr_mt_3` | Adding within 10! Adding puts the parts together to make the whole. Four and three make seven. |
+| `new_tr_mt_4` | Subtracting within 10! Subtracting takes a part away from the whole. Seven take away three leaves four. |
+| `new_tr_mt_5` | First, second, third! Order words tell the place: first, second, third... and last! |
+| `new_tr_mt_6` | What makes a shape! Sides and corners give a shape its name. Color and size do not. |
+| `new_tr_mt_7` | Patterns! Find the part that repeats. Then you can tell what comes next. |
+| `new_tr_mt_8` | More and fewer! Match them one to one. The group with some left over has more. |
+| `new_tr_mt_9` | Review: Number Meadow! Let's practise bonds, adding and subtracting together. |
+| `new_tr_mt_10` | Teen numbers! Thirteen is ten and three more: a full ten frame and three. |
+| `new_tr_mt_11` | Numbers to 20! Count on past ten: eleven, twelve, thirteen... twenty! |
+| `new_tr_mt_12` | Adding within 20! Start at the bigger number and count on. |
+| `new_tr_mt_13` | Make a ten! Make a ten first! Nine and four: move one to make ten, then three more is thirteen. |
+| `new_tr_mt_14` | Subtracting within 20! Take away from the ten, or count back. Both get the same answer. |
+| `new_tr_mt_15` | Bonds to 20! A number bond can be big too. Fifteen is ten and five. |
+| `new_tr_mt_16` | Bar models! A bar model is a picture of a story. Two parts make the whole bar. |
+| `new_tr_mt_17` | Measuring with cubes! Line the cubes up end to end. Count them to find how long it is. |
+| `new_tr_mt_18` | Review: Twenty Woods! Let's practise adding, bar models and measuring. |
+| `new_tr_mt_19` | Fact families! Three numbers make a family: three and four make seven, so seven take away four is three. |
+| `new_tr_mt_20` | Missing numbers! Use the number bond to find the number that is hiding. |
+| `new_tr_mt_21` | Tens and ones! Thirty-four is three tens and four ones. |
+| `new_tr_mt_22` | Counting by tens! Ten, twenty, thirty, forty... count by tens all the way to one hundred! |
+| `new_tr_mt_23` | Comparing to 100! Look at the tens first. The number with more tens is greater. |
+| `new_tr_mt_24` | Picture graphs! A picture graph shows how many. Count each row, then compare. |
+| `new_tr_mt_25` | Putting shapes together! Shapes join to make new shapes. A triangle on a square makes a house! |
+| `new_tr_mt_26` | Halves and quarters! Two equal parts are halves. Four equal parts are quarters. |
+| `new_tr_mt_27` | Review: Hundred Hills! Let's practise fact families, big numbers and graphs. |
+| `new_tr_mt_28` | O'clock! When the long hand points to twelve, it is o'clock. The short hand tells the hour. |
+| `new_tr_mt_29` | Half past! When the long hand points to six, it is half past. |
+| `new_tr_mt_30` | Matching clocks! Three thirty on a clock face is 3:30 on a digital clock. |
+| `new_tr_mt_31` | Setting the clock! Move the hands to show the time. Long hand first, then the short hand. |
+| `new_tr_mt_32` | Measuring with a ruler! Start at zero. Read the number where it ends. |
+| `new_tr_mt_33` | Coins! Each coin has its own value. A dime is ten cents, even though it is small. |
+| `new_tr_mt_34` | Paying with coins! Count the coins, the biggest value first. |
+| `new_tr_mt_35` | Bar models: how many more! Put two bars side by side. The part that sticks out tells how many more. |
+| `new_tr_mt_36` | Big review! You finished the whole trail! Let's play a little bit of everything. |

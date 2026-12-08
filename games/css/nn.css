@@ -1,0 +1,45 @@
+/* Number Nook (js/games/nn.js) */
+.card .nn-num { font-size: min(44cqw, 50cqh); font-weight: 700; line-height: 1; color: #2f6fd6; pointer-events: none; }
+.card .nn-word { font-size: min(24cqw, 34cqh); font-weight: 700; color: var(--ink); pointer-events: none; }
+.card .nn-arrow { font-size: min(44cqw, 50cqh); font-weight: 700; color: #ff9f43; pointer-events: none; line-height: 1; }
+.card .nn-to { display: none; font-size: min(9cqw, 11cqh); font-weight: 700; color: #6b6290; margin-top: 2cqh; }
+.k-nn.nn-showtens .card .nn-to { display: block; }
+.k-nn .card .pic { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.kit .k-q .nn-num { font-size: max(56px, 15vmin); font-weight: 700; line-height: 1; color: #2f6fd6; }
+.kit .k-q .nn-ask { font-size: max(48px, 12vmin); font-weight: 700; line-height: 1; color: #2f6fd6; }
+.kit .k-q .nn-dots { display: grid; grid-template-columns: repeat(5, max(16px, 3.4vmin)); gap: 1vmin; }
+.kit .k-q .nn-dots i { width: max(16px, 3.4vmin); height: max(16px, 3.4vmin); border-radius: 50%; background: #ff5a5f; }
+.nn-board { display: grid; grid-template-rows: minmax(0, 1fr) minmax(0, .9fr); gap: 2vmin; min-height: 0; }
+.nn-board .cards { min-height: 0; }
+.game.k-nn .nn-board .cards { grid-template-rows: minmax(0, 1fr); }
+.nn-stage { display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.92); border-radius: 3vmin; padding: 2vmin; box-shadow: var(--shadow); min-height: 0; }
+.nn-stage > svg { width: 100%; height: 100%; max-height: 100%; }
+/* still the same: two rows of counters, one spread out; the clue lines them up */
+.nn-rows { display: grid; grid-template-rows: 1fr 1fr; gap: 2vmin; background: rgba(255,255,255,.92); border-radius: 3vmin; padding: 2vmin 3vmin; box-shadow: var(--shadow); min-height: 0; }
+.nn-row { display: flex; align-items: center; justify-content: flex-start; gap: 1.6vmin; transition: gap .6s; }
+.nn-row.wide { gap: min(7vmin, calc((100% - var(--n) * 6vmin) / (var(--n) - 1 + .001))); }
+.nn-row i { flex: none; width: 6vmin; height: 6vmin; border-radius: 50%; box-shadow: inset 0 -.6vmin 0 rgba(0,0,0,.15); }
+.k-nn.nn-lined .nn-row.wide { gap: 1.6vmin; }
+/* measuring */
+.nn-measure .nn-cube.out { opacity: .55; }
+.nn-measure .nn-cn { display: none; font-weight: 700; fill: #3b2f63; font-family: 'Kid Reader', 'Andika', sans-serif; }
+.k-nn.nn-numbered .nn-measure .nn-cube.in .nn-cn { display: inline; }
+.nn-measure .nn-rn { font-weight: 700; fill: #3b2f63; font-family: 'Kid Reader', 'Andika', sans-serif; }
+.nn-measure .nn-end { opacity: 0; transition: opacity .4s; }
+.k-nn.nn-endline .nn-measure .nn-end { opacity: 1; }
+/* picture graph */
+.nn-graph { display: grid; gap: 1.2vmin; width: 100%; }
+.nn-grow { display: flex; align-items: center; gap: .8vmin; border-bottom: .3vmin solid #d8d2ef; padding-bottom: .6vmin; }
+.nn-grow svg { width: min(7vmin, 9vh); height: min(7vmin, 9vh); flex: none; }
+.nn-glab { margin-right: 1.4vmin; padding-right: 1.4vmin; border-right: .4vmin solid #3b2f63; }
+.nn-gnum { display: none; margin-left: auto; font-weight: 700; font-size: max(20px, 3.6vmin); color: #2f6fd6; }
+.k-nn.nn-gcount .nn-gnum { display: block; }
+/* bar models */
+.nn-bar text { font-family: 'Kid Reader', 'Andika', sans-serif; }
+.nn-bar .nn-bl { fill: #3b2f63; } .nn-bar .nn-q { fill: #ff5a5f; }
+.nn-bar path { stroke: #3b2f63; }
+@media (orientation: portrait) { .nn-board { grid-template-rows: minmax(0, 1fr) minmax(0, .8fr); } }
+.nn-bar text, .nn-measure text { stroke: none; }
+.nn-bar .nn-bt { fill: #fff; } .nn-bar .nn-bt.nn-q { fill: #fff; }
+.nn-bar path[stroke="#fff"] { stroke: #fff; }
+.k-nn .card .nn-mini { width: 76cqw; height: 60cqh; }

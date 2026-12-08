@@ -37,7 +37,7 @@ function checkPlain(level, sk, it, ctx) {
   const r = it.right(it.cards.find(c => c.ok)); assert.ok(r.caption, 'right caption'); keysOf(r.parts, where + ' right');
   it.cards.filter(c => !c.ok).forEach(c => { const w = it.wrong(c); assert.ok(w.caption, 'wrong caption'); keysOf(w.parts, where + ' wrong'); });
   assert.ok(/^[A-Z]/.test(it.read.text) && /[.!?]$/.test(it.read.text), 'capital letter and end mark: ' + it.read.text);
-  // step 2 is a clue: one wrong picture can go, and what Pip says is less than the whole sentence
+  // step 2 is a clue: one wrong picture can go, and what Ollie says is less than the whole sentence
   assert.strictEqual(it.hint2Drop, true, 'step 2 drops a wrong choice: ' + where);
   assert.ok(!it.hint2Replace, 'no step-2 line that replaces the clue: ' + where);
   if (it.hint2 && sk !== 'comp') {
@@ -48,8 +48,8 @@ function checkPlain(level, sk, it, ctx) {
   assert.ok(!/wiggle|glow/i.test((it.hint2Caption || '') + (it.hint1Caption || '')), 'no caption relies on a glow: ' + where);
 
   if (level === 'B') {
-    // Pip reads the sentence: the prompt is the sentence itself, and no line says she read it
-    assert.strictEqual(ks(it.prompt), ks(it.read.parts), 'Beginner: Pip reads the sentence aloud');
+    // Ollie reads the sentence: the prompt is the sentence itself, and no line says she read it
+    assert.strictEqual(ks(it.prompt), ks(it.read.parts), 'Beginner: Ollie reads the sentence aloud');
     for (let i = 0; i < 12; i++) {
       assert.ok(!it.right(it.cards.find(c => c.ok)).parts.some(x => READING.includes(x.k)), 'Beginner praise never says she read it');
       it.cards.filter(c => !c.ok).forEach(c => assert.ok(!it.wrong(c).parts.some(x => READING.includes(x.k)), 'Beginner feedback never says "read it"'));
@@ -58,7 +58,7 @@ function checkPlain(level, sk, it, ctx) {
     const kinds = it.cards.filter(c => !c.ok).map(c => { const x = fromId(c.id); return x.a !== s.a ? 'who' : 'where'; });
     assert.ok(kinds.every(k => k === (sk === 'b_who' ? 'who' : 'where')), `${sk}: the wrong pictures change only ${sk === 'b_who' ? 'the animal' : 'the place'}`);
   } else {
-    // silent first: the prompt does not read the sentence; Pip reads it only as the first hint
+    // silent first: the prompt does not read the sentence; Ollie reads it only as the first hint
     if (sk === 'comp') assert.ok(!it.prompt.concat(it.hint2).some(x => x.k === 'name_' + it.answer), 'who/where: the spoken question does not name the answer: ' + where);
     else assert.ok(!it.prompt.some(x => /^name_/.test(x.k)), 'silent level: the prompt does not read the sentence: ' + where);
   }
@@ -119,8 +119,8 @@ function checkSay(level, sk, it, ctx) {
   keysOf(it.fb.right.parts, where + ' right'); keysOf(it.fb.again.parts, where + ' again'); (it.extraKeys || []).forEach(k => keyOk(k, where));
   assert.strictEqual(it.prompt[0].k, 'new_ss_aloud');
   const full = ks(it.read.parts), clue = ks(it.hint2Replace.slice(1));
-  assert.strictEqual(it.hint2Replace[0].k, 'ss_letme'); assert.ok(clue.length && full.startsWith(clue) && clue.length < full.length, 'clue: Pip reads the first part only: ' + where);
-  assert.strictEqual(ks(it.hint3Replace), full + ' sw_echo', 'model: Pip reads the sentence, then "Say it with me!"');
+  assert.strictEqual(it.hint2Replace[0].k, 'ss_letme'); assert.ok(clue.length && full.startsWith(clue) && clue.length < full.length, 'clue: Ollie reads the first part only: ' + where);
+  assert.strictEqual(ks(it.hint3Replace), full + ' sw_echo', 'model: Ollie reads the sentence, then "Say it with me!"');
   if (level === 'K') { const ws = wordsOf(it.read.text); assert.ok(ws.length >= 4 && ws.length <= 5); ws.forEach(w => assert.ok(K_WORDS.has(w.toLowerCase()), `read-aloud word "${w}"`)); }
 }
 
@@ -198,7 +198,7 @@ function checkBuild(level, sk, it, ctx) {
       assert.ok((it.kind === 'who' ? ['a'] : it.kind === 'where' ? ['p', 'b'] : ['tm']).includes(diff[0]), `${it.kind} question: the wrong picture changes ${diff[0]}`);
       const w = Q.wrong(c); assert.ok(w.caption && !w.caption.includes(B(s).text)); keysOf(w.parts, where + ' wrong');
     });
-    const r = Q.right(Q.cards.find(c => c.ok)); assert.ok(r.caption); keysOf(r.parts, where + ' right'); assert.ok(!r.parts.some(x => READING.includes(x.k)), 'no "great reading": Pip read it');
+    const r = Q.right(Q.cards.find(c => c.ok)); assert.ok(r.caption); keysOf(r.parts, where + ' right'); assert.ok(!r.parts.some(x => READING.includes(x.k)), 'no "great reading": Ollie read it');
     keysOf(Q.prompt, where + ' question'); keysOf(Q.hint2, where + ' clue'); keysOf(Q.hint3, where + ' model');
     // the question and its clue caption never print the answer
     const ans = it.kind === 'who' ? s.a : it.kind === 'where' ? s.b : null;
@@ -251,8 +251,8 @@ const st = kit.state; assert.ok(st && st.item && !st.item.say, 'a Kindergarten r
 const okCard = st.item.cards.find(c => c.ok); let sawReading = false;
 st.maxHint = 0; for (let i = 0; i < 200; i++) if (st.item.right(okCard).parts.some(x => READING.includes(x.k))) sawReading = true;
 assert.ok(sawReading, 'reading praise is used when she read the sentence herself');
-st.maxHint = 1; for (let i = 0; i < 200; i++) assert.ok(!st.item.right(okCard).parts.some(x => READING.includes(x.k)), 'no "great reading" after Pip read the sentence as a hint');
-// read-aloud praise: reading praise unless Pip read part of it first
+st.maxHint = 1; for (let i = 0; i < 200; i++) assert.ok(!st.item.right(okCard).parts.some(x => READING.includes(x.k)), 'no "great reading" after Ollie read the sentence as a hint');
+// read-aloud praise: reading praise unless Ollie read part of it first
 const sayIt = (() => { for (let i = 0; i < 500; i++) { const it = G.make('K', { idx: 1, recent: [], p, shuffle, pick, rnd, round: {}, history: [], skill: 'k_has', easy: false, adult: true }); if (it.say) return it; } })();
 assert.ok(sayIt, 'a read-aloud item was made');
 st.maxHint = 0; for (let i = 0; i < 50; i++) assert.ok(READING.includes(sayIt.fb.right.parts[0].k));
@@ -352,7 +352,7 @@ async function playToBuild(hh, kk) {
     s.sentence.words.forEach(w => assert.ok(scr.toLowerCase().includes('>' + w.toLowerCase()), 'the sentence is shown: ' + w));
     assert.strictEqual((scr.match(/class="ss-w"/g) || []).length, s.sentence.parts.length, 'one word group to light up for each spoken part');
     assert.ok(scr.includes('data-act="ss-read"') && scr.includes('data-act="ss-fav"') && scr.includes('data-act="ss-next"') && !scr.includes('say-strip'));
-    assert.strictEqual(ks(it.prompt), ks(s.sentence.parts), 'Pip reads the sentence'); assert.strictEqual(it.caption, text); assert.strictEqual(it.cards.length, 0);
+    assert.strictEqual(ks(it.prompt), ks(s.sentence.parts), 'Ollie reads the sentence'); assert.strictEqual(it.caption, text); assert.strictEqual(it.cards.length, 0);
     await settle();
     it.act('ss-fav', tapOn(), api); assert.strictEqual(kA.games.ss.__build.favs(pA).length, 1, 'the heart saves the sentence'); assert.ok(it.board().includes('ss-heart on'));
     it.act('ss-fav', tapOn(), api); assert.strictEqual(kA.games.ss.__build.favs(pA).length, 0); it.act('ss-fav', tapOn(), api);
@@ -367,7 +367,7 @@ async function playToBuild(hh, kk) {
     assert.strictEqual(ks(it.hint2), ks(s.sentence.parts), 'the clue is her sentence read again'); assert.strictEqual(it.answer, it.cards.find(c => c.ok).id);
     const bad = it.cards.find(c => !c.ok), good = it.cards.find(c => c.ok);
     it.tap('nothing', api); it.tap(bad.id, api);
-    assert.strictEqual(K.lock, true, 'the pictures are locked while Pip answers a wrong tap');
+    assert.strictEqual(K.lock, true, 'the pictures are locked while Ollie answers a wrong tap');
     await settle(); assert.strictEqual(K.lock, false); assert.strictEqual(K.hint, 1, 'a wrong tap starts the hint ladder');
     it.tap(good.id, api);
     const recs = recsOf().slice(n0);
@@ -394,7 +394,7 @@ async function playToBuild(hh, kk) {
     assert.ok(!/\b(she|her)\b/i.test(scr.replace(/<svg[\s\S]*?<\/svg>/g, '')), 'the grown-up line has no she/her');
     assert.strictEqual(it.prompt[0].k, 'new_ss_aloud', 'she is asked to read it aloud'); assert.strictEqual(it.hint2Replace[0].k, 'ss_letme');
     await settle(); await hB.flush(); assert.strictEqual(P.state().phase, 2, 'with a grown-up the question waits for the tick');
-    it.act('ss-again', tapOn(), api); await settle(); it.act('ss-read', tapOn(), api); await settle(); assert.strictEqual(P.state().phase, 2, 'Pip reads it; nothing is scored');
+    it.act('ss-again', tapOn(), api); await settle(); it.act('ss-read', tapOn(), api); await settle(); assert.strictEqual(P.state().phase, 2, 'Ollie reads it; nothing is scored');
     assert.strictEqual(recsOf().length, n0);
     it.act('ss-heard', tapOn(), api); assert.strictEqual(P.state().phase, 3);
     assert.strictEqual(it.caption, `Where is the ${s.spec.a}?`); assert.ok(!it.caption.includes(s.spec.b));

@@ -235,7 +235,7 @@ for (const [lv, sk] of [['B', 'c5'], ['B', 'c10'], ['K', 'c20']]) {
       }
       for (let g = 0; g < 50 && it.where() !== 'done'; g++) { const w = it.where(); if (w === 'bag') game.act('k-bag', null, api); else game.tap(w, api); await flushAll(); }
       assert.strictEqual(it.bag.length, it.n, sk + ': the model ends on the order');
-      if (over) assert.ok(said.includes('new_snk_check'), sk + ': Pip says when to tap the check');
+      if (over) assert.ok(said.includes('new_snk_check'), sk + ': Ollie says when to tap the check');
       game.act('k-done', null, api);
       assert.ok(K.done, sk + ': the right bag is accepted');
       const last = S.db.items[S.db.items.length - 1]; assert.ok(last.ok && last.s === 'snk:' + sk); if (over) assert.strictEqual(last.ft, false);

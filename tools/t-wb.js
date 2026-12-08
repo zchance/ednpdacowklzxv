@@ -122,7 +122,7 @@ function playStep(it, lv, want, ctx, round) {
     const keys = fb.parts.map(x => x.k);
     if (T.kind(word) === 'real') { stat.fb.real++; assert.ok(keys.includes('wb_real') && fb.parts.some(x => x.t === word && PACK[x.k]), where + ': a real word is named from a recorded clip'); }
     else if (T.madeUp(res)) { stat.fb.madeUp++; assert.ok(keys.includes('new_wb_notword'), where + ': a made-up word is called that'); noVoice(fb.parts, word, where); assert.ok(fb.caption.includes(`"${word}"`), where + ': her word is shown'); }
-    else { stat.fb.plain++; assert.ok(!keys.includes('new_wb_notword') && !keys.includes('wb_real'), where + ': a word Pip cannot judge gets plain feedback'); noVoice(fb.parts, word, where); }
+    else { stat.fb.plain++; assert.ok(!keys.includes('new_wb_notword') && !keys.includes('wb_real'), where + ': a word Ollie cannot judge gets plain feedback'); noVoice(fb.parts, word, where); }
     it.onHint(1, api); assert.ok(!it.shown, where + ': the row goes back when the hint starts');
   }
   /* step 3 chooses the place for her; then the right tile */
@@ -160,7 +160,7 @@ function playFree(it, lv, round) {
     it.tap('s' + i, api); it.tap(c.id, api); tried++;
     if (T.madeUp(res)) { misses++; assert.strictEqual(api.ev.length, n + 1, where + ': a made-up word is a miss: ' + word); assert.strictEqual(api.ev[n].t, 'wrong'); noVoice(api.ev[n].fb.parts, word, where); assert.ok(api.ev[n].fb.parts.some(x => x.k === 'new_wb_notword')); it.onHint(1, api); }
     else if (T.kind(word) === 'real' && word !== J(w)) { assert.strictEqual(it.found.length, found + 1, where + ': a real word is found: ' + word); if (it.found.length < 3) assert.strictEqual(api.ev.length, n); }
-    else assert.strictEqual(api.ev.length, n, where + ': a word Pip cannot judge is not scored: ' + word);
+    else assert.strictEqual(api.ev.length, n, where + ': a word Ollie cannot judge is not scored: ' + word);
     if (!round.done) { const el = it.hintEl(); assert.ok(it.cards.find(x => x.id === it.answer), where + ': step 3 tile exists'); checkParts(it.hint3, where); it.onHint(2, api); assert.ok(/^s[012]$/.test(it.here)); it.sel = null; }
   }
   if (!round.done) { for (const x of it.nb) { if (round.done) break; it.tap('s' + x.i, api); it.tap('t:' + x.unit, api); } }

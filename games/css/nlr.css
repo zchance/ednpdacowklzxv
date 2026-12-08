@@ -1,6 +1,6 @@
 /* nlr: styles added with the December 2026 fixes. */
 
-/* ---- the race lane above every question: Pip one step per finished question, the duck on its own ---- */
+/* ---- the race lane above every question: Ollie one step per finished question, the duck on its own ---- */
 .k-nlr .nlr-all { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 1.2vmin; min-height: 0; min-width: 0; }
 .k-nlr .nlr-lane { --t: 5; --me: 0; --duck: 0; position: relative; height: max(40px, 7.4vmin); border-radius: 99px; background: rgba(255, 255, 255, .78); box-shadow: 0 .5vmin 0 rgba(40, 40, 80, .1); overflow: hidden; }
 .k-nlr .nlr-lane-road { position: absolute; left: 7%; right: 8%; bottom: 16%; height: max(4px, .8vmin); border-radius: 1vmin; background: #d9b48f; }
@@ -24,7 +24,7 @@
 .k-nlr .nlr-here.ready { background: #3fc46a; box-shadow: 0 .8vmin 0 #2b9a4f; animation: pulse 1.6s ease-in-out infinite; }
 .k-nlr .nlr-here:active { transform: translateY(.5vmin); box-shadow: 0 .3vmin 0 #2b9a4f; }
 .k-nlr .nlr-here.glow { animation: wiggle .8s ease-in-out infinite; box-shadow: 0 0 0 1.2vmin rgba(255, 217, 61, .75), 0 0 4vmin rgba(255, 200, 40, .9); }
-/* the clue: an arrow beside Pip shows which way to hop */
+/* the clue: an arrow beside Ollie shows which way to hop */
 .k-nlr .nlr-dir { display: none; position: absolute; bottom: 22%; width: 62%; }
 .k-nlr .nlr-dir svg { display: block; width: 100%; height: auto; }
 .k-nlr .nlr-board.dir-r .nlr-dir { display: block; left: 96%; animation: nlrway-r .8s ease-in-out infinite; }

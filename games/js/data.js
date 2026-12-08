@@ -24,7 +24,7 @@
     {"id": "L3c", "level": "3", "word": true, "kind": "fin", "label": "Endings in longer words (-er, -ing, -y)", "pools": {"er": ["butter", "flower", "dinner", "winner", "spider"], "ing": ["jumping", "playing", "singing", "walking", "looking"], "y": ["happy", "puppy", "funny", "sunny", "candy"]}, "say": {"er": ["ph_er"], "ing": ["ph_ing"], "y": ["ph_ee"]}, "tl": {"er": "er", "ing": "ing", "y": "y"}},
   ];
   const LEVELS = { B: { name: 'Beginner (pre-K)', cards: 4, matches: 2 }, K: { name: 'Kindergarten', cards: 6, matches: 2 }, 1: { name: '1st grade', cards: 6, matches: 2 }, 2: { name: '2nd grade', cards: 6, matches: 2 }, 3: { name: '3rd grade', cards: 6, matches: 2 } };
-  /* The ten games for the hub. A game is playable when it has play: true. */
+  /* The games. Ten have a tile on the hub; A game is playable when it has play: true. */
   const GAMES = [
     { id: 'sh', name: 'Sound Hunt', a: '#4d96ff', b: '#2f6fd6', play: true },
     { id: 'rt', name: 'Rhyme Time', a: '#ff8fc7', b: '#e0559b', play: true },
@@ -36,6 +36,8 @@
     { id: 'mt', name: 'Make Ten', a: '#ffd23d', b: '#e0a800', play: true },
     { id: 'cd', name: 'Clock Detective', a: '#6fa8ff', b: '#4a74d9', play: true },
     { id: 'spy', name: 'Shape Spy', a: '#ff9bd0', b: '#d9569c', play: true },
+    /* Number Nook is played from Ollie's Trail (js/trail.js), so it has no tile of its own on the hub (hub: false) */
+    { id: 'nn', name: 'Number Nook', a: '#ffb800', b: '#e07a00', play: true, hub: false },
   ];
   LG.data = { SOUNDS, SKILLS, LEVELS, GAMES };
 })(window.LG = window.LG || {});

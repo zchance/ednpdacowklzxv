@@ -1,7 +1,7 @@
 /* Silly Sentences: a silly sentence and some pictures; tap the picture that matches.
-   Beginner: Pip reads "The pig is on the bed." aloud (on / in, 3 pictures); the job is listening and matching.
+   Beginner: Ollie reads "The pig is on the bed." aloud (on / in, 3 pictures); the job is listening and matching.
    Kindergarten: she reads a short sentence herself (4 or 5 words, every word a c-v-c word or a first sight word, 4 pictures);
-     Pip reads it only as the first hint. 1st to 3rd: longer sentences, questions, who/where, time words, plurals, joined sentences.
+     Ollie reads it only as the first hint. 1st to 3rd: longer sentences, questions, who/where, time words, plurals, joined sentences.
    With a grown-up alongside (Kindergarten and up) about one question in three asks her to read the sentence aloud (SS-004).
    About once a round she builds her own sentence from card piles (Who, Did What, Where), sees and hears it, and answers one question about it.
    Every picture is built from the shared drawings, so the pictures differ only in who, what or where.
@@ -115,7 +115,7 @@
     if (s.n > 1) return { text: cap(leadT + `${NUM[s.n].t} ${PLT[s.a]} ${ARE[s.p].t} ${s.b}${e}`), parts: lead.concat([NUM[s.n], { k: 'ss_pl_' + s.a, t: PLT[s.a] }, ARE[s.p], name(s.b)]) };
     return { text: cap(leadT + (s.tm ? 'the' : 'The') + ` ${s.adj ? s.adj + ' ' : ''}${s.a} is ${PREP[s.p].w} the ${s.b}${e}`), parts: lead.concat([THE], s.adj ? [ADJ[s.adj]] : [], [name(s.a), PREP[s.p], name(s.b)]) };
   }
-  /* the first part of a sentence (Pip starts it as a clue, she finishes it) */
+  /* the first part of a sentence (Ollie starts it as a clue, she finishes it) */
   const firstHalf = parts => parts.slice(0, Math.max(2, parts.length - 2));
   /* every wrong picture differs from the right one in exactly one thing */
   function variants(s, preps) {
@@ -145,11 +145,11 @@
     return out.slice(0, count);
   }
   const sceneOf = (s, c) => scene(s.a, s.p, s.b, c.rnd(2) === 1, s);
-  /* levels where she reads the sentence herself; at Beginner Pip reads it */
+  /* levels where she reads the sentence herself; at Beginner Ollie reads it */
   const SILENT = { K: true, 1: true, 2: true, 3: true };
   const RIGHT = [['ss_r1', "That's so silly!"], ['ss_r2', 'You got it!'], ['ss_r3', 'Wow, great reading!'], ['ss_r4', "Hooray! That's right!"], ['ss_r5', 'Super silly, super smart!'], ['ss_r6', 'Yes! You read that perfectly!'], ['ss_r7', "Ha ha! That's the one!"], ['ss_r8', 'Amazing!']].map(([k, t]) => ({ k, t }));
   const TRY = [['ss_t1', "Oops! Let's look again."], ['ss_t2', 'Almost! Try another one.'], ['ss_t3', 'Hmm, not quite. Look again.'], ['ss_t4', 'Good try! Read it once more.']].map(([k, t]) => ({ k, t }));
-  /* lines that say she READ it are only true when she did: not at Beginner, and not after Pip has read the sentence to her as a hint */
+  /* lines that say she READ it are only true when she did: not at Beginner, and not after Ollie has read the sentence to her as a hint */
   const READING = { ss_r3: 1, ss_r6: 1, ss_t4: 1 };
   const RIGHT_ANY = RIGHT.filter(x => !READING[x.k]), RIGHT_READ = RIGHT.filter(x => READING[x.k]), TRY_ANY = TRY.filter(x => !READING[x.k]);
   const last = { r: -1, t: -1 };
@@ -167,7 +167,7 @@
   /* a word to build the sentence on: four times in five one that has a same-first-letter partner among the pictures (not when easing off) */
   const twinned = (c, list, pool) => { const t = list.filter(x => pool.some(y => y !== x && alike(x, y))); return !c.easy && t.length && c.rnd(5) ? t : list; };
 
-  /* Step 2 of the hint ladder is a clue, never the answer: Pip re-reads one small part of the sentence (and the kit takes one wrong
+  /* Step 2 of the hint ladder is a clue, never the answer: Ollie re-reads one small part of the sentence (and the kit takes one wrong
      picture away). The part is one that rules out some of the wrong pictures but, when there is a choice, not all of them. */
   const PW = { on: { k: 'sw_w_on', t: 'on' }, in: { k: 'sw_w_in', t: 'in' }, under: { k: 'sw_w_under', t: 'under' }, next: { k: 'ss_qnext', t: 'next to the' } };
   function clueFor(c, s, wrongs) {
@@ -325,7 +325,7 @@
   }
 
   /* choose the word that makes sense for the picture (SS-013). The first hints repeat the question and take a word away;
-     Pip reads the whole sentence (with the missing word) only as the model. */
+     Ollie reads the whole sentence (with the missing word) only as the model. */
   function clozeItem(c, preps) {
     const a = fresh(c, ANIMALS), p = c.pick(preps), b = c.pick(OBJ[p]);
     const s = mk(a, p, b, { adj: c.rnd(2) ? c.pick(['big', 'little']) : '' }), S = say(s);
@@ -348,7 +348,7 @@
   }
 
   /* SS-004: with a grown-up alongside, she reads the sentence aloud and the grown-up says whether it was right.
-     Clue: Pip reads the first part. Model: Pip reads all of it and she says it with him. */
+     Clue: Ollie reads the first part. Model: Ollie reads all of it and she says it with him. */
   function readItem(base) {
     const R = base.read;
     const fb = {
@@ -360,7 +360,7 @@
       caption: 'Read the sentence out loud.', prompt: [ALOUD],
       stim: `<div class="say-stim ss-read${R.text.length > 40 ? ' ss-long' : ''}">${R.text}</div>`,
       ask: 'Grown-up: was every word read correctly?',
-      clue: { caption: 'Pip starts it. Now read all of it.', parts: [LETME].concat(R.half) },
+      clue: { caption: 'Ollie starts it. Now read all of it.', parts: [LETME].concat(R.half) },
       model: { caption: R.text, parts: R.parts },
       right: fb.right, again: fb.again,
     });
@@ -615,7 +615,7 @@
       shown.forEach(k => { sel[k] = c.pick(piles[k]); });
       flag = ' ss-spun'; api.sfx('pop'); redraw(api);
       const first = !told; told = true;
-      talk(api, shown.reduce((m, k) => m.concat(CARD[k](sel[k]).hear), []).concat(first ? [THENCHECK] : []));   // Pip names the cards the spin landed on
+      talk(api, shown.reduce((m, k) => m.concat(CARD[k](sel[k]).hear), []).concat(first ? [THENCHECK] : []));   // Ollie names the cards the spin landed on
     }
     function go(api) {
       if (!ready()) { flag = ' ss-nudge'; api.sfx('pop'); redraw(api); return talk(api, [PICK]); }
@@ -623,7 +623,7 @@
       api.clearIdle(); api.draw(); api.setCap(it.caption); api.setMood('cheer'); api.sfx('pop');
       if (askRead) api.prompt(); else speak(api, false);
     }
-    /* Pip reads the sentence, and each word lights up while it is said */
+    /* Ollie reads the sentence, and each word lights up while it is said */
     function speak(api, lead) {
       const my = ++run; tick++; api.clearIdle();
       const mark = i => document.querySelectorAll('.k-ss .ss-sent .ss-w').forEach((w, j) => w.classList.toggle('on', j === i));
@@ -670,7 +670,7 @@
       get caption() { return phase === 3 ? Q.caption : phase === 2 ? (askRead ? ALOUD.t : S.text) : ready() ? 'Now tap the check.' : `${PICK.t} Then tap the check.`; },
       get prompt() { return phase === 3 ? Q.prompt : phase === 2 ? (askRead ? [ALOUD] : S.parts) : P1(); },
       get promptShort() { return phase === 3 ? Q.prompt : phase === 2 ? (askRead ? [ALOUD] : S.parts) : ready() ? [THENCHECK] : [PICK]; },
-      /* the hint ladder: for the question, step 1 repeats it, step 2 takes a wrong picture away and Pip reads her sentence again, step 3 shows the picture.
+      /* the hint ladder: for the question, step 1 repeats it, step 2 takes a wrong picture away and Ollie reads her sentence again, step 3 shows the picture.
          While she is still building there is nothing to get wrong: the lightbulb says what to do and, at the last step, shows where to tap. */
       get hint2() { return phase === 3 ? Q.hint2 : undefined; },
       get hint2Replace() { return phase === 3 ? undefined : phase === 2 ? (askRead ? [LETME].concat(S.parts) : S.parts) : P1(); },

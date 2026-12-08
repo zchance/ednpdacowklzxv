@@ -49,6 +49,15 @@
 
   /* ---- things to try away from the screen (PROG-007) ---- */
   const OFF = {
+    nn: 'Count, measure and compare things around the house: how many spoons, which shoe is longer, how many more forks than knives. Say the numbers and write a few of them down together.',
+    'nn:find': 'Hunt for numbers on a walk or in the kitchen (clocks, doors, buttons, packets). Say each number you find and hold up that many fingers.',
+    'nn:words': 'Write the number words one to ten on cards and match each to a pile of that many buttons. Read each word together, pointing as you say it.',
+    'nn:same': 'Put 5 coins in a row, count them, then spread them out wide. Ask "How many now?" before counting again. Bunch them up and ask again.',
+    'nn:length': 'Measure a spoon, a book and a shoe with building blocks laid end to end, starting right at the edge. Which is longest? How many blocks?',
+    'nn:ruler': 'Measure crayons and pencils with a ruler. Line one end up with the 0, then read the number at the other end. Which is the longest?',
+    'nn:graph': 'Sort a handful of snacks or toys into rows by kind, one under the other like a graph. Which row has the most? How many more than the shortest row?',
+    'nn:cmp100': 'Write two numbers between 10 and 99 (house numbers, page numbers). Which is greater? Talk about the tens first, then the ones.',
+    'nn:bars': 'Draw a story as bars: "5 red cars and 3 blue cars" is one long bar cut into a 5 part and a 3 part. Ask how long the whole bar is, or what the missing part is.',
     sh: 'Play "I spy something that starts with mmm" around the house. Stretch the first sound of things you name at dinner. For b, p, t, d, k, g say the word twice with a bounce on the first sound ("b-b-ball") instead of saying the sound alone.',
     'sh:K2': 'Say a word slowly and let the last sound hang: "ca-t". Ask "what was the very last sound?" Sort a few toys by their last sound.',
     rt: 'Read a rhyming picture book and stop before the rhyming word so it can be guessed. Play "cat, hat, ... your turn": silly made-up words count.',
@@ -73,6 +82,60 @@
     spy: 'Go on a shape hunt around the house: find three circles, three rectangles. Trace around the edges with a finger and count corners together.',
     'spy:pattern': 'Make patterns with two colours of blocks or snacks (red, blue, red, blue) and ask what comes next. Then make one with a mistake to find.',
     'spy:where': 'Hide a toy and give clues with place words: above, below, next to, inside, between. Then swap roles.',
+    /* Beginner and Kindergarten skills: one tip each, so the report names the real activity, not the general one for the game. */
+    'rt:pick': 'Hold up two toys, say "cat ... hat" and ask if they sound the same at the end. Then hold up a toy and ask which of two other toys rhymes with it.',
+    'rt:yn': 'Say two words and give a thumbs up if they rhyme, thumbs down if not (cat, hat: up; cat, cup: down). Take turns being the one who asks.',
+    'rt:pick3': 'Say three words, two of which rhyme ("sun, fun, dog"), and ask which two go together. Use real toys or pictures when it is hard.',
+    'spy:name4': 'Name the shapes in everyday things: a plate is a circle, a door is a rectangle, a cracker may be a square. Draw one of each in the air with a finger.',
+    'spy:same': 'Cut circles, squares, triangles and rectangles from paper in two sizes and colours. Mix them up and match shape to shape, whatever the size or colour.',
+    'spy:find': 'Pick one shape for the day and count how many of it are spotted around the house or on a walk.',
+    'spy:sort': 'Sort a pile of blocks or paper shapes into "has corners" and "no corners". Run a finger around each edge and feel for the pointy parts.',
+    'spy:size': 'Line up three spoons, shoes or stuffed animals and say which is bigger, smaller, longer, shorter or taller. Stand them side by side, starting from the same line.',
+    'spy:name2d': 'Turn a paper triangle upside down or on its side and ask what shape it still is. Make "not-quite" shapes with a gap or a curved side and talk about why they are not.',
+    'spy:solid': 'Collect a ball, a box, a can and a cone-shaped cup. Feel which ones roll and which stack, and compare each one with a flat paper shape.',
+    'spy:sides': 'Count sides and corners of real things (a book, a sandwich cut in half) by touching each one in turn.',
+    'spy:orient': 'Hide paper shapes around a room, some turned or tilted, and hunt for all the triangles (or squares) in any position.',
+    'spy:pattern2': 'Make longer patterns with three things (spoon, fork, cup, spoon, fork, cup) and ask what comes next. Then swap one piece and find the mistake.',
+    'snk:c5': 'Count out up to five real snacks into a bowl, touching each one once. Ask "how many?" when done; the last number said is the answer.',
+    'snk:c10': 'Count out six to ten small things one at a time, moving each one across as it is counted so none is counted twice.',
+    'snk:c20': 'Count out ten into a cup, then keep counting the loose ones past ten: "ten, eleven, twelve".',
+    'snk:cmp': 'Ask for four grapes, then put in three or five. Count together and fix the bowl by adding or taking one out.',
+    'snk:match': 'Write the numbers 0 to 5 on cards and put the right number of buttons on each. Talk about the empty card: zero means none.',
+    'snk:match10': 'Draw a ten-frame (two rows of five boxes) on paper. Fill it with beans to match a number card, and notice how many empty boxes are left.',
+    'snk:add10': 'Put two small piles of snacks together and count them all. Then count on from the bigger pile instead of starting at one.',
+    'snk:sub10': 'Start with a few snacks, eat or hide some, and count what is left. Say it as a story: "I had five, I ate two, now I have three".',
+    'snk:cmp10': 'Pack a bag with a number of small things up to 20, then check it by counting out loud. Fix it if it is too many or too few.',
+    'mt:m5': 'Hold up some fingers on one hand and ask how many more make five. Check by holding up the rest.',
+    'mt:glance': 'Roll a die or flash a few dots for a second, then ask how many without counting. Dice and dominoes are good for this.',
+    'mt:m10': 'Show some fingers on two hands and ask how many more make ten. Count the folded fingers together.',
+    'mt:hide5': 'Put five small things on a plate, hide some under a cup, and ask how many are hiding. Lift the cup and count to check.',
+    'mt:hide10': 'Do the cup game with ten things. Count the ones that can be seen, then work out how many more make ten.',
+    'mt:pairs10': 'Use an egg carton cut to ten cups. Put beans in some cups and say the pair: "seven and three make ten".',
+    'mt:apart': 'Take a small pile, say six, and split it into two groups in different ways: five and one, four and two, three and three.',
+    'nlr:die3': 'Play a board game with a die marked 1 to 3 only. Say the number on the die, then hop that many, counting each hop.',
+    'nlr:die6': 'Play a simple race game with a normal die. Count the hops on the board, not the square that is being stood on.',
+    'nlr:next': 'On the stairs or a chalk line, stand on a number and ask what comes next and what came before. Cover one number and ask which is hiding.',
+    'nlr:plus': 'Start on a number on a chalk line or the stairs and hop on two or three. Say the number landed on.',
+    'nlr:near': 'On a line from 10 to 20, start at 13 and hop on two, then back two. Say each number on the way.',
+    'nlr:between': 'Say two numbers with a gap of one (14 and 16) and ask what goes in between. Check on a number line or the stairs.',
+    'nlr:bytens': 'Count dimes, ten-packs of crayons, or bundles of ten sticks: ten, twenty, thirty. Sing the tens while clapping.',
+    'nlr:bigger': 'Write two numbers on cards and ask which is more. Find both on a number line: the one further along is more.',
+    'sw:match': 'Write the same word twice and two other words on cards. Find the pair that looks exactly the same, letter by letter.',
+    'sw:words10': 'Pick three of the first words, write them big, and read them together. Point under each word while saying it.',
+    'sw:preprimer': 'Put three words on sticky notes around the house. Each time one is passed, read it together, pointing under it.',
+    'sw:primer': 'Find one of these words on a page of a favourite book. Read the word, then the sentence it is in.',
+    'cd:tod': 'Talk about the day while it happens: breakfast is in the morning, lunch around noon, dinner in the evening, sleep at night.',
+    'cd:order': 'Take three photos or drawings of a routine (shoes, coat, door) and put them in order: first, next, last.',
+    'cd:face': 'Look at a real clock with hands and say the numbers around it in order. Make a paper-plate clock and put the numbers on together.',
+    'cd:beforeafter': 'On a real clock, find the hour now, then move the short hand to one hour before and one hour after.',
+    'cd:setHour': 'On a paper-plate clock, set the time for lunch or bedtime. Long hand up at the top, short hand on the hour.',
+    'wb:bfirst': 'Use picture cards or toys: cat, hat, bat. Say each word slowly and notice only the first sound changes.',
+    'wb:first': 'With magnet letters, make "cat", then swap the first letter to make "hat", "mat", "bat". Read each new word, pointing under the letters.',
+    'wb:last': 'With magnet letters, make "cat", then swap the last letter to make "cap", "can". Say the word slowly to hear the end change.',
+    'ss:b_who': 'Say a short sentence about a family member or toy ("The dog is sleeping") and ask who it was about. Take turns.',
+    'ss:k_big': 'Write "the big cat" and "the little cat" on cards, read them together, and point to the matching toy.',
+    'ss:k_has': 'Write a short sentence like "Mom has a cup", read it together, then act it out with the real thing.',
+    'ss:k_where': 'Write "The bear is on the box" and "The bear is in the box". Read one card, and put a toy where it says.',
   };
   const offline = (id, sk) => OFF[id + ':' + sk] || OFF[id] || '';
 
@@ -198,7 +261,7 @@
 
   /* ---- plain text for record keeping (PROG-010) ---- */
   function text(p) {
-    const L = [`Pip's Playground: progress summary`, `Player: ${S.fullName(p)}`, `Date: ${S.today()}`, ''];
+    const L = [`Ollie's Playground: progress summary`, `Player: ${S.fullName(p)}`, `Date: ${S.today()}`, ''];
     const wk = [0, 1, 2, 3, 4, 5, 6].reduce((a, n) => a + (p.time[dayStr(n)] || 0), 0);
     L.push(`Play time, last 7 days: ${mins(wk)} min. Stars: ${p.stars}. Stickers: ${p.stickers.length}.`, '');
     games().forEach(id => {

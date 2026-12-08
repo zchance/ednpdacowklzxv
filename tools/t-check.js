@@ -75,16 +75,16 @@ const fresh = (o) => { const h = boot(o); const p = h.S.addProfile({ nick: 'T', 
     const c = S.checksFor(p.id)[0]; assert.ok(c && c.n <= 5 && !c.stopped, 'ended by the clock'); }
 
   /* 8. all games one after another, Sound Hunt included */
-  { const h = fresh(), { S, kit, LG, p } = h; const ids = kit.checkGames(); assert.strictEqual(ids.length, 10); assert.strictEqual(ids[0], 'sh');
+  { const h = fresh(), { S, kit, LG, p } = h; const ids = kit.checkGames(); assert.strictEqual(ids.length, 11); assert.strictEqual(ids[0], 'sh');
     kit.startCheck(ids, null);
     for (let i = 0; i < ids.length; i++) { await play(h, 'K'); await h.flush(); assert.strictEqual(LG.app.screen, 'celebrate', ids[i] + ' ends on the celebration'); assert.strictEqual(LG.app.G.more, i < ids.length - 1); if (i < ids.length - 1) assert.ok(kit.nextCheck()); }
     assert.strictEqual(kit.nextCheck(), false);
-    assert.strictEqual(S.checksFor(p.id).length, 10); assert.ok(S.checksFor(p.id).every(c => c.placed === 'K' && c.applied), 'every game placed at Kindergarten');
+    assert.strictEqual(S.checksFor(p.id).length, 11); assert.ok(S.checksFor(p.id).every(c => c.placed === 'K' && c.applied), 'every game placed at Kindergarten');
     assert.strictEqual(p.unlocked.K, true); assert.strictEqual(p.unlocked['1'], false); assert.strictEqual(p.shPlace.demo.join(), 'B');
     /* reports draw for every game and the backup carries the results */
     const R = LG.report; const sum = R.summaryCard(p, null); ids.forEach(id => { assert.ok(sum.includes(LG.data.GAMES.find(g => g.id === id).name)); const card = R.gameCard(p, id); assert.ok(/shown in a check/.test(card), id + ' report shows the check'); assert.ok(/placed at <b>Kindergarten<\/b>/.test(card)); });
     assert.ok(/placed by a check/.test(sum)); assert.ok(R.text(p).includes('Warm-up check'));
-    const b = S.readBackup(S.exportJSON(p)); assert.strictEqual(b.checks.length, 10); S.removeProfile(p.id); assert.strictEqual(S.db.checks.length, 0); S.restoreBackup(b); assert.strictEqual(S.checksFor(p.id).length, 10); }
+    const b = S.readBackup(S.exportJSON(p)); assert.strictEqual(b.checks.length, 11); S.removeProfile(p.id); assert.strictEqual(S.db.checks.length, 0); S.restoreBackup(b); assert.strictEqual(S.checksFor(p.id).length, 11); }
 
   /* 9. every game, every level: check questions can be made and answered without an error, with ctx.check set */
   { const h = fresh(), { kit, p } = h;

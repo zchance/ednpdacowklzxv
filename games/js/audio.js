@@ -31,8 +31,9 @@
     return new Promise(res => {
       const done = () => res();
       A.log.push(part.name ? ('name:' + (part.t || '')) : (part.k || part.t));
-      if (part.name) { speakTts(part.t || '', done); return; }
-      const url = part.k && LG.audioPack[part.k];
+      /* A name: the grown-up's recording of it (kept on the device) if there is one, else the device voice saying "say" (how to pronounce it) or the name. */
+      if (part.name && !part.clip) { speakTts(part.say || part.t || '', done); return; }
+      const url = part.name ? part.clip : part.k && LG.audioPack[part.k];
       if (url) {
         const a = new Audio(url); curAudio = a;
         let settled = false, failed = false;
@@ -40,7 +41,7 @@
         const fail = why => {
           if (failed || settled) return; failed = true;   // a broken clip raises both an error event and a rejected play(): speak the fallback once
           console.warn('[LG.audio] clip failed to ' + why + (bare(part) ? '; skipping the sound' : '; falling back to device TTS'), part.k, url);
-          if (bare(part)) finish(); else speakTts(part.t || '', finish);
+          if (bare(part)) finish(); else speakTts((part.name && part.say) || part.t || '', finish);
         };
         /* "Slower speech" and the first hint step slow the recorded clips too (the pitch is kept). */
         const slow = (o && o.slow) || (LG.rateOverride && LG.rateOverride < 0.8);
@@ -60,14 +61,30 @@
 
   /* say([{k:'key', t:'fallback if the mp3 fails'}, {name:true, t:'Sam'}, ...], { slow: true })
      plays parts in order; a newer say() cancels the older one. */
+  /* Lead-in: after a quiet spell (and on the first line after the page loads) tablets and Bluetooth speakers
+     wake up late and clip the first word. Before the first part, play a short silent clip so the speaker is
+     already on when the voice starts. Mid-sentence parts are never padded, so joined sentences keep their timing. */
+  A.leadUrl = 'audio/lead_silence.mp3'; A.leadAfterMs = 4000; A.lastEnd = 0;
+  function playLead(token) {
+    return new Promise(res => {
+      if (!A.enabled || !A.leadUrl || token !== A.token) { res(); return; }
+      let fin = false; const end = () => { if (!fin) { fin = true; clearTimeout(tm); res(); } };
+      const tm = setTimeout(end, 1500);   // safety net: a lead-in that never ends must not hold up the voice
+      try { const a = new Audio(A.leadUrl); curAudio = a; a.onended = end; a.onerror = end; a.play().catch(end); } catch (e) { end(); }
+    });
+  }
   A.say = async function (parts, o) {
     if (!Array.isArray(parts)) parts = [parts];
+    const quiet = Date.now() - A.lastEnd > A.leadAfterMs && !(curAudio && !curAudio.paused && !curAudio.ended);
     A.stop(); const my = ++A.token;
-    for (const p of parts) {
-      if (my !== A.token) return false;
-      await playOne(typeof p === 'string' ? { t: p } : p, my, o);
-    }
-    return my === A.token;
+    try {
+      if (quiet && parts.length) await playLead(my);
+      for (const p of parts) {
+        if (my !== A.token) return false;
+        await playOne(typeof p === 'string' ? { t: p } : p, my, o);
+      }
+      return my === A.token;
+    } finally { if (my === A.token) A.lastEnd = Date.now(); }
   };
   A.stop = function () { A.token++; try { ss && ss.cancel(); } catch (e) {} if (curAudio) { try { curAudio.pause(); } catch (e) {} } };
 

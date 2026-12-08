@@ -1,0 +1,67 @@
+/* Ollie's Trail (js/trail.js) */
+/* hub: the trail is a wide tile across the top row */
+.tiles { grid-template-rows: minmax(0, .8fr) repeat(3, minmax(0, 1fr)); }
+.tile.trail-tile { grid-column: 1 / -1; flex-direction: row; gap: 6cqw; }
+.tile.trail-tile .t-art { width: 70cqh; height: 70cqh; padding: 6cqh; }
+.tile.trail-tile .t-label { width: auto; font-size: min(7cqw, 34cqh); }
+@media (orientation: portrait) { .tiles { grid-template-rows: minmax(0, .7fr) repeat(4, minmax(0, 1fr)); } }
+
+/* the map */
+.trail { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 1.6vmin; padding: 2vmin 2.6vmin 2.4vmin; }
+.tr-tabs { display: flex; gap: 1.2vmin; background: rgba(255,255,255,.9); border-radius: 99px; padding: .8vmin; box-shadow: var(--shadow); }
+.tr-tab { border: 0; border-radius: 99px; background: transparent; padding: .8vmin 2.6vmin; display: flex; flex-direction: column; align-items: center; color: var(--ink); font: inherit; cursor: pointer; }
+.tr-tab b { font-size: max(18px, 3vmin); } .tr-tab small { font-size: max(12px, 1.8vmin); opacity: .75; }
+.tr-tab.on { background: #ffb800; color: #fff; box-shadow: 0 .5vmin 0 #d98f00; }
+.tr-map { overflow-y: auto; display: grid; gap: 2vmin; padding: .6vmin .6vmin 2vmin; overscroll-behavior: contain; }
+.tr-land { background: linear-gradient(180deg, rgba(255,255,255,.88), rgba(255,255,255,.7)); border-radius: 3.6vmin; padding: 1.6vmin 2.4vmin 2.4vmin; box-shadow: var(--shadow); border-top: 1.2vmin solid var(--lc); }
+.tr-land h2 { margin: 0 0 1.4vmin; font-size: max(20px, 3.4vmin); color: var(--lc); text-shadow: 0 .15vmin 0 rgba(0,0,0,.12); }
+.tr-path { position: relative; padding-top: 3.4vmin; display: grid; grid-template-columns: repeat(var(--per), minmax(0, max(78px, 13vmin))); justify-content: space-between; gap: 2.2vmin 1.2vmin; }
+.tr-path::before { content: ''; position: absolute; left: 5%; right: 5%; top: calc(50% + 1.7vmin); border-top: 1vmin dotted rgba(197,139,90,.55); }
+.tr-stone { position: relative; z-index: 1; border: 0; aspect-ratio: 1; border-radius: 42% 48% 40% 50%; background: #e9e4f7; color: #9b93bd; font: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .4vmin;
+  box-shadow: 0 .9vmin 0 rgba(0,0,0,.14), inset 0 .5vmin 0 rgba(255,255,255,.5); transition: transform .12s; }
+.tr-stone:nth-child(even) { transform: translateY(1.4vmin); }
+.tr-stone b { font-size: max(22px, 4.4vmin); line-height: 1; }
+.tr-stone.open { background: linear-gradient(160deg, #fff, #fff4d6); color: var(--ink); }
+.tr-stone.done { background: linear-gradient(160deg, #c9f5a8, #8fdc64); color: #1d5a12; }
+.tr-stone.now { background: linear-gradient(160deg, #ffe066, #ffb800); color: #6b4300; animation: pulse 2.2s ease-in-out infinite; }
+.tr-stone.locked { opacity: .7; }
+.tr-stone:active { transform: scale(.95); }
+.tr-stone.wiggle { animation: wiggle .5s; }
+.tr-st { display: flex; gap: .2vmin; } .tr-st i svg { width: max(12px, 2.2vmin); height: max(12px, 2.2vmin); display: block; }
+.tr-st i:not(.on) { opacity: .45; }
+.tr-ollie { position: absolute; top: -46%; left: 50%; margin-left: -28%; width: 56%; height: 56%; pointer-events: none; animation: float 2.4s ease-in-out infinite; }
+.btn.huge.tr-play { justify-self: center; display: flex; align-items: center; gap: 2vmin; padding: 1.2vmin 5vmin 1.2vmin 3vmin; width: auto; height: auto; min-height: max(72px, 11vmin); border-radius: 99px; }
+.tr-play .ui { width: max(44px, 7vmin); height: max(44px, 7vmin); }
+.tr-play span { display: flex; flex-direction: column; align-items: flex-start; color: #fff; text-shadow: 0 .15em 0 rgba(0,0,0,.2); }
+.tr-play b { font-size: max(22px, 4vmin); line-height: 1.05; } .tr-play small { font-size: max(15px, 2.4vmin); font-weight: 700; }
+
+/* the lesson card */
+.panel.tr-lesson { width: min(92vw, 760px); display: grid; gap: 1.8vmin; justify-items: center; }
+.tr-lesson h2 { display: flex; flex-direction: column; align-items: center; margin: 0; }
+.tr-lesson h2 small { font-size: max(14px, 2.2vmin); color: #ff9f43; letter-spacing: .06em; text-transform: uppercase; }
+.tr-pic { width: 100%; display: flex; justify-content: center; align-items: center; background: #f4f1ff; border-radius: 3vmin; padding: 2.4vmin; min-height: min(22vh, 24vmin); }
+.tr-pic > svg { width: min(100%, 60vmin); height: min(22vh, 26vmin); }
+.tr-pic text { font-family: 'Kid Reader', 'Andika', sans-serif; }
+.tr-pic path { stroke: #3b2f63; }
+.tr-graph { display: grid; gap: 1vmin; } .tr-graph div { display: flex; gap: .6vmin; border-bottom: .3vmin solid #d8d2ef; padding-bottom: .4vmin; } .tr-graph svg { width: min(6vmin, 7vh); height: min(6vmin, 7vh); }
+.tr-say { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1.6vmin; width: 100%; }
+.tr-o { width: max(64px, 11vmin); height: max(64px, 11vmin); display: block; }
+.tr-say .bubble { text-align: left; font-size: max(17px, 2.8vmin); }
+.tr-say .btn.round { width: max(52px, 7vmin); height: max(52px, 7vmin); min-width: 0; min-height: 0; padding: 1.2vmin; }
+.tr-stops { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1vmin 1.4vmin; }
+.tr-stops li:not(.tr-arr) { display: grid; justify-items: center; background: #fff; border: .45vmin solid var(--k); border-radius: 2.4vmin; padding: 1vmin 1.8vmin; min-width: max(88px, 12vmin); }
+.tr-stops .tr-k svg { width: max(48px, 7vmin); height: max(32px, 4.8vmin); }
+.tr-stops b { color: var(--k); font-size: max(15px, 2.3vmin); } .tr-stops small { font-size: max(12px, 1.7vmin); opacity: .75; }
+.tr-arr { color: #b8b0d8; font-size: max(20px, 3.4vmin); }
+.tr-go { width: max(96px, 14vmin); height: max(96px, 14vmin); }
+
+/* celebration after the last round of a step */
+.cel-btns:has(.tr-result) { flex-wrap: wrap; justify-content: center; }
+.tr-result { display: flex; gap: 1.4vmin; justify-content: center; flex-basis: 100%; background: rgba(255,255,255,.85); border-radius: 99px; padding: 1vmin 3vmin; box-shadow: var(--shadow); }
+.tr-result svg { width: max(48px, 9vmin); height: max(48px, 9vmin); }
+.tr-result i { animation: pop .4s backwards; } .tr-result i:nth-child(2) { animation-delay: .2s; } .tr-result i:nth-child(3) { animation-delay: .4s; }
+.tr-result i:not(.on) { opacity: .35; }
+@media (orientation: portrait) { .tr-mt .tr-path { grid-template-columns: repeat(5, minmax(0, 1fr)); } .tr-mt .tr-path::before { display: none; } }
+.tr-pic text { stroke: none; }
+@media (max-width: 560px) { .tr-tab small { display: none; } .tr-tab { padding: 1.4vmin 3vmin; } }
+.tr-two { display: flex; gap: 2vmin; justify-content: center; } .tr-pic .tr-two svg { width: min(28vmin, 40vw); height: auto; }

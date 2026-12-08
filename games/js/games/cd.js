@@ -346,7 +346,7 @@
         </div></div>`,
       get hint2() { return [okH() ? LONG : SHORT]; }, get hint2Caption() { return okH() ? 'The long hand points to the minutes.' : 'The short hand points to the hour.'; },
       hint3: sP(lv, h, m), get hint3Caption() { return okM() ? 'Now tap the check.' : `Now point the long hand${m % 5 ? ' near' : ' at'} ${m5}.`; },
-      /* CD-017: at the model Pip puts the short hand in place; the child places the long hand. What to tap next is lit (not the hour again). */
+      /* CD-017: at the model Ollie puts the short hand in place; the child places the long hand. What to tap next is lit (not the hour again). */
       hintEl() { hh = h; if (!okM()) selH = 'min'; draw(); return next(); },
       onHint(n) {
         if (n < 2) return;

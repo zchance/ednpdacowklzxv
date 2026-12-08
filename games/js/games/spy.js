@@ -715,7 +715,7 @@
   };
   LG.kit.register({
     id: 'spy',
-    how: [{ k: 'spy_how', t: 'Look closely, and tap the shape Pip says.' }],
+    how: [{ k: 'spy_how_ollie', t: 'Look closely, and tap the shape Ollie says.' }],
     shuffle: a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; },
     skills: SKILLS, total: lv => (lv === 'B' ? 6 : 7), newLines: NEW,
     make(lv, c) {

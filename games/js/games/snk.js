@@ -556,7 +556,7 @@
       it.bag.push(id); api.sfx('pop'); refresh(it, api, true);
       const bag = qs('.snk-bag'); if (bag) { bag.classList.remove('bump'); void bag.offsetWidth; bag.classList.add('bump'); }
       reglow(it, api);
-      const model = K.hint >= 3 && it.where() === 'done' ? [L.check] : [];   // at the model step Pip says when to stop
+      const model = K.hint >= 3 && it.where() === 'done' ? [L.check] : [];   // at the model step Ollie says when to stop
       if (it.mode === 'pay') { api.setCap(fmt(sumBag(it))); const d = it.coinOf[id].d; api.say([dClip(d)].concat(model)).then(ok => { if (ok) api.armIdle(); }); return; }
       if (it.fade && !K.hinted) { api.armIdle(); return; }   // counting support has faded: no numeral, no voice count
       api.setCap(String(it.bag.length));

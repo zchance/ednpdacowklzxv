@@ -223,7 +223,7 @@ assert.ok(!/two long sides/.test(SRC), 'the old rectangle wording is gone from t
 [...SRC.matchAll(/\bk: '([a-z0-9_]+)'(?!\s*\+)/g)].map(m => m[1]).forEach(k => assert.ok(k in PACK || k in NEW, 'key in spy.js: ' + k));
 const table = {}; Object.keys(G.newLines).forEach(k => { table['new_spy_' + k] = G.newLines[k]; });
 assert.deepStrictEqual(NEW, table, 'tools/new-clips/spy.json lists exactly the new lines of the game');
-Object.keys(NEW).forEach(k => { assert.ok(!(k in PACK), k + ' is already recorded'); assert.ok(used.has(k), 'new line never spoken: ' + k); assert.ok(!/\b(buh|duh|tuh|puh|kuh|guh)\b|\/\w\//i.test(NEW[k]), 'bare sound in ' + k); });
+Object.keys(NEW).forEach(k => { assert.ok(!(k in PACK) || PACK[k] === 'audio/' + k + '.mp3', 'pack path for ' + k); assert.ok(used.has(k), 'new line never spoken: ' + k); assert.ok(!/\b(buh|duh|tuh|puh|kuh|guh)\b|\/\w\//i.test(NEW[k]), 'bare sound in ' + k); });
 parts(typeof G.how === 'function' ? G.how('B') : G.how, 'how');
 /* B and K levels can be mastered with the new skills, and the plan reaches them */
 assert.deepStrictEqual(Array.from(G.skills.B, s => s.id), ['name4', 'same', 'find', 'pattern', 'sort', 'size']); assert.deepStrictEqual(Array.from(G.skills.K, s => s.id), ['name2d', 'solid', 'sides', 'orient', 'pattern2', 'where']);

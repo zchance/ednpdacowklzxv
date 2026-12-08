@@ -4,9 +4,9 @@
    version bump downloaded all 37 MB again. Clips now live in their own long-lived cache. The page fills it in the
    background a few clips at a time (js/app.js, "offline sounds"), and it can pick up where it left off.
    Bump VERSION when you change shell files. Bump AUDIO only if you re-record clips under the same file names. */
-const VERSION = 'pip-v36';
+const VERSION = 'pip-v42';
 const AUDIO = 'pip-audio-v1';
-const SHELL = ['./', 'index.html', 'fonts/KidReader-Bold.woff2', 'fonts/KidReader-Regular.woff2', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/icon.svg', 'js/app.js', 'js/art-more.js', 'js/art-spec.js', 'js/art.js', 'js/audio.js', 'js/audiopack-games.js', 'js/audiopack.js', 'js/data.js', 'js/games/cd.js', 'js/games/mt.js', 'js/games/nlr.js', 'js/games/rt.js', 'js/games/snk.js', 'js/games/spy.js', 'js/games/ss.js', 'js/games/sw.js', 'js/games/wb.js', 'js/kit.js', 'js/report.js', 'js/stickers.js', 'js/store.js', 'manifest.json', 'styles-games.css', 'styles.css', 'css/rt.css', 'css/wb.css', 'css/sw.css', 'css/ss.css', 'css/snk.css', 'css/nlr.css', 'css/mt.css', 'css/cd.css', 'css/spy.css'];
+const SHELL = ['./', 'index.html', 'fonts/KidReader-Bold.woff2', 'fonts/KidReader-Regular.woff2', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/icon.svg', 'js/app.js', 'js/art-more.js', 'js/art-spec.js', 'js/art.js', 'js/audio.js', 'js/audiopack-games.js', 'js/audiopack.js', 'audio/lead_silence.mp3', 'js/data.js', 'js/games/cd.js', 'js/games/nn.js', 'js/trail.js', 'js/games/mt.js', 'js/games/nlr.js', 'js/games/rt.js', 'js/games/snk.js', 'js/games/spy.js', 'js/games/ss.js', 'js/games/sw.js', 'js/games/wb.js', 'js/kit.js', 'js/report.js', 'js/stickers.js', 'js/store.js', 'manifest.json', 'styles-games.css', 'styles.css', 'css/rt.css', 'css/wb.css', 'css/sw.css', 'css/ss.css', 'css/snk.css', 'css/nlr.css', 'css/mt.css', 'css/cd.css', 'css/spy.css', 'css/nn.css', 'css/trail.css'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {

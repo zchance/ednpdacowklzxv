@@ -1,6 +1,6 @@
 {
-  "name": "Pip's Playground",
-  "short_name": "Pip's Games",
+  "name": "Ollie's Playground",
+  "short_name": "Ollie's Games",
   "description": "Little learning games for reading and math.",
   "start_url": "./",
   "scope": "./",

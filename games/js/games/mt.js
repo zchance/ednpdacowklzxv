@@ -4,10 +4,10 @@
    Kindergarten (MT-009): every pair that makes 10 (0 and 10 through 10 and 0), breaking a number into two parts in two ways,
      teen numbers as a full ten-frame and some ones, a face-up pair match for 10 (MT-005), and "how many are hiding?" with ten.
    How she answers a frame question (MT-002): she taps the empty boxes to put a blue counter in each and presses the green check;
-     Pip then says the bond and the missing number appears in the number-bond picture beside the frame. Number cards are used
+     Ollie then says the bond and the missing number appears in the number-bond picture beside the frame. Number cards are used
      instead on fingers questions and when the kit asks for an easier question (c.easy).
    The finger tool (MT-003) is the hand on a fingers question (and a small hand under an easier frame question): the question's
-     fingers are already up, she taps the others up and Pip counts them. Finger taps are thinking, not answers: they are never logged.
+     fingers are already up, she taps the others up and Ollie counts them. Finger taps are thinking, not answers: they are never logged.
    The pair match is played face up at both levels: every card can be seen, so a pair that does not make the total is a real miss.
      (The old face-down memory version logged every unlucky flip as a wrong answer.)
    1st grade (MT-010): number bonds within 20, fact families, make-ten strategy, missing numbers in any position.
@@ -21,7 +21,7 @@
      ONE scored question (MT-015): a wrong tile is a miss, and it is first-try only when every fact went in with no wrong tile and no hint.
      Hints work on the fact she is on: 1 the fact again, slowly; 2 a clue (the number bond appears, or the array's rows light up, a
      tile that is not in the roof goes away, "the same three numbers go in every fact"); 3 the model (the number shows faintly in the
-     box, Pip says the fact, the tile glows) and she places it herself. Each new fact starts the ladder again; the house stays hinted.
+     box, Ollie says the fact, the tile glows) and she places it herself. Each new fact starts the ladder again; the house stays hinted.
    Arrays and equal groups (MT-012): arraySVG draws rows of dots with every row on its own band, groupsSVG draws rings of dots; neither
      prints a numeral. The 3rd-grade house has its array inside; "Multiplication and division families" and "Missing factors"
      questions show an array beside the equation, "Division facts" show equal groups. The clue lights the rows (or rings) up.
@@ -124,7 +124,7 @@
 
   /* ---------- the finger tool (MT-003) ---------- */
   /* it.f fingers are up to start with (the question's part). She taps a finger that is down to put it up (drawn blue) and a blue one to
-     put it down again; the number beside the hands is how many SHE put up, and Pip says it. Nothing here is an answer or is logged. */
+     put it down again; the number beside the hands is how many SHE put up, and Ollie says it. Nothing here is an answer or is logged. */
   function toolHTML(it) {
     const up = it.f + it.add;
     const hands = A.mt.hand(Math.min(up, 5), { tap: true, base: 0 }) + (it.size === 10 ? A.mt.hand(Math.max(0, up - 5), { tap: true, base: 5, flip: true }) : '');
@@ -166,7 +166,7 @@
     const fillBond = () => { const e = qs('.k-q .mt-bondq'); if (e && onScreen(it)) e.innerHTML = bondSVG(size, f, a, { pop: 'pb' }); };
 
     if (build) {
-      /* She makes the answer: a blue counter in every empty box, then the check. Pip counts each one as it goes in. */
+      /* She makes the answer: a blue counter in every empty box, then the check. Ollie counts each one as it goes in. */
       const nextEl = () => qs('.mt-build .mt-box:not(.on)') || qs('.mt-check');
       const state = () => { const e = qs('.mt-build'); if (e) { e.classList.toggle('clue', !!it.clue); e.classList.toggle('model', !!it.model); } };
       return Object.assign(it, { answer: 'check', cls: 'mt mt-buildq mt' + size, how: a ? [FILL] : [],
@@ -176,7 +176,7 @@
         demoEl: nextEl, hintEl: nextEl,
         hint2Replace: [EMPTY], hint2Caption: 'Count the empty boxes.',
         onHint(step) { if (step === 2) it.clue = true; if (step === 3) it.model = true; state(); },
-        /* the model: faint counters show where they go and Pip counts them; she then puts them in herself and hears the bond.
+        /* the model: faint counters show where they go and Ollie counts them; she then puts them in herself and hears the bond.
            (The bond is not said straight after the count: "one, two, three and two make five" sounds like counting to three.) */
         hint3Replace: a ? count(a).concat([FILL]) : null, hint3: a ? null : bond(f, a, size),
         hint3Caption: a ? `${a} more: ${f} and ${a} make ${size}. Fill the empty boxes, then tap the check.` : `No empty boxes: ${f} and 0 make ${size}. Can you tap the check?`,
@@ -350,7 +350,7 @@
 
   /* ---- how many are hiding? (hide5 at Beginner, hide10 at Kindergarten) ----
      Five (or ten) dots; a cup covers some and the rest stay in view. Clue: the frame is drawn round the dots she can see, so the
-     empty boxes are the hidden ones. Model: the cup lifts and Pip counts what was under it. */
+     empty boxes are the hidden ones. Model: the cup lifts and Ollie counts what was under it. */
   function hide(lv, c, total) {
     const easy = !!c.easy, pre = `h${total}:`;
     const h = fresh(c, easy ? (total === 5 ? [1, 2] : [1, 2, 3]) : Array.from({ length: total }, (_, i) => i + 1), pre), v = total - h;
@@ -428,7 +428,7 @@
       },
       wrong: () => ({ caption: "Let's try another one.", parts: [TRY] }),
       hint1: [q].concat(stem), hint2Drop: true, hint3: full, hint3Caption: `${ans}! Can you tap it?` };
-    /* the clue on a picture question: the rows (or the rings) light up one after another and Pip says what to count. No number is said or shown. */
+    /* the clue on a picture question: the rows (or the rings) light up one after another and Ollie says what to count. No number is said or shown. */
     if (arr) Object.assign(it, { hint2Replace: [g.grp ? GROUPS : ROWS], hint2Caption: g.grp ? 'Count the groups. Count how many in each group.' : 'Count the rows. Count how many in each row.',
       onHint(step) { if (step >= 2) { const e = qs('.k-q .mt-arr'); if (e && onScreen(it)) e.classList.add('hi'); } } });
     return it;
@@ -469,21 +469,21 @@
     const houseHTML = () => `<div class="mt-house${mul ? ' mt-hmul' : ''}${it.clue ? ' clue' : ''}" role="group" aria-label="Fact family house: ${roof.join(', ')}">
         <div class="mt-roof">${ROOF}${roof.map(n => `<b class="mt-rn">${n}</b>`).join('')}</div>
         <div class="mt-hbody"><div class="mt-hrows">${facts.map(rowHTML).join('')}</div>${mul ? `<div class="mt-hside">${arraySVG(a, b, { hi: it.clue })}</div>` : ''}</div></div>`;
-    /* beside Pip: the fact she is on; at the clue the number bond (whole on top, the two parts below) appears above it */
+    /* beside Ollie: the fact she is on; at the clue the number bond (whole on top, the two parts below) appears above it */
     const targetHTML = () => { const f = now(); return `<span class="mtf mt-equation mt-hq"><span class="mt-famrow"><span class="mt-famb">${!mul && it.clue ? bondSVG(T, a, b, { op }) : ''}</span></span><span class="mt-eqt">${eqHTML(f.tk, it.cur >= facts.length ? f.ans : null)}</span></span>`; };
     const redraw = () => { if (!onScreen(it)) return; const h = qs('.mt-houseb .mt-house'), q = qs('.k-q .mt-hq'); if (h) h.outerHTML = houseHTML(); if (q) q.outerHTML = targetHTML(); };
     const it = { key, skill: sk, type: 'house', roof, op, facts, tiles, cur: 0, clue: false, model: false, tryN: null, tok: 0, busy: false, array: mul ? { kind: 'array', r: a, c: b } : null,
       cls: 'mt mt-houseq', desc: `Fact family ${roof.join(', ')}${mul ? ' with an array' : ''}`,
-      /* everything Pip says or shows follows the fact she is on */
+      /* everything Ollie says or shows follows the fact she is on */
       get answer() { return 'n' + now().ans; },
       get caption() { return now().tk.map(x => (x === 'Q' ? '?' : x)).join(' '); },
       get prompt() { return [FAM].concat(stem(now())); }, get promptShort() { return stem(now()); }, get hint1() { return [FAM].concat(stem(now())); },
       get target() { return targetHTML(); },
-      board: () => `<div class="mt-board mt-houseb">${houseHTML()}<div class="cards mt-tiles mt-t${tiles.length}">${tiles.map(t => LG.kit.api.cardHTML({ id: t.id, label: String(t.n), cls: t.gone ? 'gone' : '', html: `<span class="num"><b>${t.n}</b></span>` })).join('')}</div></div>`,
+      board: () => `<div class="mt-board mt-houseb">${houseHTML()}<div class="cards mt-tiles mt-t${tiles.length}">${tiles.map(t => LG.kit.api.cardHTML({ id: t.id, label: String(t.n), cls: t.gone ? 'gone' : '', hear: !t.gone, html: `<span class="num"><b>${t.n}</b></span>` })).join('')}</div></div>`,
       hintEl: () => tileEl(now().ans), demoEl: () => tileEl(now().ans),
       /* the clue: the family as a number bond (or the array's rows lit up), one tile that is not in the roof goes away while more than three are left */
       hint2Replace: [SAME], hint2Caption: 'The same three numbers go in every fact.',
-      /* the model: the number shows faintly in the box, Pip says the whole fact, the tile glows; she places it herself */
+      /* the model: the number shows faintly in the box, Ollie says the whole fact, the tile glows; she places it herself */
       get hint3() { return full(now()); }, get hint3Caption() { const f = now(); return `${f.text}. Can you tap the ${f.ans}?`; },
       onHint(step) {
         if (step === 2 && !it.clue) {
@@ -514,6 +514,8 @@
 
   LG.kit.register({
     id: 'mt', total: lv => (lv === 'K' ? 7 : 6),
+    /* The fact-family house's number tiles have speakers too: hearing a tile's number is free, as on the other number cards (it does not say which tile fits). */
+    hear: (id, item) => (item && item.type === 'house' && /^n\d+$/.test(id) ? nump(+id.slice(1)) : null),
     skills: {
       B: [{ id: 'm5', label: 'Make 5' }, { id: 'glance', label: 'Dots at a glance' }, { id: 'm10', label: 'Early make 10' }, { id: 'hide5', label: 'How many are hiding (5)' }],
       K: [{ id: 'pairs10', label: 'Pairs that make 10' }, { id: 'apart', label: 'Breaking numbers apart' }, { id: 'teen', label: 'Teen numbers' }, { id: 'hide10', label: 'How many are hiding (10)' }],

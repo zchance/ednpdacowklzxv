@@ -36,10 +36,17 @@
     { id: 'mt', name: 'Make Ten', a: '#ffd23d', b: '#e0a800', play: true },
     { id: 'cd', name: 'Clock Detective', a: '#6fa8ff', b: '#4a74d9', play: true },
     { id: 'spy', name: 'Shape Spy', a: '#ff9bd0', b: '#d9569c', play: true },
-    /* Number Nook is played from Ollie's Adventure Map (js/trail.js), so it has no tile of its own on the hub (hub: false) */
+    /* Number Nook has no tile of its own on the hub (hub: false). It was made for the math trails of Ollie's Adventure Map, which now stand on their own
+       (js/map/ls.js, js/map/mt.js) and no longer play it: nothing starts it any more. */
     { id: 'nn', name: 'Number Nook', a: '#ffb800', b: '#e07a00', play: true, hub: false },
     /* the Adventure Map's own trails (js/map/*.js): played only from the map, never in a warm-up check (map: true) */
     { id: 'amf', name: 'Feelings & Friends', a: '#ff6fa8', b: '#d94c86', play: true, hub: false, map: true },
+    { id: 'aml', name: 'Little Steps', a: '#ffb020', b: '#d98f00', play: true, hub: false, map: true },
+    { id: 'amm', name: 'Math Trail', a: '#b79bff', b: '#8458e6', play: true, hub: false, map: true },
+    { id: 'amw', name: 'Words & Letters', a: '#4d96ff', b: '#2f6fd6', play: true, hub: false, map: true },
+    { id: 'amd', name: 'Discover the World', a: '#3fc46a', b: '#2a9d52', play: true, hub: false, map: true },
+    { id: 'ama', name: 'Art & Music', a: '#ff9f43', b: '#d97a1a', play: true, hub: false, map: true },
+    { id: 'amh', name: 'Healthy & Safe', a: '#2ec4b6', b: '#1f9c90', play: true, hub: false, map: true },
   ];
   LG.data = { SOUNDS, SKILLS, LEVELS, GAMES };
 })(window.LG = window.LG || {});

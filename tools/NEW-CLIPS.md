@@ -264,7 +264,7 @@ One lesson line per step (`new_tr_ls_1` to `_24`, `new_tr_mt_1` to `_36`) plus t
 | `new_tr_ls_7` | More, fewer, same! Line them up, one across from one. Then you can see which group has more. |
 | `new_tr_ls_8` | Still the same! Spread them out or push them close. Count them: the number stays the same! |
 | `new_tr_ls_9` | Big, small, tall, short! Look closely. Which one is bigger? Which one is taller? Which one is longer? |
-| `new_tr_ls_10` | Which number is more?! On the number line, numbers get bigger as you go along. |
+| `new_tr_ls_10` | Which number is more? On the number line, numbers get bigger as you go along. |
 | `new_tr_ls_11` | Odd one out! Look at what is the same and what is different. Which one does not belong? |
 | `new_tr_ls_12` | Before and after! Which number comes just before? Which number comes just after? |
 | `new_tr_ls_13` | Patterns: AB! A pattern repeats. Red, blue, red, blue. What comes next? |
@@ -277,7 +277,7 @@ One lesson line per step (`new_tr_ls_1` to `_24`, `new_tr_mt_1` to `_36`) plus t
 | `new_tr_ls_20` | Same shape! A shape keeps its name when it is big or small, red or blue. |
 | `new_tr_ls_21` | Sides and corners! Count the sides. Count the corners. A triangle has three of each. |
 | `new_tr_ls_22` | Flat and solid! A ball is a sphere. A box is a cube. You can hold a solid shape in your hands. |
-| `new_tr_ls_23` | Where is it?! Above, below, next to, inside. Where is the ball? |
+| `new_tr_ls_23` | Where is it? Above, below, next to, inside. Where is the ball? |
 | `new_tr_ls_24` | Big review! You know so much now! Let's play a little bit of everything. |
 | `new_tr_mt_1` | Numbers to 10! A ten frame shows a number at a glance. Seven is five and two more. |
 | `new_tr_mt_2` | Number bonds to 10! A number bond shows a whole and its two parts. Ten is seven and three. |
@@ -316,11 +316,45 @@ One lesson line per step (`new_tr_ls_1` to `_24`, `new_tr_mt_1` to `_36`) plus t
 | `new_tr_mt_35` | Bar models: how many more! Put two bars side by side. The part that sticks out tells how many more. |
 | `new_tr_mt_36` | Big review! You finished the whole trail! Let's play a little bit of everything. |
 
-# Lines added on 2026-12-08 (later): Ollie's Adventure Map and Feelings & Friends (not recorded yet)
+# Lines added on 2026-12-08 (later): Ollie's Adventure Map and Feelings & Friends (recorded 2026-12-08)
 
-87 lines are spoken by the device voice until they are recorded in the same voice and added to the pack (about 720 Artlist credits at the current rate):
+These 87 lines were recorded on 2026-12-08 in the same voice settings (Samara X, Eleven v3, stability 0.4; 650 Artlist credits) and are in `games/js/audiopack-games.js`. Each clip was transcribed back and compared with its text. `new_tr_feel_3` was sent without the quote marks around "oh!".
 
 - 4 map lines in `tools/new-clips/trail.json`: `new_tr_maptitle`, `new_tr_where`, `new_tr_soon`, `new_tr_alldone2`.
 - 83 lines in `tools/new-clips/feel.json`: 71 question, clue and answer lines (`new_am_feel_*`) and the 12 lesson cards (`new_tr_feel_1` to `new_tr_feel_12`).
 
 `node tools/map-clips.js` rewrites both lists from the code and prints what is still not recorded. `new_tr_title` ("Ollie's Trail!") is no longer used and was removed from the pack.
+
+# Lines of the four new trails (wired in 2026-12-08): recorded 2026-12-09
+
+Words & Letters, Discover the World, Art & Music and Healthy & Safe are wired into the map, and **all of their new lines were recorded on 2026-12-09** (with the new Little Steps and Math Trail lines: 429 clips, checked by speech-to-text). The lists are written from the code by `node tools/map-clips.js`, which also prints the counts below (credits are its estimate: 0.2 a character, at least 3 a line). Until a line is recorded it is shown as a caption and falls back to the device's voice.
+
+| Trail (game) | List | Lines | Not recorded | About (credits) |
+|---|---|---|---|---|
+| Words & Letters (`amw`) | `tools/new-clips/words.json` | 49 | 0 | 442 |
+| Discover the World (`amd`) | `tools/new-clips/world.json` | 122 | 0 | 828 |
+| Art & Music (`ama`) | `tools/new-clips/art.json` | 95 | 0 | 631 |
+| Healthy & Safe (`amh`) | `tools/new-clips/safe.json` | 111 | 0 | 931 |
+| **All four** | | **377** | **0** | **2832** |
+
+## Words & Letters: recorded (49 lines)
+- 37 `new_am_words_*` lines: 7 words (`w_bib`, `w_egg`, `w_igloo`, `w_lion`, `w_quilt`, `w_violin`, `w_yarn`) and 30 question lines.
+- 12 lesson cards, `new_tr_words_1` to `new_tr_words_12` (title, "! ", text).
+- Lines that end without a full stop or a question mark ("Does it start with", "Which letter says", "Which word says"...) are followed by a sound or a word clip: record them with an open ending.
+- Everything else the trail says is already recorded (`ph_*`, `name_*`, `wb_w_*`, `rw_*`, `stretch_*` and the shared feedback lines).
+
+## Discover the World: recorded (122 lines)
+- 110 `new_am_world_*` lines: 12 picture names (`n_*`) and 98 question, clue and reason lines.
+- 12 lesson cards, `new_tr_world_1` to `new_tr_world_12`.
+- `new_am_world_tap_the` ("Tap the") is followed by a picture name: record it with an open ending.
+
+## Art & Music: recorded (95 lines)
+- 83 `new_am_art_*` lines (questions, clues, and the names of colors, lines, tools and instruments).
+- 12 lesson cards, `new_tr_art_1` to `new_tr_art_12`.
+- "Find the color", "Find the" and "Which two colors make" are followed by a word clip: record them with an open ending.
+- The trail's sounds (`tone_art_*`: drum, notes, beats...) are made in the page by `js/map/art.js`. They are not lines, are not in `art.json` and are never recorded.
+
+## Healthy & Safe: recorded (111 lines)
+- 99 `new_am_safe_*` lines: 10 picture names (`n_*`, said alone and after "Tap the") and 89 question, clue and reason lines.
+- 12 lesson cards, `new_tr_safe_1` to `new_tr_safe_12`.
+- It also reuses five recorded Feelings & Friends lines (`new_am_feel_how`, `new_am_feel_help_q`, `new_am_feel_help_clue`, `new_am_feel_help_why`, `new_am_feel_help_no`).

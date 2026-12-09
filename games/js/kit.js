@@ -137,13 +137,13 @@
     $ov.innerHTML = `<div class="modal"><div class="panel choose">${levelChoices(unlockedLevels(p, id), recLevel(p, id), `data-act="k-level" data-g="${id}"`)}
       <button class="btn round close" data-act="close-modal" aria-label="Close">${UI.x}</button></div></div>`;
   }
-  /* opts (from Ollie's Adventure Map, js/trail.js): { skills: [skill ids to practise, in turn], total: questions in this round, trail: what to report back } */
+  /* opts (from Ollie's Adventure Map, js/trail.js): { skills: [skill ids to practise, in turn], total: questions in this round, trail: what to report back, easy: the easiest form of each question (day 1 of a week) } */
   function start(id, level, opts) {
     const game = GAMES[id], p = S.current(); if (!game || !p) return;
     stop(); opts = opts || {};
     K = { id, game, level, idx: 0, total: opts.total || (typeof game.total === 'function' ? game.total(level, p) : game.total) || 5, trail: opts.trail || null, stars: 0, items: 0, hint: 0, hintReq: false, lock: false, item: null, recent: [], idleN: 0 };
     const sp = planSkills(p, id, game, level, K.total); K.skillPlan = sp.plan; K.easy = sp.easy; K.focus = sp.focus; K.prev = sp.prev;
-    if (opts.skills && opts.skills.length) { const ok = opts.skills.filter(s => (skillsOf(game, level) || []).some(x => x.id === s)); if (ok.length) { K.skillPlan = Array.from({ length: K.total }, (_, i) => ok[i % ok.length]); K.prev = null; K.easy = false; } }
+    if (opts.skills && opts.skills.length) { const ok = opts.skills.filter(s => (skillsOf(game, level) || []).some(x => x.id === s)); if (ok.length) { K.skillPlan = Array.from({ length: K.total }, (_, i) => ok[i % ok.length]); K.prev = null; K.easy = !!opts.easy; } }
     K.adult = !!p.settings.withAdult;   // a grown-up is sitting alongside: games may ask for spoken answers the grown-up confirms (AUD-007)
     const g = gp(p, id); if (g.redo && g.redo.l === level && K.skillPlan.length && !K.trail) { K.skillPlan[0] = g.redo.s; } if (g.redo) { delete g.redo; S.save(); }   // FB-009: last round's modelled question comes back first
     if (game.round) game.round(K, p);

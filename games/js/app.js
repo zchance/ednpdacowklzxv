@@ -561,7 +561,7 @@
     $app.innerHTML = `<section class="celebrate"><div class="confetti" aria-hidden="true">${confetti()}</div>
       <div class="cel-pip">${art.mascot('cheer')}</div>
       <div class="cel-main">
-        <div class="bubble">${trl && !trl.more ? (trl.stars >= 2 ? 'Step done!' : 'Good practice!') : G.check ? 'Great adventure!' : G.unlocked ? 'Level up!' : st.dup ? 'Great job!' : 'You got a sticker!'}</div>
+        <div class="bubble">${trl && !trl.more ? (trl.bubble || (trl.stars >= 2 ? 'Step done!' : 'Good practice!')) : G.check ? 'Great adventure!' : G.unlocked ? 'Level up!' : st.dup ? 'Great job!' : 'You got a sticker!'}</div>
         <div class="sticker-pop"><span class="rays"></span>${art.sticker(st.id)}</div>
         ${bookBanner}
         <div class="cel-stars">${Array.from({ length: Math.min(G.stars, 10) }, (_, i) => `<span style="--i:${i}">${star('#ffd93d')}</span>`).join('')}</div>

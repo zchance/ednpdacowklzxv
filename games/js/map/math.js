@@ -359,3 +359,135 @@
   LG.mathArt = V;
   LG.mq = { ask, game: def => LG.aq.game(def), D, OBJ, R, num, name, fact, say, fresh, near, numCards, range };
 })(window.LG = window.LG || {});
+
+/* ========== 2nd grade (Math Trail 2, js/map/mt2.js): more drawings for LG.mq.D and lesson pictures for LG.mathArt ==========
+   Added as its own part so nothing above changes. Every drawing returns an <svg class="mq-svg">, and what the tests read is written into it:
+     mq-flat / mq-rod / mq-one   hundreds, tens and ones (mq-x when crossed out);  mq-chart3 (data-h, data-t, data-u);  mq-vert (data-a, data-b, data-op)
+     mq-nl (data-lo, data-step, data-n) with mq-tick (data-v), mq-gap, mq-arrow, mq-hop, mq-start;  mq-grp (data-k) rings of things;  mq-arr (data-r, data-c)
+     mq-fstrip (data-parts, data-eq, data-sh, data-w) with mq-part (data-f: its width);  mq-frac (data-n, data-d);  mq-bill (data-d);  mq-dial (data-v, data-max)
+     mq-jug (data-v, data-max);  mq-bal (data-down);  mq-tape (data-len, data-max);  mq-solid (data-solid);  mq-key (data-s);  mq-sky (data-ap) */
+(function (LG) {
+  const D = LG.mq.D, { svg, txt, ob } = D, INK = '#3b2f63', RED = '#ff5a5f', BLUE = '#4d96ff';
+  const xmark = (x, y, w, h) => `<path class="mq-cross" d="M${x + 1} ${y + 1}L${x + w - 1} ${y + h - 1}M${x + w - 1} ${y + 1}L${x + 1} ${y + h - 1}" stroke="#e03131" stroke-width="3.5" stroke-linecap="round" fill="none"/>`;
+  const inner = s => s.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, ''), vbox = s => /viewBox="0 0 ([0-9.]+) ([0-9.]+)"/.exec(s).slice(1).map(Number);
+  /* a drawing placed inside another one at (x, y), w wide (its height follows) */
+  const put = (s, x, y, w) => { const [vw, vh] = vbox(s); return `<svg x="${x}" y="${y}" width="${w}" height="${+(w * vh / vw).toFixed(1)}" viewBox="0 0 ${vw} ${vh}">${inner(s)}</svg>`; };
+  Object.assign(D, {
+    /* hundreds flats, tens rods and ones cubes: h flats (rows of five), t rods, u cubes (u may be ten or more: a ten that was broken up).
+       o: x = { h, t, u } how many of each are crossed out (the last ones), label (the numeral above), wide (room for that many flats, so cards compare) */
+    blocks3(h, t, u, o) { o = o || {}; const x = o.x || {}, F = 100, G = 10, fr = Math.min(Math.max(h, 1), 5), top = o.label ? 46 : 0, rowsF = h > 5 ? 2 : 1;
+      const fw = Math.max(o.wide || 0, fr) * (F + G), H = rowsF * (F + G);
+      let s = '';
+      for (let i = 0; i < h; i++) { const X = 4 + (i % 5) * (F + G), Y = top + 4 + Math.floor(i / 5) * (F + G), gone = i >= h - (x.h || 0);
+        s += `<g class="mq-flat${gone ? ' mq-x' : ''}"><rect x="${X}" y="${Y}" width="${F}" height="${F}" fill="#7ab8ff" stroke="${INK}" stroke-width="1.8"/>` +
+          Array.from({ length: 9 }, (_, j) => `<path d="M${X + (j + 1) * 10} ${Y}v${F}M${X} ${Y + (j + 1) * 10}h${F}" stroke="#fff" stroke-width="1"/>`).join('') + '</g>' + (gone ? xmark(X, Y, F, F) : ''); }
+      const rx = 4 + (h ? fw : 0), rh = H - G;
+      for (let i = 0; i < t; i++) { const X = rx + i * 16, gone = i >= t - (x.t || 0);
+        s += `<g class="mq-rod${gone ? ' mq-x' : ''}"><rect x="${X}" y="${top + 4 + rh - F}" width="10" height="${F}" rx="1.5" fill="${BLUE}" stroke="${INK}" stroke-width="1.6"/>` +
+          Array.from({ length: 9 }, (_, j) => `<path d="M${X} ${top + 4 + rh - F + (j + 1) * 10}h10" stroke="#fff" stroke-width="1.2"/>`).join('') + '</g>' + (gone ? xmark(X, top + 4 + rh - F, 10, F) : ''); }
+      const ox = rx + t * 16 + (t ? 8 : 0), oc = u > 9 ? 4 : 3;
+      for (let j = 0; j < u; j++) { const X = ox + (j % oc) * 15, Y = top + 4 + rh - 11 - Math.floor(j / oc) * 15, gone = j >= u - (x.u || 0);
+        s += `<rect class="mq-one${gone ? ' mq-x' : ''}" x="${X}" y="${Y}" width="11" height="11" rx="1.5" fill="#ff9f43" stroke="${INK}" stroke-width="1.5"/>` + (gone ? xmark(X, Y, 11, 11) : ''); }
+      const W = Math.max(ox + (u ? Math.min(u, oc) * 15 : 0) + 6, 120);
+      return svg((o.label ? txt(W / 2, 38, o.label, 40) : '') + s, W, top + Math.max(H, F + 8) + 4); },
+    /* a place-value chart: hundreds, tens, ones */
+    chart3(h, t, u) { const col = (x, f, v, icon) => `<rect x="${x}" y="4" width="92" height="40" fill="${f}" stroke="${INK}" stroke-width="3"/>${icon}<rect x="${x}" y="44" width="92" height="76" fill="#fff" stroke="${INK}" stroke-width="3"/>${txt(x + 46, 102, v, 56)}`;
+      return svg(`<g class="mq-chart3" data-h="${h}" data-t="${t}" data-u="${u}">` +
+        col(4, '#d6e6ff', h, `<rect x="32" y="10" width="28" height="28" fill="#7ab8ff" stroke="${INK}" stroke-width="1.6"/><path d="M39 10v28M46 10v28M53 10v28M32 17h28M32 24h28M32 31h28" stroke="#fff" stroke-width="1"/>`) +
+        col(96, '#bcd7ff', t, `<rect x="112" y="18" width="60" height="12" rx="2" fill="${BLUE}" stroke="${INK}" stroke-width="1.6"/>`) +
+        col(188, '#ffd9b0', u, `<rect x="228" y="18" width="12" height="12" rx="2" fill="#ff9f43" stroke="${INK}" stroke-width="1.6"/>`) + '</g>', 284, 124); },
+    /* a sum written in columns: a over b, the sign, a line and the answer row ('?' boxes, or the digits of o.ans). o.carry: a little 1 over the tens (or the ten crossed out to take one) */
+    vert(a, b, op, o) { o = o || {}; const C = 56, cols = Math.max(String(a).length, String(b).length, o.ans != null ? String(o.ans).length : 0), W = (cols + 1) * C + 8;
+      const row = (v, y, f) => String(v).padStart(cols, ' ').split('').map((d, i) => (d === ' ' ? '' : txt(C + i * C + C / 2 + 4, y, d, 48, f || INK))).join('');
+      const ans = o.ans != null ? row(o.ans, 216) : Array.from({ length: String(op === '+' ? a + b : a - b).length }, (_, i) => `<rect x="${C + (cols - 1 - i) * C + 10}" y="172" width="${C - 12}" height="56" rx="8" fill="#fff" stroke="#ff6fa8" stroke-width="3" stroke-dasharray="7 5"/>`).join('');
+      return svg(`<g class="mq-vert" data-a="${a}" data-b="${b}" data-op="${op === '+' ? 'plus' : 'minus'}">${row(a, 64)}${row(b, 134)}${txt(C / 2 + 4, 134, op === '+' ? '+' : '−', 48)}<path d="M8 154H${W - 4}" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>${ans}</g>`, W, 236); },
+    /* a number line from lo, one tick every step, n steps. o: gap (a tick index shown as '?'), arrow (a value: an arrow points at it), from + hops (hops of one step each; negative goes left),
+       labels: 'all' (default) or 'ends' (only the first and the last tick are numbered, for "where does the arrow point") */
+    nline(lo, step, n, o) { o = o || {}; const W = 76, x = i => 40 + i * W, fs = String(lo + step * n).length > 3 ? 20 : 24; let s = `<path d="M10 80H${x(n) + 30}" stroke="${INK}" stroke-width="4.5" stroke-linecap="round" fill="none"/>`;
+      for (let i = 0; i <= n; i++) { const v = lo + i * step, show = o.labels !== 'ends' || i === 0 || i === n;
+        s += `<path class="mq-tick" data-v="${v}" d="M${x(i)} 66v28" stroke="${INK}" stroke-width="3.2" stroke-linecap="round"/>` + (o.gap === i ? `<circle class="mq-gap" data-n="${v}" cx="${x(i)}" cy="118" r="22" fill="#fff" stroke="#ff6fa8" stroke-width="3" stroke-dasharray="6 5"/>${txt(x(i), 127, '?', 26, '#ff6fa8')}` : show ? txt(x(i), 124, v, fs) : ''); }
+      if (o.arrow != null) { const i = (o.arrow - lo) / step; s += `<path class="mq-arrow" data-n="${o.arrow}" d="M${x(i)} 20V58M${x(i) - 11} 44L${x(i)} 60L${x(i) + 11} 44" stroke="${RED}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`; }
+      if (o.hops) { const d = Math.sign(o.hops), f0 = (o.from - lo) / step; for (let j = 0; j < Math.abs(o.hops); j++) { const f = f0 + d * j, t = f + d; s += `<path class="mq-hop${o.hidHops ? ' mq-hid' : ''}" d="M${x(f)} 62Q${(x(f) + x(t)) / 2} 14 ${x(t)} 62" fill="none" stroke="${RED}" stroke-width="4.5" stroke-linecap="round"/>`; }
+        s += `<circle class="mq-start" data-n="${o.from}" cx="${x(f0)}" cy="80" r="11" fill="${BLUE}" stroke="${INK}" stroke-width="3"/>`; }
+      return svg(`<g class="mq-nl" data-lo="${lo}" data-step="${step}" data-n="${n}">${s}</g>`, x(n) + 40, 140); },
+    /* g rings (or plates) of painted things: sizes = one number for equal groups or a list (one size each). o: plate (plates to share onto), cols (rings in a row, 5) */
+    groups(id, sizes, g, o) { o = o || {}; const L = Array.isArray(sizes) ? sizes : Array(g).fill(sizes), per = Math.max(...L, 1), ic = per <= 4 ? 2 : per <= 9 ? 3 : 4, ir = Math.max(1, Math.ceil(per / ic)), S = 46;
+      const RW = ic * S + 22, RH = ir * S + 22, cols = Math.min(o.cols || 5, L.length), rows = Math.ceil(L.length / cols);
+      const s = L.map((k, i) => { const X = 4 + (i % cols) * (RW + 14), Y = 4 + Math.floor(i / cols) * (RH + 14);
+        return `<g class="${o.plate ? 'mq-plate' : 'mq-grp'}" data-k="${k}">` + (o.plate ? `<ellipse cx="${X + RW / 2}" cy="${Y + RH / 2}" rx="${RW / 2}" ry="${RH / 2}" fill="#fff" stroke="${INK}" stroke-width="3"/><ellipse cx="${X + RW / 2}" cy="${Y + RH / 2}" rx="${RW / 2 - 9}" ry="${RH / 2 - 9}" fill="none" stroke="#c9c2ea" stroke-width="2"/>`
+          : `<rect x="${X}" y="${Y}" width="${RW}" height="${RH}" rx="${Math.min(RW, RH) / 2.2}" fill="#f4f1ff" stroke="#8a7fd1" stroke-width="3"/>`) +
+          Array.from({ length: k }, (_, j) => ob(id, X + 11 + (j % ic) * S + (Math.min(k, ic) < ic ? (ic - Math.min(k, ic)) * S / 2 : 0), Y + 11 + Math.floor(j / ic) * S + (Math.ceil(k / ic) < ir ? (ir - Math.ceil(k / ic)) * S / 2 : 0), S - 4)).join('') + '</g>'; }).join('');
+      return svg(s, cols * (RW + 14) - 6, rows * (RH + 14) - 6); },
+    /* r rows of c: painted things (o.pic) or counters */
+    arr(r, c, o) { o = o || {}; const S = 50; let s = '';
+      for (let i = 0; i < r; i++) for (let j = 0; j < c; j++) s += o.pic ? ob(o.pic, 6 + j * S, 6 + i * S, S - 6) : `<circle class="mq-dot" cx="${6 + j * S + 22}" cy="${6 + i * S + 22}" r="17" fill="${o.col || RED}"/>`;
+      return svg(`<g class="mq-arr" data-r="${r}" data-c="${c}">${s}</g>`, c * S + 6, r * S + 6); },
+    /* a strip cut into parts: d equal parts, or a list of widths (fractions of the whole that add up to 1); the first sh parts are colored. o: w (the whole is this wide, 400), col */
+    fstrip(d, sh, o) { o = o || {}; const W = o.w || 400, parts = Array.isArray(d) ? d : Array(d).fill(1 / d), eq = parts.every(p => Math.abs(p - parts[0]) < 1e-9); let x = 4;
+      const s = parts.map((p, i) => { const w = +(p * W).toFixed(2), r = `<rect class="mq-part" data-f="${+p.toFixed(4)}" x="${+x.toFixed(2)}" y="4" width="${w}" height="70" fill="${i < sh ? (o.col || '#ffb020') : '#fff'}" stroke="${INK}" stroke-width="3"/>`; x += w; return r; }).join('');
+      return svg(`<g class="mq-fstrip" data-parts="${parts.length}" data-eq="${eq ? 1 : 0}" data-sh="${sh}" data-w="${W}">${s}</g>`, Math.max(W, o.room || 0) + 8, 78, { left: !!o.room }); },
+    /* a fraction written with a bar: n over d */
+    frac(n, d) { return svg(`<g class="mq-frac" data-n="${n}" data-d="${d}">${txt(50, 50, n, 46)}<path d="M24 62H76" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>${txt(50, 112, d, 46)}</g>`, 100, 124); },
+    /* bills ($1, $5, $10, $20) in a row, then the coins (D.coins, at their real sizes) */
+    money(bills, coins) { const B = { 1: '#d6e4cd', 5: '#dfe4ee', 10: '#efe4cb', 20: '#d9ead3' };
+      const b = bills.length ? svg(bills.map((v, i) => `<g class="mq-bill" data-d="${v}"><rect x="${4 + i * 200}" y="4" width="190" height="84" rx="6" fill="${B[v]}" stroke="#4f7a4c" stroke-width="3"/><rect x="${14 + i * 200}" y="14" width="170" height="64" rx="4" fill="none" stroke="#4f7a4c" stroke-width="1.6"/><ellipse cx="${99 + i * 200}" cy="46" rx="24" ry="26" fill="#fff" stroke="#4f7a4c" stroke-width="2"/>${txt(99 + i * 200, 58, v, 32, '#2f6f3a')}${txt(40 + i * 200, 40, '$' + v, 22, '#2f6f3a')}${txt(158 + i * 200, 72, '$' + v, 22, '#2f6f3a')}</g>`).join(''), bills.length * 200, 92) : '';
+      const c = coins.length ? D.coins(coins, { cols: coins.length }) : '';
+      return b && c ? D.side([b, c], 30) : b || c; },
+    /* a kitchen scale: a dial from 0 to max, numbered every `every`, with the needle at v */
+    dial(v, max, every, unit) { const at = (val, r) => { const a = (-120 + 240 * val / max) * Math.PI / 180; return [+(100 + r * Math.sin(a)).toFixed(2), +(104 - r * Math.cos(a)).toFixed(2)]; };
+      let s = `<rect x="22" y="150" width="156" height="34" rx="8" fill="#ff8fb3" stroke="${INK}" stroke-width="3"/><circle cx="100" cy="104" r="84" fill="#fff" stroke="${INK}" stroke-width="4"/>`;
+      const minor = every / (every % 5 === 0 && every >= 5 ? 5 : 2);
+      for (let k = 0; k <= max + 1e-9; k += minor) { const big = Math.abs(k / every - Math.round(k / every)) < 1e-9, [x1, y1] = at(k, 80), [x2, y2] = at(k, big ? 66 : 72);
+        s += `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${INK}" stroke-width="${big ? 3 : 1.6}"/>` + (big ? (() => { const [tx, ty] = at(k, 52); return txt(tx, +(ty + 6).toFixed(2), +k.toFixed(3), max >= 1000 ? 13 : 16); })() : ''); }
+      const [nx, ny] = at(v, 70);
+      return svg(`<g class="mq-dial" data-v="${v}" data-max="${max}">${s}${txt(100, 140, unit, 16)}<path class="mq-needle" d="M100 104L${nx} ${ny}" stroke="${RED}" stroke-width="4.5" stroke-linecap="round"/><circle cx="100" cy="104" r="7" fill="${INK}"/></g>`, 200, 188); },
+    /* a jug marked in liters from 1 to max, with water up to v liters */
+    jug(v, max) { const top = 20, bot = 200, U = (bot - top) / max, wy = +(bot - v * U).toFixed(2); let s = '';
+      for (let k = 1; k <= max; k++) { const y = +(bot - k * U).toFixed(2); s += `<path class="mq-lmark" data-v="${k}" d="M30 ${y}h22" stroke="${INK}" stroke-width="3"/>${txt(86, y + 7, k + ' L', 20)}`; }
+      return svg(`<g class="mq-jug" data-v="${v}" data-max="${max}"><path d="M30 ${top - 8}V${bot}q0 6 6 6H140q6 0 6-6V${top - 8}" fill="#f4fbff" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>` +
+        (v ? `<rect class="mq-water" x="32" y="${wy}" width="112" height="${+(bot - wy).toFixed(2)}" fill="#8ecbff" opacity=".85"/>` : '') + `${s}<path d="M146 ${top + 20}q30 0 30 40t-30 40" fill="none" stroke="${INK}" stroke-width="4"/></g>`, 184, 212); },
+    /* a balance with a painted thing on each pan; the heavier side ('L' or 'R') is down */
+    balance(idL, idR, down) { const t = down === 'L' ? -9 : 9, yl = 92 - t, yr = 92 + t;
+      return svg(`<g class="mq-bal" data-down="${down}"><path d="M150 92V196M110 196h80" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="M30 ${yl}L270 ${yr}" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><circle cx="150" cy="92" r="8" fill="#ffd93d" stroke="${INK}" stroke-width="3"/>` +
+        `<path d="M6 ${yl + 2}h48l-8 14h-32z" fill="#c9cdd3" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M246 ${yr + 2}h48l-8 14h-32z" fill="#c9cdd3" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>` +
+        ob(idL, 0, yl - 58, 60, 'mq-left') + ob(idR, 240, yr - 58, 60, 'mq-right') + '</g>', 300, 204); },
+    /* a rope lying along a measuring tape from 0 to n meters (the tape goes to max) */
+    tape(n, max) { const U = 70, x = i => 30 + i * U; let s = `<rect x="6" y="66" width="${max * U + 48}" height="58" rx="8" fill="#ffe08a" stroke="${INK}" stroke-width="3"/>`;
+      for (let i = 0; i <= max; i++) s += `<path class="mq-tick" data-n="${i}" d="M${x(i)} 66v22" stroke="${INK}" stroke-width="3"/>${txt(x(i), 114, i + ' m', 20)}`;
+      return svg(s + `<g class="mq-tape" data-len="${n}" data-max="${max}" data-x0="${x(0)}" data-x1="${x(n)}"><rect x="${x(0)}" y="26" width="${n * U}" height="20" rx="10" fill="#c58b5a" stroke="${INK}" stroke-width="3"/><path d="M${x(0) + 8} 36H${x(n) - 8}" stroke="#8a5a33" stroke-width="2.4" stroke-dasharray="10 8"/></g><path class="mq-hid" d="M${x(0)} 4V90M${x(n)} 4V90" stroke="${RED}" stroke-width="3" stroke-dasharray="7 6" fill="none"/>`, x(max) + 30, 130); },
+    /* a solid shape: cube, prism (a box longer than it is tall), cylinder, cone, sphere */
+    solid(kind, col) { const f = D.COLORS[col] || col || '#4d96ff', a = `stroke="${INK}" stroke-width="3" stroke-linejoin="round"`, sh = 'fill="#fff" opacity=".35"';
+      const S = { cube: `<path d="M22 34l22-16h40l-22 16z" fill="${f}" ${a}/><path d="M22 34h40v52H22z" fill="${f}" ${a}/><path d="M62 34l22-16v52l-22 16z" fill="${f}" ${a}/><path d="M22 34l22-16h40l-22 16z" ${sh}/>`,
+        prism: `<path d="M8 46l18-14h64l-18 14z" fill="${f}" ${a}/><path d="M8 46h64v38H8z" fill="${f}" ${a}/><path d="M72 46l18-14v38l-18 14z" fill="${f}" ${a}/><path d="M8 46l18-14h64l-18 14z" ${sh}/>`,
+        cylinder: `<path d="M24 24v54a26 9 0 0 0 52 0V24" fill="${f}" ${a}/><ellipse cx="50" cy="24" rx="26" ry="9" fill="${f}" ${a}/><ellipse cx="50" cy="24" rx="26" ry="9" ${sh}/>`,
+        cone: `<path d="M50 10L78 78a28 9 0 0 1-56 0z" fill="${f}" ${a}/><path d="M22 78a28 9 0 0 0 56 0" fill="none" ${a}/>`,
+        sphere: `<circle cx="50" cy="52" r="36" fill="${f}" ${a}/><ellipse cx="38" cy="38" rx="10" ry="7" ${sh}/>` };
+      return svg(`<g class="mq-solid" data-solid="${kind}">${S[kind]}</g>`, 100, 100); },
+    /* a picture graph with a scale: the key says what one picture stands for; rows as for D.graph (n = how many pictures) */
+    pgraph(rows, scale, hl) { const k = rows[0].pic, key = svg(`<g class="mq-key" data-s="${scale}"><rect x="4" y="4" width="300" height="64" rx="12" fill="#fff6c9" stroke="#e5b800" stroke-width="3"/>${ob(k, 16, 8, 56)}${txt(190, 50, '= ' + scale, 34)}</g>`, 308, 72);
+      const g = D.graph(rows, hl), [gw, gh] = vbox(g), W = Math.max(gw, 308);
+      return svg(put(key, 0, 0, 308) + put(g, 0, 80, gw), W, 80 + gh); },
+    /* the sky for a.m. or p.m.: the sun up in the morning, the moon at night */
+    sky(ap) { return svg(`<g class="mq-sky" data-ap="${ap}">` + (ap === 'am' ? `<rect x="4" y="4" width="152" height="92" rx="14" fill="#bfe6ff"/><circle cx="50" cy="44" r="20" fill="#ffd93d" stroke="#e5a800" stroke-width="3"/>` : `<rect x="4" y="4" width="152" height="92" rx="14" fill="#2c2a5a"/><path d="M58 24a22 22 0 1 0 14 36a18 18 0 1 1-14-36z" fill="#fff3b0"/>`) +
+      txt(112, 62, ap === 'am' ? 'a.m.' : 'p.m.', 30, ap === 'am' ? INK : '#fff') + '</g>', 160, 100); },
+    /* a bar model for big numbers: two parts drawn in proportion (the whole bar is 480 wide) under a bracket for the whole. lab = [whole, part a, part b]: a number or '?' */
+    bar3(a, b, lab) { const W = 480, wa = +(W * a / (a + b)).toFixed(2), q = v => (v === '?' ? '#e0337c' : INK), part = (x0, n, w, f, v) => `<rect class="mq-bar" data-n="${n}" x="${x0}" y="54" width="${w}" height="50" fill="${f}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>${txt(+(x0 + w / 2).toFixed(2), 90, v, 30, q(v))}`;
+      return svg(`<path d="M4 48V38H${W + 4}V48" fill="none" stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>${txt(4 + W / 2, 30, lab[0], 30, q(lab[0]))}${part(4, a, wa, '#bcd7ff', lab[1])}${part(4 + wa, b, +(W - wa).toFixed(2), '#ffd9b0', lab[2])}`, W + 8, 108); },
+    /* two bars to compare, in proportion from the same left edge (the longer one is 480 wide); the part of the longer one that sticks out is dashed on the row of the shorter one.
+       lab = [top label, bottom label, difference label]: a number or '?' */
+    bars3(a, b, lab) { const W = 480, hi = Math.max(a, b), wa = +(W * a / hi).toFixed(2), wb = +(W * b / hi).toFixed(2), q = v => (v === '?' ? '#e0337c' : INK), lo = Math.min(wa, wb);
+      const row = (y, n, w, f, v) => `<rect class="mq-bar" data-n="${n}" x="4" y="${y}" width="${w}" height="46" fill="${f}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>${txt(+(4 + w / 2).toFixed(2), y + 33, v, 28, q(v))}`;
+      return svg(row(4, a, wa, '#bcd7ff', lab[0]) + row(60, b, wb, '#ffd9b0', lab[1]) + `<rect class="mq-diff" x="${+(4 + lo).toFixed(2)}" y="${a > b ? 60 : 4}" width="${+(Math.abs(wa - wb)).toFixed(2)}" height="46" fill="#fff" stroke="#e0337c" stroke-width="3" stroke-dasharray="8 6"/>${txt(+(4 + (wa + wb) / 2).toFixed(2), (a > b ? 60 : 4) + 33, lab[2], 28, q(lab[2]))}`, W + 8, 110); },
+    /* a '?' box the size of a card, for a pattern that goes on */
+    qbox() { return svg(`<rect x="12" y="12" width="76" height="76" rx="12" fill="#fff" stroke="${INK}" stroke-width="3.5" stroke-dasharray="9 7"/>${txt(50, 70, '?', 56, '#ff6fa8')}`, 100, 100); },
+  });
+  /* lesson pictures for the weeks of Math Trail 2: drawings of D shown on the lesson card */
+  const lesson = s => { const [w, h] = vbox(s); return LG.art.mk(inner(s), `0 0 ${w} ${h}`); };
+  Object.assign(LG.mathArt, {
+    blocks3: (h, t, u) => lesson(D.blocks3(h, t, u)), chart3: (h, t, u) => lesson(D.chart3(h, t, u)), vert: (a, b, op, ans) => lesson(D.vert(a, b, op, { ans })),
+    nline: (lo, step, n, o) => lesson(D.nline(lo, step, n, o)), groups: (g, k) => lesson(D.groups('m_apple', k, g)), arr: (r, c) => lesson(D.arr(r, c)),
+    fstrips: list => lesson(D.side(list.map(([d, sh]) => D.fstrip(d, sh, { w: 300 })), 16)), money: (b, c) => lesson(D.money(b, c)), dial: (v, max, every, unit) => lesson(D.dial(v, max, every, unit)),
+    jug: (v, max) => lesson(D.jug(v, max)), tape: (n, max) => lesson(D.tape(n, max)), solids: () => lesson(D.side(['cube', 'prism', 'cylinder', 'cone', 'sphere'].map((k, i) => D.solid(k, ['red', 'blue', 'green', 'yellow', 'purple'][i])), 10)),
+    bar3: (a, b, lab) => lesson(D.bar3(a, b, lab)), bars3: (a, b, lab) => lesson(D.bars3(a, b, lab)),
+  });
+})(window.LG = window.LG || {});

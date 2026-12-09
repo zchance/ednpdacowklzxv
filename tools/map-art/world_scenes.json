@@ -12,5 +12,10 @@
   "ds_day": "a small house on a green hill in bright daytime, blue sky, yellow sun shining",
   "ds_night": "a small house on a hill at night, dark blue sky, a crescent moon and many stars, one window lit",
   "ds_litter": "a park lawn with litter on the grass, an empty plastic bottle, a paper cup and a wrapper lying on the ground",
-  "ds_clean": "a clean tidy park lawn with flowers and a green trash bin beside a path"
+  "ds_clean": "a clean tidy park lawn with flowers and a green trash bin beside a path",
+  "ds_morning": "early morning on a farm, a rooster standing with both feet on the green grass in front of a small house, the sun just rising, half of the sun above the hill on the left, pale yellow and light blue sky, bright fresh light",
+  "ds_spring": "one tree on a green meadow in spring, the tree covered in pink blossoms, small flowers in the grass, soft blue sky",
+  "ds_summer": "one big tree full of green leaves on a green meadow in summer, a big hot yellow sun in a clear blue sky",
+  "ds_fall": "one tree with orange, red and yellow leaves on a meadow in fall, leaves falling and lying on the grass",
+  "ds_winter": "one bare tree with thick white snow piled on its branches, a small red sled leaning against the trunk, deep white snow covering the whole ground, snowflakes falling, a medium gray-blue cloudy sky clearly darker than the snow, no puddle, no grass"
 }

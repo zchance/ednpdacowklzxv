@@ -37,5 +37,8 @@
   "m_can": "one bright green tin can with a plain white paper band around the middle, a straight-sided cylinder with flat top and bottom, standing upright, no text",
   "m_box": "one plain closed brown cardboard box shaped like a cube",
   "m_cone": "one red party hat shaped like a cone, standing upright",
-  "m_trafficcone": "one orange traffic cone, standing upright"
+  "m_trafficcone": "one orange traffic cone, standing upright",
+  "m_shoebox": "one closed plain blue shoebox with its lid on, a long box with flat sides, side view, no text",
+  "m_door": "one plain wooden front door in its frame, standing upright, front view, no house around it",
+  "m_bed": "one plain child's bed with a blue blanket and a white pillow, side view"
 }

@@ -2,7 +2,7 @@
 Usage: python render.py <list.json> <out_dir> [id ...] [--seed-bump N] [--cand]
 --cand saves each as <id>__<N>.png (a candidate to pick from by eye) and leaves <id>.png alone.
 Each picture: prompt = its description + the list's _style; size from _size by id prefix; seed from the id
-(stable), plus --seed-bump to try again. Skips pictures already in out_dir unless ids are named."""
+(stable), plus --seed-bump to try again. A list may give "_style_<prefix>" for the ids that start with that prefix. Skips pictures already in out_dir unless ids are named."""
 import json, sys, os, time, zlib, urllib.request, shutil
 SERVER = "http://127.0.0.1:8188"
 OUT_ROOT = r"E:\ComfyUI_windows_portable\ComfyUI\output"
@@ -31,7 +31,7 @@ def main():
         if not only and os.path.exists(dst): continue
         w, h = next((v for p, v in sizes.items() if p != "_" and k.startswith(p)), sizes["_"])
         seed = (zlib.crc32(k.encode()) + bump * 7919) % (2**31)
-        pid = post("/prompt", {"prompt": wf(desc + ", " + style, w, h, seed, "OlliesPlayground/map/" + k)})["prompt_id"]
+        pid = post("/prompt", {"prompt": wf(desc + ", " + next((v for p, v in spec.items() if p.startswith("_style_") and k.startswith(p[7:])), style), w, h, seed, "OlliesPlayground/map/" + k)})["prompt_id"]
         t = time.time()
         while True:
             hst = get("/history/" + pid)

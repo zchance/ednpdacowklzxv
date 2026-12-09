@@ -3,7 +3,7 @@
    Sounds that are made in the page (Art & Music: tone_art_*, built in js/map/art.js) are not lines: they are never listed and never recorded.
    Math Trail's list is tools/new-clips/amm.json (named after its game): mt.json is the list of the game Make Ten. */
 const h = require('./harness')(), { LG, kit } = h, fs = require('fs'), path = require('path');
-const T = LG.trail.TRAILS, OWN = { feel: 'amf', words: 'amw', world: 'amd', art: 'ama', safe: 'amh', ls: 'aml', mt: 'amm' }, FILE = { mt: 'amm' }, out = {}, tr = {};
+const T = LG.trail.TRAILS, OWN = { feel: 'amf', words: 'amw', world: 'amd', art: 'ama', safe: 'amh', ls: 'aml', mt: 'amm', mt2: 'amn' }, FILE = { mt: 'amm' }, out = {}, tr = {};
 Object.keys(LG.trail.NEW).forEach(k => { tr['new_tr_' + k] = LG.trail.NEW[k]; });
 Object.values(T).filter(t => t.math).forEach(t => t.steps.forEach((s, i) => { tr[`new_tr_${t.id}_${i + 1}`] = s[0] + (/[?!]$/.test(s[0]) ? ' ' : '! ') + s[1]; }));
 out.trail = tr;

@@ -46,6 +46,7 @@
   const TRAILS = {
     ls: MT.ls,
     mt: MT.mt,
+    mt2: MT.mt2,
     words: Object.assign(soon('words', 'Words & Letters', '#4d96ff'), { pos: [60, 18] }, MT.words),
     world: Object.assign(soon('world', 'Discover the World', '#3fc46a'), { pos: [84, 30] }, MT.world),
     feel: Object.assign(soon('feel', 'Feelings & Friends', '#ff6fa8'), { pos: [22, 70] }, MT.feel),

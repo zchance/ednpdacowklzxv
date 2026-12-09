@@ -20,5 +20,15 @@
   "new_am_ls_corners_q": "corners?",
   "new_am_ls_which_ball": "Which ball is",
   "new_am_ls_on": "on the box",
-  "new_am_ls_def_on": "On means it sits on top."
+  "new_am_ls_def_on": "On means it sits on top.",
+  "new_am_ls_order_q": "Put them in order, smallest first.",
+  "new_am_ls_size_clue": "Find the smallest one first.",
+  "new_am_ls_small_big": "From the smallest to the biggest!",
+  "new_am_ls_grow_q": "It grows by one each time. Put them in order.",
+  "new_am_ls_grow_why": "One more each time!",
+  "new_am_ls_sort_q": "Put each one where it belongs.",
+  "new_am_ls_sorted": "Every one is in the right place!",
+  "new_am_ls_color_clue": "Look at the color of each one.",
+  "new_am_ls_is_big": "That one is big.",
+  "new_am_ls_is_small": "That one is small."
 }

@@ -9,8 +9,8 @@ const keysOk = (parts, where) => (parts || []).forEach(x => assert.ok(x && x.k &
 const imgs = html => [...String(html).matchAll(/img\/map\/([a-z0-9_]+)\.webp/gi)].map(m => m[1]);
 const T = LG.trail.TRAILS;
 
-/* 1. the map: seven places, each on the map picture. All seven are built: a place without weeks would still say "soon" */
-assert.deepStrictEqual(Object.keys(T), ['ls', 'mt', 'words', 'world', 'feel', 'art', 'safe']);
+/* 1. the map: eight places, each on the map picture. All eight are built: a place without weeks would still say "soon" */
+assert.deepStrictEqual(Object.keys(T), ['ls', 'mt', 'mt2', 'words', 'world', 'feel', 'art', 'safe']);
 Object.values(T).forEach(t => { assert.ok(t.pos && t.pos.length === 2 && t.col && t.icon, t.id + ': a place on the map'); assert.ok(have(t.icon), t.id + ': icon picture ' + t.icon); assert.strictEqual(!!t.soon, t.steps.length === 0); assert.ok(!t.soon, t.id + ' is built: no place says "soon" any more'); });
 assert.ok(have('map_home'), 'the map picture');
 
@@ -19,9 +19,9 @@ assert.ok(have('map_home'), 'the map picture');
       no earlier week of the trail has used; from the second week on, days 4 and 5 bring back a skill of an earlier week.
    A trail that is not in WEEKS yet may still use the old format (the 4th item is the list of stops: one day). Add a trail here when it is converted.
    (The painted trails have their own question checks: tools/t-map-feel.js, t-map-words.js, t-map-world.js, t-map-art.js, t-map-safe.js; the math trails are checked in 3b below.) */
-const WEEKS = ['ls', 'mt', 'feel', 'words', 'world', 'art', 'safe'];
+const WEEKS = ['ls', 'mt', 'mt2', 'feel', 'words', 'world', 'art', 'safe'];
 const daysOf = LG.trail.daysOf;
-const OWN = { feel: 'amf', words: 'amw', world: 'amd', art: 'ama', safe: 'amh' };
+const OWN = { feel: 'amf', words: 'amw', world: 'amd', art: 'ama', safe: 'amh', mt2: 'amn' };   // Math Trail 2's questions are checked in tools/t-map-mt2.js
 Object.values(T).filter(t => !t.soon).forEach(t => {
   const seen = new Set(), weeks = WEEKS.includes(t.id);
   t.steps.forEach((s, i) => { const where = `${t.id} week ${i + 1}`, days = daysOf(s), before = new Set(seen), mine = new Set();
@@ -133,9 +133,7 @@ const lsWhere = html => { const m = /<image[^>]*x="([0-9.-]+)" y="([0-9.-]+)" wi
   if (over && y + w <= by - 8) return 'above'; if (over && y >= by + s + 8) return 'below'; if ((x >= bx + s || x + w <= bx) && y >= by && y + w <= by + s && Math.min(Math.abs(x - bx - s), Math.abs(bx - x - w)) < 20) return 'nextto';
   return 'nowhere'; };
 Object.assign(AL, {
-  c5right: (it, st) => lsThat(it, cnt(st, 'mq-ob')), f10right: (it, st) => lsThat(it, cnt(st, 'mq-dot')),
   f20right: (it, st) => { assert.strictEqual((st.match(/fill="#fff" stroke/g) || []).length, 20, 'two ten frames'); return lsThat(it, cnt(st, 'mq-dot')); },
-  numright: (it, st) => lsThat(it, +text(st)),
   showdice: (it, st) => { same(lsKeys(it), ['spy_which_shows', 'num_' + text(st)]); return [+text(st), c => cnt(c.html, 'mq-dot')]; },
   tagright: (it, st) => { assert.strictEqual(it.prompt.length, 1, 'the tile is not read out'); const v = +svgTexts(st)[0]; assert.strictEqual(svgTexts(st).length, 1); assert.ok(it.caption.startsWith(v + '. ')); return lsYN(it, cnt(st, 'mq-ob'), v); },
   wordpic: (it, st) => { same(lsKeys(it), ['new_am_ls_word_num_q']); const n = WORDS.indexOf(text(st)); assert.ok(n >= 1); return [n, c => cnt(c.html, 'mq-dot')]; },
@@ -151,16 +149,11 @@ Object.assign(AL, {
   sizeshape: it => { const v = it.cards.map(c => lsScale(c.html)), w = it.prompt[1].k.replace('new_spy_', ''); assert.strictEqual(it.prompt[0].k, 'new_spy_which_is'); assert.ok(/^(bigger|smaller|biggest|smallest)$/.test(w));
     assert.strictEqual(new Set(it.cards.map(c => shapesIn(c.html)[0])).size, 1, 'one shape in one color'); assert.strictEqual(it.cards.length, /est$/.test(w) ? 3 : 2); assert.ok(v.slice().sort().every((x, i, l) => !i || l[i - 1] / x < 0.75));
     return [/^bigg/.test(w) ? Math.max(...v) : Math.min(...v), c => lsScale(c.html)]; },
-  sizeright: (it, st) => { const v = imgW(st), w = it.prompt[1].k.replace('new_spy_', ''); assert.strictEqual(v.length, 2); assert.ok(Math.min(...v) / Math.max(...v) < 0.75); assert.strictEqual(it.prompt[0].k, 'new_spy_this_is'); assert.ok(w === 'bigger' || w === 'smaller');
-    assert.strictEqual(new Set(imgs(st)).size, 1); return lsYN(it, v.indexOf(w === 'bigger' ? Math.max(...v) : Math.min(...v)), lsPick(st)); },
   biggerpic: it => { const f = c => { const n = cnt(c.html, 'mq-dot'); same(svgTexts(c.html), [String(n)], 'the tile says how many dots'); return n; }, v = it.cards.map(f); same(lsKeys(it), ['new_nlr_which_more']); assert.strictEqual(v.length, 2); return [Math.max(...v), f]; },
   biggerright: (it, st) => { const v = [...st.matchAll(/class="mq-mark" data-n="(\d+)"/g)].map(m => +m[1]), said = +it.prompt[0].k.slice(4); assert.ok(v.length === 2 && v[0] !== v[1] && v.includes(said)); assert.strictEqual(it.prompt[1].k, 'new_nlr_is_more'); return lsYN(it, Math.max(...v), said); },
   numodd: it => { const f = c => cnt(c.html, 'mq-dot'), v = it.cards.map(f), odd = lsOne(v, 'dots'); same(lsKeys(it), ['new_spy_sort_q']); assert.ok(v.every(x => Math.abs(x - odd) <= 1 && x >= 1 && x <= 6)); assert.ok(it.cards.every(c => !imgs(c.html).length)); return [odd, f]; },
-  oddright: (it, st) => { const v = lsIn(st).map(x => shapesIn(x)[0] + ' ' + lsScale(x)), odd = lsOne(v, 'shapes'); assert.strictEqual(v.length, 4); same(lsKeys(it).slice(0, -1), ['new_am_ls_odd_why']);
-    const [a, b] = [odd, v.find(x => x !== odd)].map(x => x.split(' ')); assert.strictEqual(a.filter((x, i) => x !== b[i]).length, 1, 'different in one way only'); assert.ok(!lsPair(a[0], b[0])); return lsYN(it, v.indexOf(odd), lsPick(st)); },
   gapline: (it, st) => { const g = +/class="mq-gap" data-n="(\d+)"/.exec(st)[1]; assert.ok(g >= 1 && g <= 9); same(lsKeys(it), ['new_nlr_between', 'num_' + (g - 1), 'mt_and', 'num_' + (g + 1)]);
     same(svgTexts(st), Array.from({ length: 11 }, (_, i) => (i === g ? '?' : String(i))), 'the line, with the number left out'); return [g, lsNum]; },
-  orderright: (it, st) => { const t = svgTexts(st).map(Number); assert.strictEqual(t.length, 3); assert.strictEqual(t[1], t[0] + 1); same(lsKeys(it).slice(0, -1), t.map(x => 'num_' + x)); assert.ok(t[2] >= t[0] + 2 && t[2] <= t[0] + 4); return lsYN(it, t[0] + 2, t[2]); },
   patpic: (it, st) => { const s = imgs(st), u = it.m.unit.length; let p = 1; while (p < s.length && !s.every((x, i) => i < p || x === s[i - p])) p++;
     assert.strictEqual(p, u, 'the part that repeats can be seen: ' + s.join(', ')); assert.ok(s.length >= 2 * u - 1 && s.length >= 4); assert.strictEqual(new Set(s).size, new Set(it.m.unit).size); assert.strictEqual(svgTexts(st).join(''), '?'); same(lsKeys(it), ['new_spy_pat_q']);
     return [s[s.length - p], c => imgs(c.html)[0]]; },
@@ -169,15 +162,12 @@ Object.assign(AL, {
     assert.strictEqual(lsPick(st), s.length, 'the ring is around the last one'); assert.ok(s.includes(last), 'the one at the end is a part of the pattern'); same(lsKeys(it).slice(0, -1), ['new_spy_pat_fits']); return lsYN(it, s[s.length - p], last); },
   cup: (it, st) => { const a = cnt(st, 'mq-dot'), t = +it.prompt[0].k.slice(4); assert.strictEqual(t, it.skill === 'cup5' ? 5 : 10); same(lsKeys(it).slice(1), ['new_mt_hide_lead', 'new_mt_hide_q']); assert.ok(/class="mq-cup"/.test(st)); assert.ok(a >= 1 && a < t);
     same(svgTexts(st), ['?', String(a)], 'the clue writes how many can be seen'); return [t - a, lsNum]; },
-  bondright: (it, st) => { const t = svgTexts(st).map(Number), w = it.skill === 'bond5right' ? 5 : 10; assert.strictEqual(t.length, 3); assert.strictEqual(t[0], w); assert.ok(t[1] >= 1 && t[1] < w && t[2] >= 0 && t[2] <= w);
-    same(lsKeys(it).slice(0, -1), ['num_' + t[1], 'mt_and', 'num_' + t[2], w === 5 ? 'mt_make_5' : 'mt_make_10']); return lsYN(it, w - t[1], t[2]); },
   addframe: (it, st) => { const a = cnt(st, 'mq-dot'), b = cnt(st, 'mq-dot mq-b'); assert.ok(a >= 1 && b >= 1 && a + b <= 10); same(lsKeys(it), ['snk_hm_all']); return [a + b, lsNum]; },
   subframe: (it, st) => { const left = cnt(st, 'mq-dot'), gone = cnt(st, 'mq-dot mq-x'); assert.ok(gone >= 1 && left >= 1 && left + gone <= 10); assert.strictEqual(cnt(st, 'mq-cross'), gone); same(lsKeys(it), ['snk_hm_left']); return [left, lsNum]; },
   addright: (it, st) => { const e = /class="mq-eq">(\d+) \+ (\d+) = (\d+)</.exec(st).slice(1).map(Number), n = cnt(st, 'mq-ob'); assert.strictEqual(e[0] + e[1], n, 'the picture shows the two numbers of the sum'); assert.strictEqual((st.match(/fill="#f4f1ff"/g) || []).length, 2, 'two groups');
     assert.ok(e[0] >= 1 && e[1] >= 1 && n <= 10 && Math.abs(e[2] - n) <= 1); same(lsKeys(it).slice(0, -1), ['num_' + e[0], 'nw_plus', 'num_' + e[1], 'nw_equals', 'num_' + e[2]]); return lsYN(it, n, e[2]); },
   subright: (it, st) => { const e = /class="mq-eq">(\d+) − (\d+) = (\d+)</.exec(st).slice(1).map(Number), left = cnt(st, 'mq-ob'), gone = cnt(st, 'mq-ob mq-x'); assert.strictEqual(e[0], left + gone); assert.strictEqual(e[1], gone); assert.strictEqual(cnt(st, 'mq-cross'), gone);
     assert.ok(gone >= 1 && left >= 1 && e[0] <= 10 && Math.abs(e[2] - left) <= 1); same(lsKeys(it).slice(0, -1), ['num_' + e[0], 'nw_minus', 'num_' + e[1], 'nw_equals', 'num_' + e[2]]); return lsYN(it, left, e[2]); },
-  shaperight: (it, st) => { const s = shapeOf(st), said = it.prompt[0].k.replace('spy_', ''); assert.ok(SIDES[said] != null && s); assert.strictEqual(it.prompt.length, 2); assert.ok(!lsPair(s, said), 'a square is never called a rectangle'); return lsYN(it, s, said); },
   shapeodd: it => { const f = c => shapeOf(c.html), v = it.cards.map(f), odd = lsOne(v, 'shapes'); same(lsKeys(it), ['new_spy_sort_q']); assert.ok(!lsPair(odd, v.find(x => x !== odd)));
     assert.strictEqual(new Set(it.cards.map(c => shapesIn(c.html)[0].split(' ')[1])).size, v.length, 'every card has its own color'); assert.strictEqual(new Set(it.cards.filter(c => f(c) !== odd).map(c => lsScale(c.html))).size, v.length - 1, 'the ones alike differ in size'); return [odd, f]; },
   spyturn: it => { const s = it.prompt[1].k.replace('spy_', ''), all = it.cards.map(c => shapeOf(c.html)); assert.strictEqual(it.prompt[0].k, 'spy_find'); assert.ok(!(all.includes('square') && all.includes('rectangle')) || !['square', 'rectangle'].includes(s));
@@ -191,7 +181,7 @@ Object.assign(AL, {
   whereright: (it, st) => { const k = it.prompt[1].k, said = k === 'new_am_ls_on' ? 'on' : k.replace('new_spy_', ''), w = whereIs(st); assert.strictEqual(it.prompt[0].k, 'new_spy_this_is'); assert.ok(w !== 'nowhere' && ['above', 'below', 'nextto', 'inside', 'on'].includes(said));
     assert.ok(!lsPair(w, said), 'a ball on the box is also above it: never one claimed for the other'); return lsYN(it, w, said); },
 });
-Object.assign(AL, { patpic3: AL.patpic, patright3: AL.patright, cup5: AL.cup, cup10: AL.cup, bond5right: AL.bondright, bond10right: AL.bondright });
+Object.assign(AL, { patpic3: AL.patpic, cup5: AL.cup, cup10: AL.cup });
 /* Math Trail (game amm): each checker works the right answer out again from the item's plain facts (it.m), reads what every card shows from its
    drawing (the numeral, the clock's hands, the cents on the coins, the rods and cubes), and checks the stage against the same facts. */
 const numOf = c => parseInt(text(c.html), 10);
@@ -329,15 +319,13 @@ const minutes = c => { const [h, m] = clockOf(c.html).split(':').map(Number); as
 Object.assign(VERIFY.amm, {
   tfshow: (it, st) => { const n = +text(st); same(pk(it), ['spy_which_shows', 'num_' + n]); return [n, c => cnt(c.html, 'mq-dot')]; },
   near10: nearOf(1, 10), after100: nearOf(21, 99),
-  tfright: (it, st) => thatNum(it, cnt(st, 'mq-ob')), teenright: (it, st) => { assert.strictEqual((st.match(/fill="#fff" stroke/g) || []).length, 20, 'two ten frames'); return thatNum(it, cnt(st, 'mq-dot')); },
-  c20right: (it, st) => thatNum(it, cnt(st, 'mq-ob')), blocksright: (it, st) => thatNum(it, blocksOf(st)), rodsright: (it, st) => { assert.strictEqual(cnt(st, 'mq-one'), 0); assert.strictEqual(it.m.claim % 10, 0); return thatNum(it, blocksOf(st)); },
+  blocksright: (it, st) => thatNum(it, blocksOf(st)), rodsright: (it, st) => { assert.strictEqual(cnt(st, 'mq-one'), 0); assert.strictEqual(it.m.claim % 10, 0); return thatNum(it, blocksOf(st)); },
   graphright: (it, st) => { const hl = graphOf(st).filter(r => r.hl); assert.strictEqual(hl.length, 1, 'one row is lit'); return thatNum(it, hl[0].n); },
   make10: (it, st) => { const a = cnt(st, 'mq-dot'); same(pk(it), ['num_' + a, 'mt_q10']); assert.strictEqual((st.match(/fill="#fff" stroke/g) || []).length, 10, 'a ten frame'); assert.ok(a >= 1 && a <= 9); return [10 - a, numOf]; },
-  cup10: cupOf, cup20: cupOf, bondright: partsRightOf(false), bond20right: partsRightOf(false), barright: partsRightOf(true),
+  cup10: cupOf, cup20: cupOf, barright: partsRightOf(true),
   addframe: frameSumOf, subframe: frameSumOf, sub20frame: frameSumOf,
-  addright: sumRightOf((st, a, k) => same(twoGroups(st), [a, k], 'the two groups are the two numbers')), subright: sumRightOf(crossedObs), sub20right: sumRightOf(crossedObs),
+  subright: sumRightOf(crossedObs), sub20right: sumRightOf(crossedObs),
   eqright10: sumRightOf(hopsShow(true)), add20right: sumRightOf(hopsShow(false)),
-  maketenright: sumRightOf((st, a, k) => { assert.strictEqual(cnt(st, 'mq-dot'), a); assert.strictEqual(cnt(st, 'mq-dot mq-b'), k); assert.ok(a < 10 && a + k > 10); }),
   famright: sumRightOf((st, a, k, sub) => { const f = svgTexts(st).map(Number).sort((p, q) => p - q); assert.strictEqual(f.length, 3); assert.strictEqual(f[0] + f[1], f[2], 'the bond is a family'); same([a, k, sub ? a - k : a + k].sort((p, q) => p - q), f, 'the fact is one of the family'); }),
   ordshape: (it, st) => { const line = shapesIn(st), pos = it.prompt[1].k === 'new_nlr_last' ? line.length : ORDK[it.prompt[1].k]; assert.strictEqual(it.prompt[0].k, 'new_spy_which_is'); assert.ok(line.length === 4 || line.length === 5); assert.strictEqual(new Set(line.map(x => x.split(' ')[0])).size, line.length, 'every shape in the line is different');
     if (it.prompt[1].k === 'nw_fourth') assert.strictEqual(line.length, 5, 'fourth is never also the last'); assert.ok(st.indexOf('<path') < st.indexOf('data-shape'), 'the flag is at the front of the line'); return [line[pos - 1], c => shapesIn(c.html)[0]]; },
@@ -350,8 +338,6 @@ Object.assign(VERIFY.amm, {
   moreframe: it => { const f = c => cnt(c.html, 'mq-dot'), v = it.cards.map(f), more = it.prompt[0].k === 'new_am_ls_more_q'; assert.ok(more || it.prompt[0].k === 'new_am_ls_fewer_q'); assert.strictEqual(new Set(v).size, v.length, 'never a tie'); return [more ? Math.max(...v) : Math.min(...v), f]; },
   moreright: (it, st) => { const rows = st.split('<svg').slice(1).map(r => cnt(r, 'mq-ob')), w = { new_snk_morethan: 'more', new_snk_fewerthan: 'fewer' }[it.prompt[1].k]; assert.strictEqual(rows.length, 2); assert.notStrictEqual(rows[0], rows[1]); same(pk(it, 0, 1).concat(pk(it, 2, 3)), ['num_' + rows[0], 'num_' + rows[1]]);
     assert.strictEqual((st.match(/xMinYMid/g) || []).length, 2, 'both rows start at the left edge'); return isRight(it, rows[0] > rows[1] ? 'more' : 'fewer', w); },
-  cmpright: (it, st) => { const two = st.split('<svg x=').slice(1).map(r => { assert.strictEqual(blocksOf(r), +svgTexts(r)[0], 'the blocks show the numeral above them'); return blocksOf(r); }), at = it.prompt.findIndex(x => /^new_snk_(more|fewer)than$/.test(x.k)); assert.strictEqual(two.length, 2);
-    same([numSaid(pk(it, 0, at)), numSaid(pk(it, at + 1, -1))], two, 'the two numbers that are said are the two that are shown'); assert.notStrictEqual(Math.floor(two[0] / 10), Math.floor(two[1] / 10), 'the tens differ, as the clue says'); return isRight(it, two[0] > two[1] ? 'more' : 'fewer', it.prompt[at].k === 'new_snk_morethan' ? 'more' : 'fewer'); },
   story: (it, st) => { const p = imgs(st), kinds = [...new Set(p)], [a, b] = twoGroups(st); assert.strictEqual(kinds.length, 2, 'two kinds of things'); same([p.filter(x => x === p[0]).length, p.filter(x => x !== p[0]).length], [a, b], 'each group is one kind'); assert.strictEqual(it.prompt[0].k, 'snk_hm_all'); assert.ok(a + b <= 10); return [a + b, numOf]; },
   need: (it, st) => { const w = cnt(st, 'mq-slot'), a = cnt(st, 'mq-ob'); same(pk(it), ['snk_need', 'num_' + w, 'snk_have', 'num_' + a, 'snk_hm_more']); assert.ok(a >= 1 && a < w && w <= 10); return [w - a, numOf]; },
   teenfind: it => { const n = +it.prompt[1].k.slice(4); assert.strictEqual(it.prompt[0].k, 'new_nn_find'); assert.ok(n >= 11 && n <= 19); return [n, numOf]; },
@@ -360,7 +346,7 @@ Object.assign(VERIFY.amm, {
   add20obj: (it, st) => { const [a, b] = twoGroups(st); assert.ok(a + b >= 11 && a + b <= 20 && b >= 1); assert.strictEqual(it.prompt[0].k, 'snk_hm_all'); return [a + b, numOf]; },
   maketenshow: (it, st) => { const m = /^(\d+) \+ (\d+)$/.exec(text(st)); same(pk(it), ['spy_which_shows', 'num_' + m[1], 'nw_plus', 'num_' + m[2]]); assert.ok(+m[1] < 10 && +m[1] + +m[2] > 10); return [`${m[1]}+${m[2]}`, c => `${cnt(c.html, 'mq-dot')}+${cnt(c.html, 'mq-dot mq-b')}`]; },
   barshow: (it, st) => { const [a, b] = twoGroups(st); same(pk(it), ['spy_which_shows', 'num_' + a, 'mt_and', 'num_' + b]); return [`${a}+${b}`, c => { const [x, y] = barsOf(c.html); same(svgTexts(c.html), [x + y, x, y].map(String), 'the bar is labelled with its own numbers'); return `${x}+${y}`; }]; },
-  cubeshow: whichLong(false), rulershow: whichLong(true), cubesright: measureRightOf(false), rulerright: measureRightOf(true),
+  cubeshow: whichLong(false), rulershow: whichLong(true), rulerright: measureRightOf(true),
   longer: it => { const f = c => lenOf(c.html), v = it.cards.map(f), w = it.prompt[1].k; assert.strictEqual(it.prompt[0].k, 'new_spy_which_is'); assert.ok(w === 'new_spy_longer' || w === 'new_spy_shorter'); assert.strictEqual(v.length, 2); assert.notStrictEqual(v[0], v[1]); assert.strictEqual(new Set(it.cards.map(c => vbOf(c.html))).size, 1, 'both have the same scale');
     assert.ok(/mq-rows/.test(it.cls) && it.cards.every(c => /xMinYMid/.test(c.html)), 'both start at the left edge'); return [w === 'new_spy_longer' ? Math.max(...v) : Math.min(...v), f]; },
   sumshow: (it, st) => { const n = +text(st); same(pk(it), ['spy_which_shows', 'num_' + n]); return [n, exprVal]; },
@@ -378,14 +364,13 @@ Object.assign(VERIFY.amm, {
   equal: (it, st) => { const k = cutOf(st); assert.strictEqual(it.prompt[0].k, 'spy_sameparts'); assert.ok(k.parts === 2 || k.parts === 4); same(it.cards.map(ynOf).sort(), ['no', 'yes']); const why = it.hint3.map(x => x.k).join(); assert.strictEqual(why, k.eq ? (k.parts === 2 ? 'nw_halves' : 'new_am_mt_quarters') : 'spy_notequal', 'what Ollie says about the parts'); return [k.eq ? 'yes' : 'no', ynOf]; },
   tenschart: (it, st) => { const m = /class="mq-chart" data-t="(\d)" data-u="(\d)"/.exec(st), t = +m[1], u = +m[2]; same(svgTexts(st), [String(t), String(u)]); same(pk(it), NPk(t).concat(['nlr_tens', 'mt_and'], NPk(u), ['nlr_ones', 'mt_makes', 'nw_what'])); assert.ok(t >= 2 && u >= 2); return [t * 10 + u, numOf]; },
   modelodd: it => { const ms = it.cards.map(modelOf), n = v => ms.filter(x => x[1] === v).length, three = ms.filter(x => n(x[1]) === 3); assert.strictEqual(new Set(three.map(x => x[0])).size, 3, 'the same number is shown in three different ways'); return oneOdd(it, c => modelOf(c)[1]); },
-  hourright: clockRightOf, halfright: clockRightOf, digright: clockRightOf,
+  halfright: clockRightOf, digright: clockRightOf,
   halfany: it => { same(pk(it), ['spy_which_shows', 'cd_halfpast']); const t = it.cards.map(c => clockOf(c.html)); assert.strictEqual(new Set(t).size, t.length); return [30, c => +clockOf(c.html).split(':')[1]]; },
   digsay: it => { assert.strictEqual(it.prompt[0].k, 'spy_which_shows'); it.cards.forEach(c => assert.ok(/mq-digital/.test(c.html))); return [timeSaidIn(pk(it, 1)), c => clockOf(c.html)]; },
   later: it => { const v = it.cards.map(minutes), late = it.prompt[0].k === 'cd_later_q'; assert.ok(late || it.prompt[0].k === 'cd_earlier_q'); assert.strictEqual(v.length, 2); assert.notStrictEqual(v[0], v[1]); assert.ok(v.every(x => x % 30 === 0)); assert.strictEqual(it.hint2[0].k, late ? 'new_cd_later_c' : 'new_cd_earlier_c'); return [late ? Math.max(...v) : Math.min(...v), minutes]; },
   setright: (it, st) => { const d = /class="mq-digital" data-h="(\d+)" data-m="(\d+)"/.exec(st), dig = d[1] + ':' + d[2], face = clockOf(st.slice(st.indexOf('<g class="mq-clock"'))); assert.ok(st.indexOf('mq-digital') < st.indexOf('mq-clock')); assert.ok(svgTexts(st).includes(`${d[1]}:${+d[2] < 10 ? '0' + d[2] : d[2]}`));
     assert.strictEqual(timeSaidIn(pk(it, 0, -1)), dig, 'the time that is said is the time on the digital clock'); assert.ok(+d[2] === 0 || +d[2] === 30); return isRight(it, dig.replace(':', '_'), face.replace(':', '_')); },
   coinmore: it => { const v = it.cards.map(c => centsOf(c.html)); assert.strictEqual(v.length, 2); assert.notStrictEqual(v[0], v[1]); it.cards.forEach(c => { assert.strictEqual((c.html.match(/class="mq-coin"/g) || []).length, 1); assert.strictEqual(centsOf(c.html), coinLabels(c.html)); }); assert.strictEqual(it.prompt[0].k, 'new_nlr_which_more'); return [Math.max(...v), c => centsOf(c.html)]; },
-  coinright: (it, st) => { assert.strictEqual((st.match(/class="mq-coin"/g) || []).length, 1); assert.strictEqual(centsOf(st), coinLabels(st)); assert.strictEqual(it.prompt[0].k, 'new_nn_that_is'); return isRight(it, centsOf(st), centsSaid(pk(it, 1, -1))); },
   pursemore: it => { const v = it.cards.map(c => centsOf(c.html)); assert.strictEqual(v.length, 2); assert.notStrictEqual(v[0], v[1]); it.cards.forEach(c => { assert.strictEqual(centsOf(c.html), coinLabels(c.html)); assert.ok(centsOf(c.html) <= 50); }); assert.strictEqual(it.prompt[0].k, 'new_nlr_which_more'); return [Math.max(...v), c => centsOf(c.html)]; },
   payright: (it, st) => { const v = centsOf(st); assert.strictEqual(v, coinLabels(st)); assert.ok(v <= 50); assert.strictEqual(it.prompt[0].k, 'new_nn_that_is'); return isRight(it, v, centsSaid(pk(it, 1, -1))); },
   barmoreshow: it => { const d = +it.prompt[1].k.slice(4); same(pk(it), ['spy_which_shows', 'num_' + d, 'new_nn_bar_more_is']); return [d, c => { const [a, b] = barsOf(c.html); assert.ok(a > b && b >= 1); return a - b; }]; },
@@ -398,7 +383,58 @@ Object.assign(VERIFY.amm, {
 const NUMERIC = { aml: ['c5', 'glance', 'c10', 'frame10', 'c20', 'frames20', 'between', 'between20', 'next', 'find', 'parts5', 'parts10', 'bond5', 'bond10', 'add', 'addline', 'sub', 'subline', 'sides'],
   amm: ['tf', 'bondw', 'bondp', 'bond20', 'addobj', 'tenobj', 'add10', 'sub10', 'add20', 'sub20', 'bridge', 'subobj', 'sub20obj', 'teen', 'c20', 'near20', 'maketen', 'barw', 'barp', 'barmore', 'cubes', 'ruler', 'missing', 'graphcount',
     'near10', 'make10', 'cup10', 'cup20', 'addframe', 'subframe', 'sub20frame', 'sidesn', 'story', 'need', 'hide20', 'add20obj', 'missline', 'misseq', 'graphall', 'needbar'] };
-const ODD = ['odd', 'shapeodd', 'sumodd', 'famodd', 'modelodd', 'coinodd'];   // "which one does not belong" always has four cards: three alike and one different
+const ODD = ['odd', 'shapeodd', 'sumodd', 'famodd', 'modelodd', 'coinodd'];
+/* ----- the hands-on forms (LG.aq.build, order, sort; js/aq.js): checked by their own rules. Each checker reads what is asked from the spoken
+   parts and what each thing is from its drawing, then checks the item against that: a frame is checked against the number that is asked;
+   the cards of an order go smallest first (each card fits only the place of its value); every token of a sort belongs to its bin. ----- */
+const HXB = (it, n, have, size) => { assert.strictEqual(it.n, n, 'the frame is checked against the number that is asked (' + n + ')'); assert.strictEqual(it.have, have, 'the counters already there');
+  assert.strictEqual(it.size, size, 'a frame of ' + size); assert.ok(have >= 0 && have < n && n <= size, 'something is left to put in');
+  const b = it.board(); assert.strictEqual((b.match(/class="hx-cell[ "]/g) || []).length, size, 'the boxes drawn'); assert.strictEqual(cnt(b, 'hx-cell hx-on hx-lock'), have, 'the counters that are there are drawn, and stay'); };
+const hxSaid = it => it.prompt.map(x => x.k);
+const hxN = k => { assert.ok(/^num_\d+$/.test(k), 'a number is said: ' + k); return +k.slice(4); };
+/* "Show 7." (and "Show 9 plus 4."): the number on the frame is the number that is said */
+const hxShow = (lo, hi, size) => it => { const k = hxSaid(it); assert.strictEqual(k[0], 'mt_show'); if (k.length === 2) { const n = hxN(k[1]); assert.ok(n >= lo && n <= hi); return HXB(it, n, 0, size); }
+  same(k.slice(2, 3), ['nw_plus']); const a = hxN(k[1]), b = hxN(k[3]); assert.ok(a + b >= lo && a + b <= hi && b >= 1); HXB(it, a + b, a, size); };
+const hxNum = t => { const v = +text(t.html); assert.ok(Number.isInteger(v), 'a numeral card: ' + t.html); return v; };
+/* the cards and their places: sorted by what each card IS (read from its drawing), card i goes in place i, and only there */
+const HXO = (it, val, lo, hi) => { const vs = it.toks.map(val), up = vs.slice().sort((a, b) => a - b); assert.strictEqual(it.hx, 'order'); assert.ok(vs.length === 3 || vs.length === 4, '3 or 4 cards');
+  assert.strictEqual(new Set(vs).size, vs.length, 'no two cards are the same: ' + vs); assert.strictEqual(it.zones.length, vs.length); assert.ok(up[0] >= lo && up[up.length - 1] <= hi, 'in range: ' + up);
+  it.toks.forEach((t, i) => same(t.fits, it.zones.filter((z, j) => up[j] === vs[i]).map(z => z.id), 'card ' + t.id + ' fits only its place, smallest first: ' + up)); return up; };
+/* every token goes in one bin, the one its drawing says */
+const HXS = (it, binOf) => { assert.strictEqual(it.hx, 'sort'); assert.ok(it.toks.length >= 4 && it.toks.length <= 6, '4 to 6 things'); assert.strictEqual(it.zones.length, 2, 'two bins');
+  it.toks.forEach(t => same(t.fits, [binOf(t)], t.id + ' belongs in ' + binOf(t))); it.zones.forEach(z => assert.ok(it.toks.some(t => t.fits.includes(z.id)), 'something goes in ' + z.id)); };
+const HXCOL = { '#ff5a5f': 'red', '#4d96ff': 'blue', '#3fc46a': 'green', '#ffc93d': 'yellow' };
+Object.assign(VERIFY.aml, {
+  build5: hxShow(1, 5, 5), build10: hxShow(1, 10, 10), build20: hxShow(11, 20, 20),
+  buildon: it => { const k = hxSaid(it); same([k[0], k[2]], ['snk_need', 'snk_have']); const m = hxN(k[1]), a = hxN(k[3]); assert.ok(m <= 10); HXB(it, m, a, 10);
+    const p = imgs(it.board()); assert.strictEqual(p.length, a + 1, 'the things that are there, and one on the pile'); assert.strictEqual(new Set(p).size, 1); },
+  buildpart5: it => { const k = hxSaid(it); same(k.slice(1), ['mt_q5']); HXB(it, 5, hxN(k[0]), 5); }, buildpart10: it => { const k = hxSaid(it); same(k.slice(1), ['mt_q10']); HXB(it, 10, hxN(k[0]), 10); },
+  ordnum5: it => { same(hxSaid(it), ['new_am_ls_order_q']); HXO(it, hxNum, 1, 5); }, ordnum10: it => { same(hxSaid(it), ['new_am_ls_order_q']); HXO(it, hxNum, 0, 10); }, ordnum20: it => { same(hxSaid(it), ['new_am_ls_order_q']); HXO(it, hxNum, 5, 20); },
+  ordsize: it => { same(hxSaid(it), ['new_am_ls_order_q']); assert.strictEqual(new Set(it.toks.flatMap(t => imgs(t.html))).size, 1, 'one thing at different sizes'); const up = HXO(it, t => imgW(t.html)[0], 1, 100);
+    assert.ok(up.every((x, i) => !i || up[i - 1] / x < 0.85), 'the sizes are clearly different: ' + up); },
+  patgrow: it => { same(hxSaid(it), ['new_am_ls_grow_q']); const up = HXO(it, t => cnt(t.html, 'mq-cube'), 1, 10); assert.ok(up.every((x, i) => !i || x === up[i - 1] + 1), 'one more each time: ' + up);
+    assert.strictEqual(new Set(it.toks.map(t => vbOf(t.html))).size, 1, 'the towers have the same scale'); },
+  sortcolor: it => { same(hxSaid(it), ['new_am_ls_sort_q']); HXS(it, t => HXCOL[shapesIn(t.html)[0].split(' ')[1]]);
+    it.zones.forEach(z => { const sh = it.toks.filter(t => t.fits[0] === z.id).map(t => shapeOf(t.html)); assert.strictEqual(new Set(sh).size, sh.length, 'in a bin every shape is different: only the color tells'); }); },
+  sortshape: it => { same(hxSaid(it), ['new_am_ls_sort_q']); HXS(it, t => shapeOf(t.html)); assert.ok(!lsPair(it.zones[0].id, it.zones[1].id), 'never a square and a rectangle'); },
+  sortsize: it => { same(hxSaid(it), ['new_am_ls_sort_q']); HXS(it, t => ({ 1: 'big', 0.5: 'small' }[lsScale(t.html)])); },
+});
+const hxBond = (lo, hi) => it => { const k = hxSaid(it); same([k[0], k[2], k[4]], ['new_nn_bar_whole', 'new_nn_bar_onepart', 'new_am_mt_add_part']); const w = hxN(k[1]), a = hxN(k[3]); assert.ok(w >= lo && w <= hi && w - a <= 10, 'a bond of ' + w);
+  HXB(it, w, a, w > 10 ? 20 : 10); };
+Object.assign(VERIFY.amm, {
+  buildtf: hxShow(1, 10, 10), buildteen: hxShow(11, 19, 20), buildadd: hxShow(2, 10, 10),
+  buildmaketen: it => { hxShow(11, 18, 20)(it); assert.ok(it.have < 10 && it.have >= it.n - it.have, 'the bigger number is there; the rest goes through ten'); },
+  buildbond: hxBond(3, 10), buildbond20: hxBond(11, 20),
+  ord20: it => { same(hxSaid(it), ['new_am_ls_order_q']); HXO(it, hxNum, 0, 20); }, ordnum100: it => { same(hxSaid(it), ['new_am_ls_order_q']); HXO(it, hxNum, 10, 99); },
+  ordlen: it => { same(hxSaid(it), ['new_am_mt_short_first']); HXO(it, t => lenOf(t.html), 2, 8); assert.strictEqual(new Set(it.toks.map(t => vbOf(t.html))).size, 1, 'every length has the same scale');
+    assert.strictEqual(new Set(it.toks.map(t => /data-thing="(\w+)"/.exec(t.html)[1])).size, 1, 'one kind of thing'); },
+  ordtime: it => { same(hxSaid(it), ['new_am_mt_early_first']); HXO(it, t => minutes(t), 6 * 60, 11 * 60); it.toks.forEach(t => same(t.says.map(x => x.k), ['cd_this', 'cd_h_' + clockOf(t.html).split(':')[0]], 'what a clock says is its time')); },
+  sortsides: it => { same(hxSaid(it), ['new_am_ls_sort_q']); HXS(it, t => 's' + SIDES[shapeOf(t.html)]); it.zones.forEach(z => same(z.hear.map(x => x.k), ['num_' + z.id.slice(1), 'spy_sides'], 'the bin says its sides')); },
+  sortcmp: it => { const x = it.m.x; same(hxSaid(it), ['new_am_ls_sort_q']); HXS(it, t => { const v = hxNum(t); assert.notStrictEqual(v, x); return v > x ? 'more' : 'less'; });
+    it.zones.forEach(z => { assert.ok(z.label.endsWith(' ' + x), 'the bin names its number'); same(z.hear.slice(1).map(y => y.k), kit.api.numParts(x).map(y => y.k)); }); },
+  sortcoin: it => { same(hxSaid(it), ['new_am_ls_sort_q']); HXS(it, t => { assert.strictEqual(centsOf(t.html), coinLabels(t.html)); assert.strictEqual(cnt(t.html, 'mq-coin'), 1); return centsOf(t.html) >= 10 ? 'ten' : 'less'; }); },
+});
+   // "which one does not belong" always has four cards: three alike and one different
 const lsJson = JSON.parse(fs.readFileSync(path.join(__dirname, 'new-clips', 'ls.json'), 'utf8'));
 const trailJson = JSON.parse(fs.readFileSync(path.join(__dirname, 'new-clips', 'trail.json'), 'utf8'));
 const WAS = { ls: { name: 'Little Steps', sub: 'Math: Beginner and Kindergarten', icon: 'ic_ls', col: '#ffb020', pos: [14, 30], per: 6, lands: ['Counting Corner', 'Compare Cove', 'Pattern Pond', 'Shape Garden'],
@@ -427,12 +463,38 @@ for (const [tid, gid] of Object.entries(MATH)) {
   const lists = t.pics, allowed = new Set(Object.values(lists).flatMap(x => (Array.isArray(x) ? x : Object.values(x).flat())));
   allowed.forEach(id => { assert.ok(PAINTED.includes(id), `${tid}: ${id} is in tools/map-art/math.json`); assert.ok(have(id), `${tid}: ${id} was built into games/img/map`); });
   const said = new Set(), seen = new Set();
+  /* every spoken part has its clip: recorded, or listed for recording with the same words */
+  const speak = (p, where) => { assert.ok(p.length, where + ': something is said'); keysOk(p, where); p.forEach(x => { said.add(x.k); if (x.k.startsWith(`new_am_${tid}_`)) assert.strictEqual(clips[x.k], x.t, where + ': ' + x.k + ' is listed');
+    else if (x.k.startsWith('new_am_ls_')) assert.strictEqual(lsJson[x.k], x.t, where + ': ' + x.k + ' is a line Little Steps lists, with the same words');   // Math Trail says some of Little Steps' lines: listed once
+    else if (x.k === 'new_am_mt_right_q') assert.strictEqual(x.t, 'Is this right?', where + ': the Math Trail\'s line, with the same words');   // Little Steps says this one line of the Math Trail: listed once, in amm.json
+    else assert.ok(LG.audioPack[x.k], where + ': ' + x.k + ' is a recorded line'); }); };
+  /* a hands-on question: its lines, its pictures, its facts (VERIFY), then it is played through: a wrong move bounces back and is a wrong
+     tap; the right frame, or every thing in its place, is right once (G.check(it) has already checked its shape) */
+  const hands = (it, sid, where) => {
+    assert.ok(['build', 'order', 'sort'].includes(it.hx) && it.type === it.hx, where + ': a hands-on form'); assert.ok(/\baq\b/.test(it.cls) && /\bhx\b/.test(it.cls));
+    assert.ok(it.caption && it.hint2Caption && it.hint3Caption && it.right().caption && it.desc, where + ': captions and words for the grown-up');
+    same(it.hint2.slice(-it.prompt.length), it.prompt, where + ': the clue ends with the question again');
+    const board = it.board(); imgs(board).forEach(id => { assert.ok(allowed.has(id), where + ': picture ' + id + ' is in the trail\'s lists'); seen.add(id); });
+    const wrongs = it.hx === 'build' ? [it.wrong(it.n < it.size ? it.n + 1 : it.n - 1)] : it.toks.map(t => it.wrong(t));
+    wrongs.forEach(w => assert.ok(w.caption, where + ': a caption for a wrong move'));
+    [it.prompt, it.hint2, it.hint3, it.right().parts].concat(wrongs.map(w => w.parts)).forEach(p => speak(p, where));
+    if (it.hx !== 'build') { it.toks.forEach(t => t.why.length && speak(t.why, where)); it.zones.forEach(z => z.hear && z.hear.length && speak(z.hear, where)); }
+    VERIFY[gid][sid](it, board);
+    const r = { right: 0, wrong: 0 }, api = { sfx() {}, armIdle() {}, right() { r.right++; }, wrong() { r.wrong++; } };
+    if (it.hx === 'build') { const over = it.n < it.size; for (let i = it.have; i < it.n + (over ? 1 : -1); i++) it.tap('tray', api); it.tap('check', api);
+      assert.ok(r.wrong === 1 && r.right === 0, where + ': one too many (or too few) is not right'); it.tap(over ? 'c' + it.n : 'tray', api); assert.strictEqual(it.count(), it.n); it.tap('check', api);
+      assert.ok(r.right === 1 && r.wrong === 1, where + ': the frame with the number is right'); return; }
+    it.toks.forEach(t => { const full = new Set(Object.values(it.st.at)), bad = it.zones.find(z => !t.fits.includes(z.id) && (z.cap == null || !full.has(z.id)));
+      if (bad) { const w = r.wrong; assert.strictEqual(it.place(t.id, bad.id, it.hx === 'order' ? api : api), false); assert.strictEqual(r.wrong, w + 1, where + ': ' + t.id + ' bounces back from ' + bad.id); }
+      const home = it.home(t.id); assert.ok(home, where + ': ' + t.id + ' has a free place'); assert.strictEqual(it.place(t.id, home, api), true); });
+    assert.strictEqual(r.right, 1, where + ': right once, when everything is in its place'); assert.strictEqual(it.left().length, 0); };
   for (const sk of G.skills[lv]) for (const easy of [false, true]) { const keys = new Set(); let recent = [];
     for (let i = 0; i < 300; i++) {
       const it = G.make(lv, ctx(sk.id, { easy, recent })), where = `${gid} ${sk.id} ${it.key}`;
       assert.strictEqual(it.skill, sk.id); assert.strictEqual(G.check(it), undefined, where + ': ' + G.check(it)); assert.ok(it.key.startsWith(sk.id + ':'), where + ': a key of its own');
       if (recent.length) assert.ok(it.key !== recent[recent.length - 1] || keys.size < 2, where + ': not the question that was just asked');
       keys.add(it.key); recent = recent.concat([it.key]).slice(-6);
+      if (it.hx) { hands(it, sk.id, where); continue; }   // built, put in order or sorted: no cards
       assert.ok(it.cards.length >= 2 && it.cards.length <= 4, where + ': 2 to 4 answers'); assert.ok(it.cards.length <= (easy ? 3 : 4) || ODD.includes(sk.id));
       assert.strictEqual(new Set(it.cards.map(c => c.id)).size, it.cards.length); assert.strictEqual(it.cards.filter(c => c.ok).length, 1); assert.ok(it.cards.every(c => c.html && c.label && /mq-card/.test(c.cls)));
       const ok = it.cards.find(c => c.ok), board = it.board(it), at = board.indexOf('<div class="cards">'), stage = board.slice(0, at);
@@ -440,10 +502,7 @@ for (const [tid, gid] of Object.entries(MATH)) {
       assert.strictEqual(/mq-stage/.test(stage), /mq-staged/.test(it.cls));
       imgs(board).forEach(id => { assert.ok(allowed.has(id), where + ': picture ' + id + ' is in the trail\'s lists'); seen.add(id); });
       const all = [it.prompt, it.hint2, it.hint3, it.right(ok).parts].concat(it.cards.filter(c => !c.ok).map(c => it.wrong(c).parts));
-      all.forEach(p => { assert.ok(p.length, where + ': something is said'); keysOk(p, where); p.forEach(x => { said.add(x.k); if (x.k.startsWith(`new_am_${tid}_`)) assert.strictEqual(clips[x.k], x.t, where + ': ' + x.k + ' is listed');
-        else if (x.k.startsWith('new_am_ls_')) assert.strictEqual(lsJson[x.k], x.t, where + ': ' + x.k + ' is a line Little Steps lists, with the same words');   // Math Trail says some of Little Steps' lines: listed once
-        else if (x.k === 'new_am_mt_right_q') assert.strictEqual(x.t, 'Is this right?', where + ': the Math Trail\'s line, with the same words');   // Little Steps says this one line of the Math Trail: listed once, in amm.json
-        else assert.ok(LG.audioPack[x.k], where + ': ' + x.k + ' is a recorded line'); }); });
+      all.forEach(p => speak(p, where));
       assert.ok(it.caption && it.hint2Caption && it.hint3Caption && it.right(ok).caption && it.cards.every(c => c.ok || it.wrong(c).caption), where + ': captions'); assert.ok(it.hint2Drop && it.cards.every(c => !c.hear));
       same(it.hint2.slice(-it.prompt.length), it.prompt, where + ': the clue ends with the question again');
       /* the math, worked out from the drawing */
@@ -463,5 +522,5 @@ for (const [tid, gid] of Object.entries(MATH)) {
 }
 /* 4. the map's own games are not on the hub and not in a warm-up check; the service worker keeps the pictures */
 Object.values(OWN).concat(Object.values(MATH)).forEach(g => { const d = LG.data.GAMES.find(x => x.id === g); assert.ok(d && d.hub === false && d.map); assert.ok(!kit.checkGames().includes(g)); });
-const sw = fs.readFileSync(path.join(root, 'games', 'sw.js'), 'utf8'); ['js/aq.js', 'js/map/feel.js', 'js/map/words.js', 'js/map/world.js', 'js/map/art.js', 'js/map/safe.js', 'css/aq.css', 'js/map/math.js', 'js/map/ls.js', 'js/map/mt.js', 'css/math.css'].forEach(f => assert.ok(sw.includes(`'${f}'`), 'sw.js caches ' + f)); assert.ok(/img\\\/map/.test(sw));
+const sw = fs.readFileSync(path.join(root, 'games', 'sw.js'), 'utf8'); ['js/aq.js', 'js/map/feel.js', 'js/map/words.js', 'js/map/world.js', 'js/map/art.js', 'js/map/safe.js', 'css/aq.css', 'js/map/math.js', 'js/map/ls.js', 'js/map/mt.js', 'js/map/mt2.js', 'css/hands.css', 'css/math.css'].forEach(f => assert.ok(sw.includes(`'${f}'`), 'sw.js caches ' + f)); assert.ok(/img\\\/map/.test(sw));
 console.log('t-map: ok');

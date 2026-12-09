@@ -1,12 +1,14 @@
-/* Discover the World: a trail of Ollie's Adventure Map (js/trail.js). Ages 3 to 6. First science in twelve weeks:
-   living and non-living, animals (farm and wild, water and sky, mothers and babies, homes), plants, weather and what to wear,
-   day and night, the five senses, caring for our world, then a big review.
+/* Discover the World: a trail of Ollie's Adventure Map (js/trail.js). Ages 3 to 6. First science in twenty-four weeks:
+   weeks 1 to 12: living and non-living, animals (farm and wild, water and sky, mothers and babies, homes), plants, weather and what to wear,
+   day and night, the five senses, caring for our world, then a big review;
+   weeks 13 to 24: food from plants and animals, growing up (life cycles), fur, feathers and scales, what things are made of, float or sink,
+   light, the four seasons, people who help us, ways to travel, reuse and recycle, hot and cold, then a second big review.
    Every week is five days of two or three short rounds. A week has its own question forms (find it, yes or no, what goes together,
-   odd one out); days 4 and 5 mix in the weeks before.
-   Pictures: img/map/<id>.webp (tools/map-art/world.json, world_scenes.json, and the m_ and w_ pictures of math.json and words.json).
-   Every picture has one name. A name that is already recorded (name_, wb_w_, rw_, sw_w_) is reused; the others are new lines n_<word>.
+   odd one out, and the hands-on forms of js/aq.js: sort into places, put cards in order); days 4 and 5 mix in the weeks before.
+   Pictures: img/map/<id>.webp (tools/map-art/world.json, world_scenes.json, and the shared m_, w_, h_ and a_ pictures of the other lists).
+   Every picture has one name. A name that is already recorded (name_, wb_w_, rw_, sw_w_, another trail's line) is reused; the others are new lines n_<word>.
    Rules the questions keep (checked by tools/t-map-world.js against its own tables): one right card; a wrong card is never a fair answer
-   (see the lists below: nothing borderline is offered); a question never repeats inside a round. */
+   (see the lists below: nothing borderline is offered); in a sort every picture belongs in one place only; a question never repeats inside a round. */
 (function (LG) {
   const A = LG.aq, YES = { k: 'fb_yes', t: 'Yes!' }, TRY = { k: 'fb_try', t: "Let's try another one." }, HOW = { k: 'new_am_feel_how', t: 'Listen to Ollie, then tap the picture.' };
   const NEW = {
@@ -47,13 +49,61 @@
     bin_why: 'Litter goes in the trash can.', tap_why: 'We turn off the water to save it.',
     /* week 12 */
     odd_q: 'Which one does not belong?', pair2_q: 'What goes with this?', g_animal: 'Which one is an animal?', g_wear: 'Which one can you wear?', g_body: 'Which one is a part of your body?', g_home: 'Which one is an animal home?',
+    /* hands-on, weeks 1 to 12: sort into two places, put in order */
+    sort_q: 'Put each one where it belongs.', ord_q: 'Put them in order. What comes first?',
+    is_liv: 'This one is living.', is_notliv: 'This one is not living.', is_farm: 'It lives on a farm.', is_wild: 'It is a wild animal.',
+    is_fly: 'It can fly.', is_nofly: 'It cannot fly.', is_baby: 'It is a baby animal.', is_grown: 'It is a grown-up animal.',
+    for_hot: 'Wear it on a hot, sunny day.', for_cold: 'Wear it on a cold, snowy day.',
+    seed_why: 'A seed grows into a sprout, then a plant.', acorn_why: 'An acorn is a seed. It grows into a tree.',
+    ord_day_q: 'Put the day in order, from morning to night.', day_order: 'The sun comes up in the morning. At night it is dark.',
+    ord_size_q: 'Put the animals in order, from small to big.',
+    /* week 13 */
+    food_plant_q: 'Which food comes from a plant?', food_animal_q: 'Which food comes from an animal?', food_yn_q: 'Does it come from a plant?', from_q: 'Where does it come from?',
+    is_pfood: 'This food comes from a plant.', is_afood: 'This food comes from an animal.',
+    egg_why: 'Hens lay eggs.', milk_why: 'Milk comes from cows.', cheese_why: 'Cheese is made from milk.', honey_why: 'Bees make honey in a beehive.',
+    /* week 14 */
+    grow_q: 'What will it grow into?', came_q: 'What did it grow from?',
+    egg2_why: 'A chick hatches from an egg.', chick_why: 'A hen was once a little chick.',
+    bfly_why: 'A caterpillar makes a chrysalis. A butterfly comes out.',
+    /* week 15 */
+    fur_q: 'Which animal has fur?', fea_q: 'Which animal has feathers?', sca_q: 'Which animal has scales?', fur_yn: 'Does it have fur?', fea_yn: 'Does it have feathers?',
+    nofur_q: 'Which animal does not have fur?', nofea_q: 'Which animal does not have feathers?',
+    is_fur: 'This animal has fur.', is_fea: 'This animal has feathers.', is_sca: 'This animal has scales.',
+    /* week 16 */
+    mq_wood: 'Which one is made of wood?', mq_metal: 'Which one is made of metal?', mq_glass: 'Which one is made of glass?', mq_cloth: 'Which one is made of cloth?',
+    my_wood: 'Is it made of wood?', my_metal: 'Is it made of metal?', my_glass: 'Is it made of glass?', my_cloth: 'Is it made of cloth?',
+    is_wood: 'It is made of wood.', is_metal: 'It is made of metal.', is_glass: 'It is made of glass.', is_cloth: 'It is made of cloth.',
+    /* week 17 */
+    fl_q: 'Which one floats?', sk_q: 'Which one sinks?', fl_yn_q: 'Will it float?', is_fl: 'It floats on the water.', is_sk: 'It sinks to the bottom.',
+    /* week 18 */
+    lt_q: 'Which one gives light?', lt_yn_q: 'Does it give light?', lt_dark_q: 'It is dark. What can help us see?', is_lt: 'It gives light.', is_nolt: 'It does not give light.',
+    /* week 19 */
+    sea_spring_q: 'Which picture shows spring?', sea_summer_q: 'Which picture shows summer?', sea_fall_q: 'Which picture shows fall?', sea_winter_q: 'Which picture shows winter?',
+    sea_leaves: 'When do leaves change color and fall?', sea_flowers: 'When do flowers bloom?', sea_hot: 'Which season is the hottest?', sea_cold: 'Which season is the coldest?', sea_snowman: 'When can you build a snowman?',
+    w_spring: 'In spring, flowers bloom.', w_summer: 'In summer, it is hot.', w_fall: 'In fall, leaves change color and fall.', w_winter: 'In winter, it is cold.',
+    sea_wear_q: 'What do you wear in this season?', ord_sea_q: 'Put the seasons in order, from spring to winter.',
+    /* week 20 */
+    j_fire: 'Who puts out fires?', j_sick: 'Who helps sick people get well?', j_farm: 'Who grows food on a farm?', j_pol: 'Who drives a police car?', uses_q: 'Who uses this?',
+    jw_doctor: 'A doctor helps sick people.', jw_fire: 'A firefighter puts out fires.', jw_farm: 'A farmer grows food and looks after animals.', jw_pol: 'A police officer keeps us safe.',
+    /* week 21 */
+    go_land_q: 'Which one goes on land?', go_water_q: 'Which one goes on the water?', go_sky_q: 'Which one flies in the sky?', go_water_yn: 'Does it go on the water?',
+    is_land: 'It goes on land.', is_water: 'It goes on the water.', is_sky: 'It flies in the sky.',
+    /* week 22 */
+    rec_paper_q: 'Which one is made of paper or cardboard?', is_paper: 'It is paper or cardboard.', is_bc: 'It is a bottle or a can.',
+    r_box: 'Can we use an old box again?', r_jar: 'Can we use an empty jar again?', r_paper: 'Can old paper be made into new paper?', r_can: 'Can old cans be made into new cans?',
+    r_bottle: 'Can old bottles be made into new things?', r_off: 'Do we turn off the light when we leave the room?', r_on: 'Is it good to leave the light on all day?',
+    r_ground: 'Is it okay to leave a bottle on the ground?', r_canground: 'Is it okay to throw a can on the grass?',
+    reuse_why: 'We can use it again to hold things.', rec_why: 'Paper, bottles and cans can be made into new things.', off_why: 'We turn off the light to save energy.',
+    /* week 23 */
+    hot_q: 'Which one is hot?', cold_q: 'Which one is cold?', hot_yn_q: 'Is it hot?', melt_q: 'What will melt in the warm sun?',
+    is_hot: 'It is hot.', is_cold: 'It is cold.', melt_why: 'Ice and snow melt when it is warm.',
   };
   const L = k => ({ k: 'new_am_world_' + k, t: NEW[k] });
 
   /* ---------- the pictures and their names: id: [word, recorded clip]; 'new' = a new line n_<id without the prefix>, for the words a week teaches by name; no clip = never said on its own ---------- */
   const N = {
-    d_cow: ['cow', 'name_cow'], d_horse: ['horse'], d_sheep: ['sheep'], d_chick: ['chick', 'rw_chick'], d_monkey: ['monkey', 'wb_w_monkey'], d_giraffe: ['giraffe'], d_whale: ['whale', 'rw_whale'], d_dolphin: ['dolphin'], d_crab: ['crab'], d_eagle: ['eagle'],
-    d_calf: ['calf', 'new'], d_lamb: ['lamb', 'new'], d_puppy: ['puppy', 'rw_puppy'], d_beehive: ['beehive', 'new'], d_pond: ['pond', 'new'], d_kennel: ['doghouse', 'new'], d_barn: ['barn', 'wb_w_barn'], d_sprout: ['sprout', 'wb_w_sprout'], d_plant: ['plant'], d_wateringcan: ['watering can'],
+    d_cow: ['cow', 'name_cow'], d_horse: ['horse', 'new'], d_sheep: ['sheep', 'new'], d_chick: ['chick', 'rw_chick'], d_monkey: ['monkey', 'wb_w_monkey'], d_giraffe: ['giraffe', 'new'], d_whale: ['whale', 'rw_whale'], d_dolphin: ['dolphin'], d_crab: ['crab'], d_eagle: ['eagle'],
+    d_calf: ['calf', 'new'], d_lamb: ['lamb', 'new'], d_puppy: ['puppy', 'rw_puppy'], d_beehive: ['beehive', 'new'], d_pond: ['pond', 'new'], d_kennel: ['doghouse', 'new'], d_barn: ['barn', 'wb_w_barn'], d_sprout: ['sprout', 'wb_w_sprout'], d_plant: ['plant', 'new'], d_wateringcan: ['watering can'],
     d_sunhat: ['sun hat', 'new'], d_boots: ['boots', 'new'], d_raincoat: ['raincoat', 'wb_w_raincoat'], d_scarf: ['scarf', 'new'], d_sunglasses: ['sunglasses', 'new'], d_eye: ['eye', 'rw_eye'], d_ear: ['ear'], d_nose: ['nose', 'rw_nose'], d_mouth: ['mouth'], d_hand: ['hand'],
     d_lemon: ['lemon'], d_icecream: ['ice cream'], d_rainbow: ['rainbow', 'wb_w_rainbow'], d_pillow: ['pillow'], d_feather: ['feather', 'rw_feather'], d_bin: ['trash can', 'new'], d_tap: ['faucet', 'new'], d_bottle: ['bottle', 'new'], d_perfume: ['perfume'], d_radio: ['radio'],
     ds_sunny: ['sunny', 'wb_w_sunny'], ds_rainy: ['rainy'], ds_snowy: ['snowy'], ds_day: ['day', 'rw_day'], ds_night: ['night', 'rw_night'], ds_litter: ['litter'], ds_clean: ['clean', 'sw_w_clean'],
@@ -62,6 +112,23 @@
     w_cap: ['cap', 'name_cap'], w_kite: ['kite', 'name_kite'], w_boat: ['boat', 'name_boat'], w_coat: ['coat', 'rw_coat'], w_umbrella: ['umbrella', 'wb_w_umbrella'],
     m_duck: ['duck', 'name_duck'], m_fish: ['fish', 'name_fish'], m_frog: ['frog', 'name_frog'], m_butterfly: ['butterfly', 'wb_w_butterfly'], m_bird: ['bird', 'wb_w_bird'], m_bunny: ['rabbit', 'wb_w_rabbit'], m_tree: ['tree', 'name_tree'], m_flower: ['flower', 'rw_flower'],
     m_ball: ['ball', 'name_ball'], m_cup: ['cup', 'name_cup'], m_block: ['block', 'rw_block'], m_box: ['box', 'name_box'], m_can: ['can', 'name_can'], m_star: ['star', 'name_star'],
+    /* weeks 1 to 12, hands-on */
+    d_seed: ['seed', 'new'], m_acorn: ['acorn', 'new'], ds_morning: ['sunrise', 'wb_w_sunrise'], d_mittens: ['mittens', 'new'], d_sandals: ['sandals', 'new'],
+    w_hat: ['hat', 'name_hat'], w_mouse: ['mouse', 'name_mouse'], a_drum: ['drum', 'wb_w_drum'], a_trumpet: ['trumpet', 'new_am_art_w_trumpet'], a_whistle: ['whistle', 'new_am_art_w_whistle'], h_soap: ['soap', 'wb_w_soap'],
+    /* weeks 13 to 24 */
+    m_apple: ['apple', 'wb_w_apple'], m_banana: ['banana', 'wb_w_banana'], m_strawberry: ['strawberry', 'new_am_safe_n_strawberry'], m_orange: ['orange', 'new_am_safe_n_orange'], m_carrot: ['carrot', 'new_am_safe_n_carrot'],
+    h_broccoli: ['broccoli', 'new_am_safe_n_broccoli'], h_tomato: ['tomato', 'rw_tomato'], h_peas: ['peas', 'new_am_safe_n_peas'], w_pear: ['pear', 'name_pear'], w_egg: ['egg', 'new_am_words_w_egg'], h_milk: ['milk', 'name_milk'],
+    h_cheese: ['cheese', 'new_am_safe_n_cheese'], d_honey: ['honey', 'new'],
+    d_chrysalis: ['chrysalis', 'new'], m_caterpillar: ['caterpillar', 'new'],
+    w_log: ['log', 'name_log'], w_bat: ['bat', 'name_bat'], w_lock: ['lock', 'wb_w_lock'], w_pan: ['pan', 'name_pan'], w_jar: ['jar', 'rw_jar'], w_jam: ['jam', 'wb_w_jam'], w_quilt: ['quilt', 'new_am_words_w_quilt'], h_towel: ['towel'], w_ring: ['ring', 'rw_ring'],
+    m_leaf: ['leaf'], d_rubberduck: ['rubber duck', 'new'], d_rock: ['rock', 'rw_rock'],
+    d_lamp: ['lamp', 'new'], d_flashlight: ['flashlight', 'new'], h_candle: ['candle', 'new'],
+    ds_spring: ['spring', 'wb_w_spring'], ds_summer: ['summer', 'new'], ds_fall: ['fall', 'sw_w_fall'], ds_winter: ['winter', 'new'],
+    h_doctor: ['doctor', 'new'], h_police: ['police officer', 'new'], h_firefighter: ['firefighter', 'new'], d_farmer: ['farmer', 'new'], h_firstaid: ['first-aid kit'], h_medicine: ['medicine'],
+    d_stethoscope: ['stethoscope'], d_firetruck: ['fire truck', 'new'], d_tractor: ['tractor', 'new'], d_policecar: ['police car', 'new'],
+    d_car: ['car', 'name_car'], d_bus: ['bus', 'name_bus'], d_train: ['train', 'rw_train'], d_ship: ['ship', 'rw_ship'], d_plane: ['airplane', 'wb_w_airplane'], d_helicopter: ['helicopter', 'new'], d_hotair: ['hot-air balloon', 'new'],
+    d_newspaper: ['newspaper', 'new'], d_paperbag: ['paper bag', 'new'], h_soda: ['soda', 'new_am_safe_n_soda'],
+    h_kettle: ['kettle'], h_stove: ['stove'], w_igloo: ['igloo', 'new_am_words_w_igloo'], d_icecube: ['ice cube', 'new'], d_snowman: ['snowman', 'wb_w_snowman'],
   };
   Object.keys(N).forEach(id => { if (N[id][1] === 'new') NEW['n_' + id.replace(/^[a-z]+_/, '')] = N[id][0]; });
   const W = id => N[id][1] === 'new' ? L('n_' + id.replace(/^[a-z]+_/, '')) : N[id][1] ? { k: N[id][1], t: N[id][0] } : null, Wl = id => (W(id) ? [W(id)] : []);
@@ -222,6 +289,157 @@
   skill('rv_pair', 'What goes together', 'match', Object.keys(PAIR), (c, p) => Q(c, { ask: L('pair2_q'), stage: [p], right: PAIR[p][0], wrong: PAIR[p][1], n: 3, why: L(PAIR[p][2]) }));
   skill('rv_odd', 'Odd one out', 'match', ODDKEYS, (c, k) => { const [s, p] = two(k), n = c.easy ? 3 : 4; return Q(c, { ask: L('odd_q'), right: p, wrong: c.shuffle(CAT[s]).slice(0, n - 1), n, why: PARTWHY[p] ? L(PARTWHY[p]) : null, noName: !!PARTWHY[p] }); });
 
+  /* ---------- hands-on questions (js/aq.js): sort into labelled places, put cards in order ----------
+     A sort is { groups: { place id: { word, name (the place's speaker), says (said when one of its pictures goes in the wrong place), pics, pic } }, clue, why, n }.
+     Every picture in a place is clearly that and clearly not the other (see the lists). A question not asked lately is chosen. */
+  const again = (c, make) => { const r = new Set(c.recent || []); let it = make(); for (let i = 0; i < 40 && r.has(it.key); i++) it = make(); return it; };
+  const grp = (word, says, pics, pic) => ({ word, name: says, says, pics, pic });
+  const HAND = (id, label, make) => SK.push({ id, label, kind: 'hands', make: c => again(c, () => make(c)) });
+  const sortOf = (c, key, d) => { d = typeof d === 'function' ? d(c) : d;
+    return A.sort(c, { key, ask: L('sort_q'), groups: d.groups, n: d.n || (c.easy ? 4 : 6), clue: d.clue, why: d.why, desc: d.desc, m: { sort: Object.keys(d.groups) } }); };
+  const orderOf = (c, key, seq, o) => A.order(c, { key, ask: o.ask, items: seq.map(p => ({ id: p, pic: p, label: N[p][0], says: Wl(p) })), n: o.n || (c.easy ? 3 : 4), clue: o.clue, why: o.why, desc: o.desc, m: { seq } });
+
+  /* ---------- weeks 13 to 24: the facts ---------- */
+  const PFOOD = ws('m_apple m_banana m_strawberry m_orange m_carrot h_broccoli h_tomato h_peas w_pear'), AFOOD = ws('w_egg h_milk h_cheese d_honey');
+  /* food: [where it comes from, what it clearly does not come from, why]. Only animals that never give milk are wrong for milk; no other bird for eggs. */
+  const FROM = { w_egg: ['w_hen', ws('d_cow w_pig w_dog d_horse'), 'egg_why'], h_milk: ['d_cow', ws('w_hen m_fish m_bird w_snake'), 'milk_why'], h_cheese: ['d_cow', ws('w_hen m_fish m_bird m_frog'), 'cheese_why'],
+    d_honey: ['d_beehive', ws('d_kennel d_barn d_pond'), 'honey_why'] };
+  const CYCLE = { chick: ws('w_egg d_chick w_hen'), bfly: ws('m_caterpillar d_chrysalis m_butterfly') }, CYWHY = { chick: 'egg2_why', bfly: 'bfly_why' };
+  /* grows into: [what it becomes next, clearly not, why]; came from: [what it was before, clearly not (never another kind of egg), why] */
+  const GROW = { w_egg: ['d_chick', ws('d_puppy d_calf d_lamb'), 'egg2_why'], d_chick: ['w_hen', ws('d_cow d_horse w_dog'), 'chick_why'],
+    m_caterpillar: ['m_butterfly', ws('m_frog w_hen m_bird'), 'bfly_why'], d_chrysalis: ['m_butterfly', ws('m_frog w_hen m_bird m_fish'), 'bfly_why'] };
+  const CAME = { d_chick: ['w_egg', ws('d_lamb m_caterpillar d_puppy'), 'egg2_why'], m_butterfly: ['m_caterpillar', ws('d_calf d_chick d_puppy'), 'bfly_why'],
+    w_hen: ['d_chick', ws('d_lamb m_caterpillar d_puppy'), 'chick_why'], d_chrysalis: ['m_caterpillar', ws('d_chick d_puppy d_lamb'), 'bfly_why'] };
+  const FUR = ws('w_dog w_cat w_bear w_lion d_monkey m_bunny w_fox w_mouse d_puppy'), FEATH = ws('m_bird w_hen d_eagle d_chick m_duck'), SCALE = ws('m_fish w_snake');   // no sheep, frog, whale or butterfly
+  const COV = { fur: [FUR, FEATH.concat(SCALE), 'is_fur'], fea: [FEATH, FUR.concat(SCALE), 'is_fea'], sca: [SCALE, FUR.concat(FEATH), 'is_sca'] };
+  const MAT = { wood: ws('w_chair w_log w_bat w_boat'), metal: ws('w_spoon w_key w_lock w_pan w_bell'), glass: ws('w_jar d_perfume w_jam'), cloth: ws('w_sock d_scarf w_cap w_quilt h_towel d_mittens') }, MATS = Object.keys(MAT);
+  const notMat = m => [].concat(...MATS.filter(x => x !== m).map(x => MAT[x]));
+  const FLOAT = ws('w_boat w_log d_feather m_leaf d_rubberduck m_apple'), SINK = ws('w_key w_spoon w_lock w_ring d_rock');   // nothing that floats or sinks depending on how it is made
+  const LIGHT = ws('w_sun d_lamp d_flashlight h_candle'), NOLIGHT = ws('m_ball w_chair m_block w_key w_spoon m_cup w_sock m_box w_bed');   // no moon, no star shape
+  const SEA = ['spring', 'summer', 'fall', 'winter'], SSC = s => 'ds_' + s;
+  const SEACLUE = { leaves: ['fall', ['spring', 'summer', 'winter']], flowers: ['spring', ['winter']], hot: ['summer', ['spring', 'fall', 'winter']], cold: ['winter', ['spring', 'summer', 'fall']], snowman: ['winter', ['summer']] };
+  const SEAWEAR = { summer: [ws('d_sunhat d_sandals'), ws('d_scarf w_coat d_mittens')], winter: [ws('d_scarf w_coat d_mittens'), ws('d_sunhat d_sandals')] };
+  const HELPERS = ws('h_doctor h_firefighter d_farmer h_police'), JOB = { fire: 'h_firefighter', sick: 'h_doctor', farm: 'd_farmer', pol: 'h_police' };
+  const TOOL = { d_stethoscope: 'h_doctor', d_firetruck: 'h_firefighter', d_tractor: 'd_farmer', d_policecar: 'h_police' }, JWHY = { h_doctor: 'jw_doctor', h_firefighter: 'jw_fire', d_farmer: 'jw_farm', h_police: 'jw_pol' };
+  const GO = { land: ws('d_car d_bus d_train d_firetruck d_policecar d_tractor'), water: ws('w_boat d_ship'), sky: ws('d_plane d_helicopter d_hotair') }, GOS = Object.keys(GO);
+  const notGo = g => [].concat(...GOS.filter(x => x !== g).map(x => GO[x]));
+  const PAPER = ws('d_newspaper d_paperbag m_box'), BC = ws('d_bottle m_can h_soda');
+  /* recycle and save: key: [picture, question, yes?, why] */
+  const REC = { box: ['m_box', 'r_box', true, 'reuse_why'], jar: ['w_jar', 'r_jar', true, 'reuse_why'], paper: ['d_newspaper', 'r_paper', true, 'rec_why'], can: ['m_can', 'r_can', true, 'rec_why'], bottle: ['d_bottle', 'r_bottle', true, 'rec_why'],
+    off: ['d_lamp', 'r_off', true, 'off_why'], on: ['d_lamp', 'r_on', false, 'off_why'], ground: ['d_bottle', 'r_ground', false, 'bin_why'], canground: ['m_can', 'r_canground', false, 'bin_why'] };
+  const HOT = ws('w_sun h_candle h_kettle h_stove'), COLD = ws('d_icecream w_igloo d_icecube d_snowman'), MELT = ws('d_icecube d_icecream d_snowman'), NOMELT = ws('w_key w_spoon m_block w_chair w_lock m_cup');
+  /* review: what goes together, and odd one out of kinds that never overlap (no metal against vehicles or lamps) */
+  const PAIR2 = { m_caterpillar: ['m_butterfly', ws('m_frog w_hen d_cow'), 'bfly_why'], w_egg: ['d_chick', ws('d_puppy d_calf d_lamb'), 'egg2_why'],
+    d_stethoscope: ['h_doctor', ws('d_farmer h_police'), 'jw_doctor'], d_firetruck: ['h_firefighter', ws('h_doctor d_farmer'), 'jw_fire'], d_tractor: ['d_farmer', ws('h_doctor h_firefighter h_police'), 'jw_farm'],
+    h_milk: ['d_cow', ws('w_hen m_fish m_bird'), 'milk_why'], d_honey: ['d_beehive', ws('d_kennel d_barn d_pond'), 'honey_why'], ds_winter: ['d_snowman', ws('d_sunhat d_sandals'), 'w_winter'], ds_summer: ['d_sunhat', ws('d_scarf d_mittens w_coat'), 'w_summer'] };
+  const CAT2 = { V: ws('d_car d_bus d_train d_plane d_ship d_helicopter'), F: ws('m_apple m_banana m_carrot h_broccoli h_peas w_pear'), M: ws('w_spoon w_key w_lock w_pan'), C: ws('w_sock d_scarf w_cap h_towel w_quilt'),
+    L: ws('w_sun d_lamp d_flashlight h_candle'), J: HELPERS };
+  const ODD2 = ws('V+F F+V F+C C+F M+F J+V V+J L+C C+L C+M M+C F+J'), ODD2KEYS = [].concat(...ODD2.map(o => CAT2[o[2]].map(p => o[0] + '+' + p)));
+
+  /* the sorts and orders */
+  const SORTS = {
+    sort_liv: { groups: { living: grp('Living', L('is_liv'), ws('d_cow w_dog m_bird m_fish m_frog m_tree m_flower d_plant w_cat d_horse')), notliving: grp('Not living', L('is_notliv'), ws('m_ball m_cup m_block w_key w_chair w_spoon w_sock w_bell d_radio d_bottle')) }, clue: L('liv_clue'), desc: 'Sort: living or not living' },
+    sort_farm: { groups: { farm: grp('Farm', L('is_farm'), FARM, 'd_barn'), wild: grp('Wild', L('is_wild'), WILD) }, desc: 'Sort: farm animals and wild animals' },
+    sort_fly: { groups: { fly: grp('Can fly', L('is_fly'), FLY), nofly: grp('Cannot fly', L('is_nofly'), NOFLY) }, clue: L('fly_clue'), n: 5, desc: 'Sort: animals that fly and animals that cannot' },
+    sort_baby: { groups: { baby: grp('Babies', L('is_baby'), BABIES), grown: grp('Grown-ups', L('is_grown'), GROWN) }, n: 5, desc: 'Sort: baby animals and grown-up animals' },
+    sort_wear: { groups: { sunwear: grp('Sunny', L('for_hot'), ws('d_sunhat w_hat d_sandals'), 'ds_sunny'), snowwear: grp('Snowy', L('for_cold'), ws('d_scarf w_coat d_mittens'), 'ds_snowy') }, n: 4, desc: 'Sort: clothes for a hot day and for a cold day' },
+    sort_sense: { groups: { hear: grp('Hear', L('hear_why'), ws('d_radio w_bell a_drum a_trumpet a_whistle'), 'd_ear'), smell: grp('Smell', L('smell_why'), ws('d_perfume m_flower h_soap'), 'd_nose') }, n: 5, desc: 'Sort: things we hear and things we smell' },
+    sort_food: { groups: { plantfood: grp('Plants', L('is_pfood'), PFOOD, 'd_plant'), animalfood: grp('Animals', L('is_afood'), AFOOD, 'd_cow') }, n: 5, desc: 'Sort: food from plants and food from animals' },
+    sort_cov: { groups: { fur: grp('Fur', L('is_fur'), FUR), feathers: grp('Feathers', L('is_fea'), FEATH, 'd_feather') }, desc: 'Sort: animals with fur and animals with feathers' },
+    sort_mat: c => { const [a, b] = c.shuffle(MATS).slice(0, 2), word = { wood: 'Wood', metal: 'Metal', glass: 'Glass', cloth: 'Cloth' };
+      return { groups: { [a]: grp(word[a], L('is_' + a), MAT[a]), [b]: grp(word[b], L('is_' + b), MAT[b]) }, n: c.easy ? 4 : 5, desc: 'Sort: what things are made of' }; },
+    sort_float: { groups: { float: grp('Floats', L('is_fl'), FLOAT), sink: grp('Sinks', L('is_sk'), SINK) }, desc: 'Sort: floats or sinks' },
+    sort_light: { groups: { light: grp('Light', L('is_lt'), LIGHT), nolight: grp('No light', L('is_nolt'), NOLIGHT) }, n: 5, desc: 'Sort: gives light or not' },
+    sort_job: { groups: { doctor: grp('Doctor', L('jw_doctor'), ws('d_stethoscope h_firstaid h_medicine'), 'h_doctor'), farmer: grp('Farmer', L('jw_farm'), ws('d_tractor d_cow w_pig d_sheep w_hen w_goat'), 'd_farmer') }, n: 5, desc: 'Sort: a doctor\'s things and a farmer\'s things' },
+    sort_go: { groups: { land: grp('Land', L('is_land'), GO.land), water: grp('Water', L('is_water'), GO.water), sky: grp('Sky', L('is_sky'), GO.sky) }, desc: 'Sort: on land, on the water, in the sky' },
+    sort_rec: { groups: { paper: grp('Paper', L('is_paper'), PAPER), bottlecan: grp('Bottles and cans', L('is_bc'), BC) }, n: 4, why: L('rec_why'), desc: 'Sort: paper, and bottles and cans' },
+    sort_hot: { groups: { hot: grp('Hot', L('is_hot'), HOT), cold: grp('Cold', L('is_cold'), COLD) }, desc: 'Sort: hot or cold' },
+  };
+  const ORDERS = {
+    ord_plant: { seqs: [ws('d_seed d_sprout d_plant'), ws('d_seed d_sprout m_flower'), ws('m_acorn d_sprout m_tree')], ask: L('ord_q'), why: s => L(s[0] === 'm_acorn' ? 'acorn_why' : 'seed_why'), desc: 'Order: seed, sprout, plant' },
+    ord_day: { seqs: [ws('ds_morning ds_day ds_night')], ask: L('ord_day_q'), why: () => L('day_order'), desc: 'Order: morning to night' },
+    ord_size: { seqs: [ws('w_mouse w_cat d_sheep d_horse d_giraffe d_whale')], ask: L('ord_size_q'), desc: 'Order: animals from small to big' },
+    ord_cycle: { seqs: Object.values(CYCLE), ask: L('ord_q'), why: s => L(CYWHY[Object.keys(CYCLE).find(k => CYCLE[k] === s)]), desc: 'Order: how an animal grows' },
+    ord_sea: { seqs: [SEA.map(SSC)], n: 3, ask: L('ord_sea_q'), desc: 'Order: the four seasons' },
+  };
+  const sortSkill = (id, label) => HAND(id, label, c => sortOf(c, id, SORTS[id]));
+  const orderSkill = (id, label) => HAND(id, label, c => { const o = ORDERS[id], seq = c.pick(o.seqs); return orderOf(c, id, seq, Object.assign({}, o, { why: o.why ? o.why(seq) : null })); });
+
+  /* hands-on in weeks 1 to 12 */
+  sortSkill('sort_liv', 'Sort: living or not living'); sortSkill('sort_farm', 'Sort: farm or wild'); sortSkill('sort_fly', 'Sort: can fly or cannot fly'); sortSkill('sort_baby', 'Sort: babies and grown-ups');
+  orderSkill('ord_plant', 'Order: seed, sprout, plant'); sortSkill('sort_wear', 'Sort: clothes for hot and cold days'); orderSkill('ord_day', 'Order: morning to night'); sortSkill('sort_sense', 'Sort: hear or smell');
+  orderSkill('ord_size', 'Order: small to big');
+  /* week 13: food from plants and animals */
+  skill('food_plant', 'Food from plants', 'look', PFOOD, (c, p) => Q(c, { ask: L('food_plant_q'), right: p, wrong: AFOOD, why: L('is_pfood') }));
+  skill('food_animal', 'Food from animals', 'look', AFOOD, (c, p) => Q(c, { ask: L('food_animal_q'), right: p, wrong: PFOOD, why: L('is_afood') }));
+  skill('food_yn', 'From a plant: yes or no', 'yes', bal(PFOOD, AFOOD), (c, p) => B(c, { ask: L('food_yn_q'), stage: [p], yes: PFOOD.includes(p), why: L(PFOOD.includes(p) ? 'is_pfood' : 'is_afood') }));
+  skill('food_who', 'Where food comes from', 'match', Object.keys(FROM), (c, p) => Q(c, { ask: L('from_q'), stage: [p], right: FROM[p][0], wrong: FROM[p][1], n: 3, why: L(FROM[p][2]), noName: true }));
+  sortSkill('sort_food', 'Sort: food from plants or animals');
+  /* week 14: growing up */
+  nameQ('nm_cycle', 'Caterpillar, chrysalis, chick', ws('m_caterpillar d_chrysalis m_butterfly d_chick w_egg w_hen'));
+  skill('cyc_next', 'What it grows into', 'match', Object.keys(GROW), (c, p) => Q(c, { ask: L('grow_q'), stage: [p], right: GROW[p][0], wrong: GROW[p][1], n: 3, why: L(GROW[p][2]), noName: true }));
+  skill('cyc_from', 'What it grew from', 'match', Object.keys(CAME), (c, p) => Q(c, { ask: L('came_q'), stage: [p], right: CAME[p][0], wrong: CAME[p][1], n: 3, why: L(CAME[p][2]), noName: true }));
+  orderSkill('ord_cycle', 'Order: how an animal grows');
+  /* week 15: fur, feathers and scales */
+  const covKeys = [].concat(...Object.keys(COV).map(k => COV[k][0].map(p => k + '+' + p)));
+  skill('cov_find', 'Fur, feathers, scales', 'look', covKeys, (c, k) => { const [v, p] = two(k); return Q(c, { ask: L(v + '_q'), right: p, wrong: COV[v][1], why: L(COV[v][2]) }); });
+  const covYes = [].concat(...['fur', 'fea'].map(v => COV[v][0].map(p => v + '+' + p))), covNo = [].concat(...['fur', 'fea'].map(v => COV[v][1].map(p => v + '+' + p)));
+  skill('cov_yn', 'Fur or feathers: yes or no', 'yes', bal(covYes, covNo), (c, k) => { const [v, p] = two(k), own = FUR.includes(p) ? 'fur' : FEATH.includes(p) ? 'fea' : 'sca';
+    return B(c, { ask: L(v + '_yn'), stage: [p], yes: COV[v][0].includes(p), why: L(COV[own][2]) }); });
+  skill('cov_odd', 'The animal without fur or feathers', 'match', [].concat(...['fur', 'fea'].map(v => COV[v][1].map(p => v + '+' + p))), (c, k) => { const [v, p] = two(k), n = c.easy ? 3 : 4, own = FUR.includes(p) ? 'fur' : FEATH.includes(p) ? 'fea' : 'sca';
+    return Q(c, { ask: L('no' + v + '_q'), right: p, wrong: c.shuffle(COV[v][0]).slice(0, n - 1), n, why: L(COV[own][2]) }); });
+  sortSkill('sort_cov', 'Sort: fur or feathers');
+  /* week 16: what is it made of? */
+  const matKeys = [].concat(...MATS.map(m => MAT[m].map(p => m + '+' + p)));
+  skill('mat_find', 'Wood, metal, glass, cloth', 'look', matKeys, (c, k) => { const [m, p] = two(k); return Q(c, { ask: L('mq_' + m), right: p, wrong: notMat(m), why: L('is_' + m) }); });
+  skill('mat_yn', 'What it is made of: yes or no', 'yes', bal(matKeys, [].concat(...MATS.map(m => notMat(m).map(p => m + '+' + p)))), (c, k) => { const [m, p] = two(k), own = MATS.find(x => MAT[x].includes(p));
+    return B(c, { ask: L('my_' + m), stage: [p], yes: own === m, why: L('is_' + own) }); });
+  sortSkill('sort_mat', 'Sort: what it is made of');
+  /* week 17: float or sink */
+  skill('fl_find', 'Things that float', 'look', FLOAT, (c, p) => Q(c, { ask: L('fl_q'), right: p, wrong: SINK, why: L('is_fl') }));
+  skill('sk_find', 'Things that sink', 'match', SINK, (c, p) => Q(c, { ask: L('sk_q'), right: p, wrong: FLOAT, why: L('is_sk') }));
+  skill('fl_yn', 'Will it float: yes or no', 'yes', bal(FLOAT, SINK), (c, p) => B(c, { ask: L('fl_yn_q'), stage: [p], yes: FLOAT.includes(p), why: L(FLOAT.includes(p) ? 'is_fl' : 'is_sk') }));
+  sortSkill('sort_float', 'Sort: float or sink');
+  /* week 18: light */
+  skill('lt_find', 'Things that give light', 'look', LIGHT, (c, p) => Q(c, { ask: L('lt_q'), right: p, wrong: NOLIGHT, why: L('is_lt') }));
+  skill('lt_yn', 'Gives light: yes or no', 'yes', bal(LIGHT, NOLIGHT), (c, p) => B(c, { ask: L('lt_yn_q'), stage: [p], yes: LIGHT.includes(p), why: L(LIGHT.includes(p) ? 'is_lt' : 'is_nolt') }));
+  skill('lt_dark', 'What helps us see in the dark', 'match', ws('d_lamp d_flashlight h_candle'), (c, p) => Q(c, { ask: L('lt_dark_q'), stage: ['ds_night'], right: p, wrong: NOLIGHT, n: 3, why: L('is_lt') }));
+  sortSkill('sort_light', 'Sort: gives light or not');
+  /* week 19: the four seasons */
+  skill('sea_name', 'Spring, summer, fall, winter', 'look', SEA, (c, s) => Q(c, { ask: L('sea_' + s + '_q'), right: SSC(s), wrong: SEA.map(SSC), n: c.easy ? 3 : 4, why: L('w_' + s), noName: true }));
+  skill('sea_clue', 'Season clues', 'match', Object.keys(SEACLUE), (c, k) => Q(c, { ask: L('sea_' + k), right: SSC(SEACLUE[k][0]), wrong: SEACLUE[k][1].map(SSC), n: Math.min(c.easy ? 3 : 4, SEACLUE[k][1].length + 1), why: L('w_' + SEACLUE[k][0]), noName: true }));
+  skill('sea_wear', 'What to wear in summer and winter', 'match', [].concat(...Object.keys(SEAWEAR).map(s => SEAWEAR[s][0].map(p => s + '+' + p))), (c, k) => { const [s, p] = two(k);
+    return Q(c, { ask: L('sea_wear_q'), stage: [SSC(s)], right: p, wrong: SEAWEAR[s][1], n: 3, why: L('w_' + s) }); });
+  orderSkill('ord_sea', 'Order: the four seasons');
+  /* week 20: people who help us */
+  nameQ('nm_job', 'Doctor, firefighter, farmer, police officer', HELPERS);
+  skill('job_who', 'Who does this job', 'look', Object.keys(JOB), (c, k) => Q(c, { ask: L('j_' + k), right: JOB[k], wrong: HELPERS, n: c.easy ? 3 : 4, why: L(JWHY[JOB[k]]) }));
+  skill('job_tool', 'Who uses this', 'match', Object.keys(TOOL), (c, p) => Q(c, { ask: L('uses_q'), stage: [p], right: TOOL[p], wrong: HELPERS, n: 3, why: L(JWHY[TOOL[p]]) }));
+  sortSkill('sort_job', 'Sort: a doctor\'s things or a farmer\'s things');
+  /* week 21: ways to travel */
+  nameQ('nm_go', 'Car, bus, train, ship, airplane', ws('d_car d_bus d_train d_ship d_plane d_helicopter'));
+  const goKeys = [].concat(...GOS.map(g => GO[g].map(p => g + '+' + p)));
+  skill('go_find', 'On land, on water, in the sky', 'look', goKeys, (c, k) => { const [g, p] = two(k); return Q(c, { ask: L('go_' + g + '_q'), right: p, wrong: notGo(g), why: L('is_' + g) }); });
+  const goYes = GO.sky.map(p => 'sky+' + p).concat(GO.water.map(p => 'water+' + p)), goNo = notGo('sky').map(p => 'sky+' + p).concat(notGo('water').map(p => 'water+' + p));
+  skill('go_yn', 'Can it fly, does it float on water: yes or no', 'yes', bal(goYes, goNo), (c, k) => { const [g, p] = two(k), own = GOS.find(x => GO[x].includes(p));
+    return B(c, { ask: L(g === 'sky' ? 'fly_yn_q' : 'go_water_yn'), stage: [p], yes: own === g, why: L('is_' + own) }); });
+  sortSkill('sort_go', 'Sort: land, water or sky');
+  /* week 22: reuse and recycle */
+  skill('rec_paper', 'Paper and cardboard', 'look', PAPER, (c, p) => Q(c, { ask: L('rec_paper_q'), right: p, wrong: BC.concat(ws('w_spoon w_key w_jar')), why: L('is_paper') }));
+  skill('rec_yn', 'Reuse, recycle, save: yes or no', 'yes', bal(Object.keys(REC).filter(k => REC[k][2]), Object.keys(REC).filter(k => !REC[k][2])), (c, k) => B(c, { ask: L(REC[k][1]), stage: [REC[k][0]], yes: REC[k][2], why: L(REC[k][3]) }));
+  sortSkill('sort_rec', 'Sort: paper, or bottles and cans');
+  /* week 23: hot and cold */
+  skill('hot_find', 'Hot things', 'look', HOT, (c, p) => Q(c, { ask: L('hot_q'), right: p, wrong: COLD, why: L('is_hot') }));
+  skill('cold_find', 'Cold things', 'look', COLD, (c, p) => Q(c, { ask: L('cold_q'), right: p, wrong: HOT, why: L('is_cold') }));
+  skill('hot_yn', 'Is it hot: yes or no', 'yes', bal(HOT, COLD), (c, p) => B(c, { ask: L('hot_yn_q'), stage: [p], yes: HOT.includes(p), why: L(HOT.includes(p) ? 'is_hot' : 'is_cold') }));
+  skill('melt_find', 'What melts', 'match', MELT, (c, p) => Q(c, { ask: L('melt_q'), stage: ['w_sun'], right: p, wrong: NOMELT, n: 3, why: L('melt_why') }));
+  sortSkill('sort_hot', 'Sort: hot or cold');
+  /* week 24: big review */
+  skill('rv2_pair', 'What goes together (2)', 'match', Object.keys(PAIR2), (c, p) => Q(c, { ask: L('pair2_q'), stage: [p], right: PAIR2[p][0], wrong: PAIR2[p][1], n: 3, why: L(PAIR2[p][2]) }));
+  skill('rv2_odd', 'Odd one out (2)', 'match', ODD2KEYS, (c, k) => { const [s, p] = two(k), n = c.easy ? 3 : 4; return Q(c, { ask: L('odd_q'), right: p, wrong: c.shuffle(CAT2[s]).slice(0, n - 1), n }); });
+  const RV2SORT = ws('sort_food sort_float sort_hot sort_light sort_go sort_cov sort_rec sort_mat');
+  HAND('rv2_sort', 'Sort it out (review)', c => sortOf(c, 'rv2_sort', SORTS[c.pick(RV2SORT)]));
+
   A.game({ id: 'amd', how: HOW, level: 'K', skills: SK, newLines: NEW });
 
   /* ---------- the weeks: [title, what Ollie says, lesson picture, five days]; a day: two or three stops [game, level, skills, questions, kind] ---------- */
@@ -229,45 +447,45 @@
   const s = (skills, n, kind) => { const list = ws(skills); return ['amd', 'K', list, n, kind || KIND[list[0]]]; };
   LG.mapTrails = LG.mapTrails || {};
   LG.mapTrails.world = { id: 'world', name: 'Discover the World', sub: 'Ages 3 to 6', icon: 'ic_world', col: '#3fc46a', per: 4,
-    lands: [['Animal Meadow', '#3fc46a'], ['Weather Garden', '#4d96ff'], ['Wonder Hill', '#ff9f43']],
-    kinds: { look: ['Find it', '#3fc46a', 'd_cow'], yes: ['Yes or no', '#4d96ff', 'd_rainbow'], match: ['What goes together', '#ff9f43', 'w_nest'] },
+    lands: [['Animal Meadow', '#3fc46a'], ['Weather Garden', '#4d96ff'], ['Wonder Hill', '#ff9f43'], ['Growing Grove', '#2bb3a3'], ['Splash Lab', '#5b8def'], ['Busy Town', '#f06595']],
+    kinds: { look: ['Find it', '#3fc46a', 'd_cow'], yes: ['Yes or no', '#4d96ff', 'd_rainbow'], match: ['What goes together', '#ff9f43', 'w_nest'], hands: ['Sort and order', '#9b5de5', 'm_box'] },
     steps: [
       ['Living and non-living', 'Living things grow, eat or drink, and breathe. Animals and plants are living. A ball and a cup are not living.', 'm_tree', [
         [s('liv_find', 5), s('liv_yn', 5)],
-        [s('liv_find', 5), s('liv_yn', 6)],
+        [s('liv_find', 4), s('sort_liv', 2), s('liv_yn', 5)],
         [s('liv_not', 5), s('liv_yn', 5)],
-        [s('liv_find liv_not', 6), s('liv_yn', 5)],
+        [s('liv_find liv_not', 5), s('sort_liv', 2), s('liv_yn', 4)],
         [s('liv_find', 4), s('liv_not', 4), s('liv_yn', 4)]]],
       ['Farm animals and wild animals', 'Cows, sheep, pigs and hens live on a farm. Lions, monkeys, bears and giraffes are wild animals.', 'd_barn', [
         [s('nm_animal', 5), s('farm_find', 5)],
-        [s('nm_animal', 3), s('farm_find', 4), s('wild_find', 4)],
+        [s('nm_animal', 3), s('farm_find wild_find', 6), s('sort_farm', 2)],
         [s('farm_yn', 6), s('wild_find', 4)],
-        [s('farm_find wild_find', 6), s('liv_find liv_not', 4)],
+        [s('sort_farm', 2), s('farm_find wild_find', 6), s('liv_find liv_not', 4)],
         [s('farm_find wild_find', 4), s('farm_yn', 4), s('liv_yn liv_not', 4)]]],
       ['Animals in the water and in the sky', 'Whales, dolphins, crabs and fish live in the water. Birds and butterflies have wings and can fly.', 'd_whale', [
         [s('water_find', 4), s('fly_find', 3), s('water_yn', 4)],
-        [s('water_find fly_find', 5), s('water_yn', 3), s('fly_yn', 3)],
+        [s('water_find fly_find', 5), s('sort_fly', 2), s('fly_yn water_yn', 4)],
         [s('water_odd', 5), s('fly_yn', 5)],
-        [s('water_find fly_find', 4), s('water_odd', 3), s('farm_find wild_find', 4)],
+        [s('sort_fly', 2), s('water_find fly_find water_odd', 6), s('farm_find wild_find', 4)],
         [s('water_yn fly_yn', 4), s('water_odd water_find fly_find', 4), s('farm_yn liv_yn', 4)]]],
       ['Mothers and babies', 'Baby animals grow up to look like their mothers. A cow has a calf, a sheep has a lamb, a dog has a puppy, and a hen has a chick.', 'd_lamb', [
         [s('nm_baby', 3), s('baby_of', 4), s('baby_find', 3)],
-        [s('baby_of', 4), s('mom_of', 4), s('baby_find', 3)],
+        [s('baby_of', 4), s('mom_of', 4), s('sort_baby', 2)],
         [s('pair_yn', 6), s('mom_of', 4)],
-        [s('baby_of mom_of', 4), s('pair_yn', 3), s('water_find fly_find farm_find', 4)],
+        [s('sort_baby', 2), s('baby_of mom_of', 5), s('water_find fly_find farm_find', 4)],
         [s('baby_of mom_of baby_find', 6), s('pair_yn', 3), s('wild_find liv_not', 3)]]],
       ['Animal homes', 'Animals have homes too. A bird lives in a nest, a dog in a doghouse, a cow in a barn, and a frog in a pond. Bees live in a beehive.', 'w_nest', [
         [s('nm_home', 4), s('home_of', 6)],
         [s('home_of', 4), s('who_lives', 4), s('nm_home', 3)],
         [s('home_yn', 6), s('who_lives', 5)],
-        [s('home_of who_lives', 6), s('baby_of mom_of', 4)],
+        [s('home_of who_lives', 6), s('baby_of mom_of', 2), s('sort_baby sort_fly', 2)],
         [s('home_of who_lives', 4), s('home_yn', 4), s('pair_yn water_yn fly_yn', 4)]]],
       ['Plants grow', 'A seed grows into a little sprout, then into a big plant. Plants need water and sun to grow.', 'd_sprout', [
         [s('plant_find', 4), s('plant_yn', 4), s('plant_need', 2)],
-        [s('plant_find', 4), s('plant_need grow_into', 4), s('plant_yn', 3)],
+        [s('plant_find', 4), s('plant_need grow_into', 4), s('ord_plant', 2)],
         [s('need_yn', 6), s('grow_into plant_need', 4)],
         [s('plant_find plant_need', 4), s('need_yn', 3), s('liv_find liv_not', 4)],
-        [s('plant_yn need_yn', 4), s('grow_into plant_need plant_find', 5), s('home_of who_lives', 3)]]],
+        [s('ord_plant', 2), s('plant_yn need_yn grow_into', 6), s('home_of who_lives', 4)]]],
       ['Sunny, rainy, snowy', 'Look outside! Is it sunny, rainy or snowy? The weather changes from day to day.', 'ds_rainy', [
         [s('wx_name', 3), s('wx_yn', 5), s('wx_not', 2)],
         [s('wx_name wx_not', 5), s('wx_yn', 5)],
@@ -276,21 +494,21 @@
         [s('wx_name wx_clue wx_yn', 6), s('wx_not plant_find liv_yn', 3), s('home_of', 3)]]],
       ['What to wear', 'On a sunny day we wear a sun hat and sunglasses. On a rainy day, a raincoat and boots. On a snowy day, a warm scarf and coat.', 'd_raincoat', [
         [s('nm_wear', 5), s('wear_for', 5)],
-        [s('nm_wear', 3), s('wear_for', 4), s('wear_when', 4)],
+        [s('nm_wear', 3), s('wear_for', 5), s('sort_wear', 2)],
         [s('wear_yn', 6), s('wear_when', 4)],
-        [s('wear_for wear_when', 6), s('wx_name wx_clue', 4)],
+        [s('sort_wear', 2), s('wear_for wear_when', 6), s('wx_name wx_clue', 4)],
         [s('wear_for wear_when', 4), s('wear_yn', 4), s('wx_yn need_yn', 4)]]],
       ['Day and night', 'In the day the sun shines and it is light. At night it is dark, and we see the moon and the stars.', 'ds_night', [
         [s('dn_sky dn_which', 5), s('dn_yn', 4), s('dn_which', 2)],
-        [s('dn_sky dn_which', 4), s('dn_do', 3), s('dn_yn', 4)],
+        [s('dn_sky dn_which', 4), s('dn_do ord_day', 3), s('dn_yn', 4)],
         [s('dn_do', 4), s('dn_yn', 4), s('dn_sky', 3)],
         [s('dn_do dn_sky', 5), s('dn_which dn_yn', 3), s('wear_for wx_name', 4)],
-        [s('dn_do dn_yn', 6), s('dn_sky dn_which', 3), s('wear_when wx_clue', 3)]]],
+        [s('dn_do ord_day', 3), s('dn_yn dn_sky', 5), s('wear_when wx_clue sort_wear', 4)]]],
       ['My five senses', 'We see with our eyes, hear with our ears, smell with our nose, taste with our mouth, and touch with our hands.', 'd_rainbow', [
         [s('sense_part', 5), s('sense_thing', 5)],
-        [s('sense_part', 5), s('sense_thing', 6)],
+        [s('sense_part', 5), s('sense_thing', 5), s('sort_sense', 2)],
         [s('sense_use', 6), s('sense_thing', 4)],
-        [s('sense_part sense_use', 6), s('dn_do dn_sky', 4)],
+        [s('sort_sense', 2), s('sense_part sense_use', 6), s('dn_do dn_sky ord_day', 4)],
         [s('sense_thing sense_use', 4), s('sense_part', 4), s('dn_yn wear_for', 4)]]],
       ['Caring for our world', 'We take care of our world. Litter goes in the trash can, and we turn off the water when we are done.', 'ds_clean', [
         [s('nm_care care_which', 5), s('care_do', 3), s('nm_care', 3)],
@@ -300,9 +518,82 @@
         [s('care_yn', 4), s('care_do nm_care', 4), s('liv_find plant_need dn_do', 4)]]],
       ['Big review', "You know so much about our world! Let's play a little of everything.", 'ic_world', [
         [s('rv_group', 6), s('rv_pair', 5)],
-        [s('rv_group', 4), s('rv_pair', 4), s('rv_odd', 4)],
+        [s('rv_group', 4), s('rv_pair', 4), s('ord_size', 2)],
         [s('rv_odd', 6), s('liv_yn farm_yn fly_yn', 3), s('pair_yn home_yn', 3)],
         [s('rv_pair rv_odd', 4), s('wear_for dn_do sense_part', 4), s('plant_need care_do wx_clue', 4)],
-        [s('rv_group rv_odd rv_pair', 6), s('baby_of who_lives sense_use', 3), s('care_yn need_yn wear_yn', 3)]]],
+        [s('rv_group rv_odd rv_pair', 5), s('ord_size sort_liv', 2), s('care_yn need_yn wear_yn', 3)]]],
+      /* ---------- weeks 13 to 24 ---------- */
+      ['Food from plants and animals', 'Some food comes from plants, like apples, carrots and peas. Some food comes from animals, like eggs from hens and milk from cows.', 'm_apple', [
+        [s('food_plant', 5), s('food_who', 3), s('food_animal', 3)],
+        [s('food_plant food_animal', 5), s('sort_food', 2), s('food_who', 4)],
+        [s('sort_food', 2), s('food_yn', 6), s('food_who', 3)],
+        [s('food_plant food_animal', 4), s('sort_food', 2), s('grow_into plant_find', 4)],
+        [s('food_yn food_who', 5), s('sort_food', 2), s('baby_of mom_of farm_find', 4)]]],
+      ['Growing up', 'Animals grow and change. A chick hatches from an egg and grows into a hen. A caterpillar becomes a butterfly.', 'm_caterpillar', [
+        [s('nm_cycle', 4), s('cyc_next', 4), s('ord_cycle', 2)],
+        [s('cyc_next', 4), s('cyc_from', 4), s('ord_cycle', 2)],
+        [s('ord_cycle', 2), s('cyc_from', 4), s('nm_cycle cyc_next', 5)],
+        [s('ord_cycle', 2), s('cyc_next cyc_from', 6), s('food_who food_plant', 4)],
+        [s('ord_cycle ord_plant', 2), s('cyc_next cyc_from nm_cycle', 6), s('sort_food baby_of', 3)]]],
+      ['Fur, feathers and scales', 'Animals are covered in different ways. Dogs and cats have fur. Birds have feathers. Fish and snakes have scales.', 'm_bird', [
+        [s('cov_find', 6), s('cov_yn', 5)],
+        [s('cov_find', 5), s('sort_cov', 2), s('cov_yn', 4)],
+        [s('cov_odd', 5), s('sort_cov', 2), s('cov_yn', 4)],
+        [s('sort_cov', 2), s('cov_find cov_odd', 6), s('cyc_next cyc_from', 4)],
+        [s('cov_yn cov_find', 6), s('sort_cov', 2), s('ord_cycle food_who', 3)]]],
+      ['What is it made of?', 'Things are made of different stuff. This chair is made of wood. A spoon is made of metal. A jar is made of glass. A sock is made of cloth.', 'w_chair', [
+        [s('mat_find', 6), s('mat_yn', 5)],
+        [s('mat_find', 5), s('sort_mat', 2), s('mat_yn', 4)],
+        [s('sort_mat', 2), s('mat_yn', 5), s('mat_find', 4)],
+        [s('sort_mat', 2), s('mat_find mat_yn', 6), s('cov_find cov_odd', 4)],
+        [s('mat_yn mat_find', 6), s('sort_mat', 2), s('sort_cov cov_yn', 3)]]],
+      ['Float or sink', 'Put things in water. A boat, a leaf and a feather float on top. A key and a rock sink to the bottom.', 'w_boat', [
+        [s('fl_find', 5), s('fl_yn', 6)],
+        [s('fl_find sk_find', 5), s('sort_float', 2), s('fl_yn', 4)],
+        [s('sort_float', 2), s('sk_find', 5), s('fl_yn', 4)],
+        [s('sort_float', 2), s('fl_find sk_find', 6), s('mat_find mat_yn', 4)],
+        [s('fl_yn sk_find', 6), s('sort_float', 2), s('sort_mat cov_find', 3)]]],
+      ['Light', 'Light helps us see. Light comes from the sun, a lamp, a candle and a flashlight. When it is dark, we turn on a light.', 'w_sun', [
+        [s('lt_find', 4), s('lt_yn', 6)],
+        [s('lt_find', 4), s('sort_light', 2), s('lt_yn', 4)],
+        [s('lt_dark', 3), s('sort_light', 2), s('lt_yn', 5)],
+        [s('sort_light', 2), s('lt_find lt_dark', 6), s('fl_find sk_find', 4)],
+        [s('lt_yn lt_dark', 6), s('sort_light', 2), s('sort_float fl_yn', 3)]]],
+      ['The four seasons', 'There are four seasons. In spring, flowers bloom. In summer, it is hot. In fall, leaves change color and fall. In winter, it is cold.', 'm_leaf', [
+        [s('sea_name', 4), s('sea_clue', 4), s('sea_wear', 3)],
+        [s('sea_name', 4), s('ord_sea', 2), s('sea_clue', 4)],
+        [s('sea_wear', 4), s('ord_sea', 2), s('sea_clue', 4)],
+        [s('ord_sea', 2), s('sea_name sea_wear', 6), s('lt_find lt_yn', 4)],
+        [s('sea_clue sea_wear', 6), s('ord_sea', 2), s('wear_for sort_wear', 3)]]],
+      ['People who help us', 'Many people help us. A doctor helps sick people get well. A firefighter puts out fires. A farmer grows food. A police officer keeps us safe.', 'h_doctor', [
+        [s('nm_job', 4), s('job_who', 4), s('job_tool', 3)],
+        [s('job_who', 4), s('sort_job', 2), s('job_tool', 4)],
+        [s('sort_job', 2), s('job_tool', 4), s('nm_job job_who', 4)],
+        [s('sort_job', 2), s('job_who job_tool', 6), s('sea_clue sea_name', 4)],
+        [s('job_tool nm_job', 6), s('sort_job', 2), s('farm_find food_who', 4)]]],
+      ['Ways to travel', 'We can travel in many ways. Cars, buses and trains go on land. Boats and ships go on the water. Airplanes and helicopters fly in the sky.', 'w_boat', [
+        [s('nm_go', 4), s('go_find', 4), s('go_yn', 4)],
+        [s('go_find', 4), s('sort_go', 2), s('go_yn', 4)],
+        [s('sort_go', 2), s('go_yn', 4), s('nm_go go_find', 4)],
+        [s('sort_go', 2), s('go_find go_yn', 6), s('job_tool job_who', 4)],
+        [s('go_yn go_find nm_go', 6), s('sort_go', 2), s('sort_job fl_find', 3)]]],
+      ['Reuse and recycle', 'Old paper, bottles and cans can be made into new things. We can use a box or a jar again. We turn off the light to save energy.', 'd_bottle', [
+        [s('rec_paper', 3), s('rec_yn', 7)],
+        [s('rec_paper', 3), s('sort_rec', 2), s('rec_yn', 5)],
+        [s('sort_rec', 2), s('rec_yn', 5), s('rec_paper', 3)],
+        [s('sort_rec', 2), s('rec_paper rec_yn', 6), s('care_yn care_do', 4)],
+        [s('rec_yn', 5), s('sort_rec', 2), s('go_find go_yn lt_find', 4)]]],
+      ['Hot and cold', 'The sun, a candle and a kettle are hot. Ice, snow and ice cream are cold. Ice and snow melt when it is warm.', 'd_icecream', [
+        [s('hot_find cold_find', 6), s('hot_yn', 5)],
+        [s('sort_hot', 2), s('hot_yn', 5), s('cold_find hot_find', 4)],
+        [s('melt_find', 3), s('sort_hot', 2), s('hot_yn', 5)],
+        [s('sort_hot', 2), s('melt_find cold_find', 6), s('sea_clue sea_wear', 4)],
+        [s('hot_yn melt_find', 6), s('sort_hot', 2), s('rec_yn sort_rec', 3)]]],
+      ['Big review: our world', "You have discovered so much! Let's play a little of everything again.", 'ic_world', [
+        [s('rv2_pair', 6), s('rv2_odd', 5)],
+        [s('rv2_pair', 4), s('rv2_odd', 4), s('rv2_sort', 2)],
+        [s('rv2_sort', 2), s('food_yn cov_yn fl_yn', 4), s('go_yn hot_yn lt_yn', 4)],
+        [s('rv2_odd rv2_pair', 4), s('ord_cycle ord_sea', 2), s('job_who mat_find sea_clue', 4)],
+        [s('rv2_sort rv2_odd rv2_pair', 6), s('cyc_next food_who melt_find', 3), s('rec_yn sk_find go_find', 3)]]],
     ] };
 })(window.LG = window.LG || {});

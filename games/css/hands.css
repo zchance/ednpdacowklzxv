@@ -80,3 +80,16 @@
   .hx-frames.f5 { --hc: min(15vw, 20vh, 150px); }
   .hx-frames.f20 { --hc: min(15vw, 9.5vh, 120px); }
 }
+
+/* Placed tokens are sized from the bin's own space (container units), so up to six fit in two rows: a fixed 12vmin token
+   left room for one row only, and a 4th token wrapped out of sight under overflow: hidden. */
+.hx-in { container-type: size; }
+.hx-bin .hx-put { width: min(12vmin, calc((100cqw - 2vmin) / 3), 92cqh); }
+.hx-in:has(> .hx-put:nth-child(4)) > .hx-put { width: min(12vmin, calc((100cqw - 2vmin) / 3), calc((100cqh - 1vmin) / 2)); }
+/* 7 to 12 tokens (a place-value bin can hold 9): three rows of four, so none is cut off */
+.hx-in:has(> .hx-put:nth-child(7)) > .hx-put { width: min(12vmin, calc((100cqw - 3vmin) / 4), calc((100cqh - 2vmin) / 3)); padding: .2vmin; }
+/* three bins in a row: a smaller label picture and word so a long label (hundreds) stays on one line beside its picture */
+.hx-bin .hx-lab { gap: 1vmin; }
+/* label pictures may carry an inline fill size (the safe tick), so this size must win */
+.hx-bin .hx-lab > svg, .hx-bin .hx-lab > .aq-img { width: auto !important; height: min(8vmin, 10vh) !important; flex: none !important; }
+.hx-bin .hx-word { font-size: max(18px, 3.6vmin); }

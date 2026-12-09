@@ -14,8 +14,8 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 
 /* 1. every week of every trail has a guide with all four fields, of a sensible length */
 const ids = Object.keys(TR).filter(k => !TR[k].soon);
-assert.deepStrictEqual(ids, ['ls', 'mt', 'words', 'world', 'feel', 'art', 'safe'], 'the seven trails');
-same(Object.keys(G).sort(), ids.slice().sort(), 'a guide for the seven trails and nothing else');
+assert.deepStrictEqual(ids, ['ls', 'mt', 'mt2', 'words', 'world', 'feel', 'art', 'safe'], 'the eight trails');
+same(Object.keys(G).sort(), ids.slice().sort(), 'a guide for the eight trails and nothing else');
 const COUNTRY = new RegExp(['sing', 'apore'].join(''), 'i');   // never named (see tools/t-nn.js)
 assert.ok(!COUNTRY.test(src), 'no country named in guide.js');
 const UK = /\b(colou?r(?=u)|colour\w*|practis\w*|favourite\w*|cosy|centimetre\w*|metres?|pyjamas|grey|mum|mummy|nappy|rubbish|biscuits?|jumper|trousers|maths)\b/i;   // US spelling and words, like the recorded lines
@@ -45,7 +45,7 @@ for (const id of ids) {
     assert.strictEqual(T.guideOf(id, n), w, where + ': the trail finds the guide');
   });
 }
-assert.strictEqual(weeks, 24 + 36 + 5 * 12, '120 weeks in all: 24, 36 and five trails of 12');
+assert.strictEqual(weeks, 24 + 36 + 36 + 5 * 24, '216 weeks in all: 24, 36, 36 and five trails of 24');
 /* the math trails go from things, to pictures (ten frames, number bonds, bar models, number lines, drawings), to numbers:
    the first thing to do is always with real things, never a picture or a written sum */
 const PICTURE = /^(Draw|Write|On a (paper )?number line|Say )/;
@@ -77,14 +77,14 @@ assert.ok(!/data-act="(?!tr-reset)/.test(html.split('<div class="tr-guide">')[1]
 /* a player who has passed some weeks: the guide moves on with the first week not passed yet (a week under way is still the current one) */
 const P = T.prog(p); P.ls[1] = 3; P.ls[2] = 2; P.mt[1] = 2; for (let i = 1; i <= 6; i++) P.feel[i] = 3; P.days.words[1] = [3, 2, 0, 0, 0]; P.safe[1] = 1;
 html = T.parentCard(p);
-const want = { ls: 3, mt: 2, words: 1, world: 1, feel: 7, art: 1, safe: 1 };
+const want = { ls: 3, mt: 2, mt2: 1, words: 1, world: 1, feel: 7, art: 1, safe: 1 };
 for (const id of ids) { const n = want[id], now = thisWeek(html, id); assert.strictEqual(T.nextStep(p, id), n);
   assert.ok(now.includes(`<small>week ${n}: ${esc(TR[id].steps[n - 1][0])}</small>`), `${id}: now at week ${n}`); has(now, G[id][n], `${id} week ${n}`);
   if (n > 1) assert.ok(!now.includes(esc(G[id][1].idea)), id + ': week 1 is no longer this week');
   assert.ok(html.includes(`<summary>Week ${n}: ${esc(TR[id].steps[n - 1][0])} (this week)</summary>`), id + ': the list marks this week'); }
 /* a finished trail: the last week stays in view and is marked */
-for (let i = 1; i <= 12; i++) P.art[i] = 3;
-assert.ok(thisWeek(T.parentCard(p), 'art').includes(`week 12: ${esc(TR.art.steps[11][0])} (trail finished)`), 'a finished trail says so');
+for (let i = 1; i <= TR.art.steps.length; i++) P.art[i] = 3;
+assert.ok(thisWeek(T.parentCard(p), 'art').includes(`week ${TR.art.steps.length}: ${esc(TR.art.steps[TR.art.steps.length - 1][0])} (trail finished)`), 'a finished trail says so');
 /* a player saved before the map existed (no p.trail at all) */
 const old = S.addProfile({ nick: 'U', avatar: 'dog', level: 'K' }); delete old.trail; has(thisWeek(T.parentCard(old), 'mt'), G.mt[1], 'old player, mt week 1');
 

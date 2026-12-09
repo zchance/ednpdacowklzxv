@@ -1,7 +1,7 @@
 /* Math Trail: the second math trail of Ollie's Adventure Map (js/trail.js). 1st grade, 36 weeks in four lands of nine.
    It stands on its own like Little Steps (js/map/ls.js): one game (amm) with one skill per idea, every question made here from
-   the template in js/map/math.js (a stage above 2 to 4 answer cards, or the cards alone) and never a round of another game.
-   Every answer is a tap on a card: nothing is dragged, set or typed. Things to count are painted pictures (img/map/m_<name>.webp);
+   the template in js/map/math.js (a stage above 2 to 4 answer cards, or the cards alone) or from the hands-on forms of js/aq.js
+   (counters put into ten frames, cards put in order, things sorted into two bins), and never a round of another game. Things to count are painted pictures (img/map/m_<name>.webp);
    the models are drawn so they are exact: ten frames, number lines, number bonds, bar models, tens rods and ones cubes, clocks,
    coins, rulers, cube trains, picture graphs, cut and joined shapes.
    Numbers: to 20 for adding and subtracting, to 100 for tens and ones, counting by tens and comparing; time to the hour and half hour.
@@ -10,7 +10,11 @@
    tools/new-clips/amm.json: mt.json is the list of the game Make Ten). The lesson lines are recorded (new_tr_mt_1 to 36, from "title! text"), so titles and texts must not change. */
 (function (LG) {
   const Q = LG.mq, D = Q.D, S = Q.say, V = LG.mathArt, { num, name, fact, fresh, near, numCards, range, R } = Q;
-  const NEW = { quarters: 'quarters', coins_clue: 'Start with the biggest coin and count on.', right_q: 'Is this right?' };
+  const NEW = { quarters: 'quarters', coins_clue: 'Start with the biggest coin and count on.', right_q: 'Is this right?',
+    /* the hands-on forms: building on frames, putting in order, sorting into two bins */
+    add_part: 'Put in the missing part.', short_first: 'Put them in order, shortest first.', short_long: 'From the shortest to the longest!',
+    early_first: 'Put the clocks in order, earliest first.', more_than: 'More than', less_than: 'Less than', is_less: 'is less than',
+    ten_more: 'Ten cents or more', ten_less: 'Less than ten cents', coin_look: 'Look at the number on each coin.' };
   const L = k => ({ k: 'new_am_mt_' + k, t: NEW[k] });
   /* lines Little Steps lists for recording: the same words are not recorded twice */
   const LSN = LG.kit.games.aml.newLines, LS = k => ({ k: 'new_am_ls_' + k, t: LSN[k] });
@@ -205,6 +209,30 @@
   const WORTH = (() => { const out = {}; for (let q = 0; q <= 2; q++) for (let d = 0; d <= 5; d++) for (let n = 0; n <= 6; n++) for (const p of [0, 5]) { const k = q + d + n + p, v = 25 * q + 10 * d + 5 * n + p;
     if (k >= 1 && k <= 6 && v <= 55) (out[v] = out[v] || []).push([].concat(Array(q).fill('quarter'), Array(d).fill('dime'), Array(n).fill('nickel'), Array(p).fill('penny'))); } return out; })();
 
+  /* ----- hands-on forms (js/aq.js): counters go into ten frames, cards go into their places, things go into two bins. Nothing is tapped as an answer:
+     it is built, put in order or sorted, and checked as it is done. A question that was asked lately (its key is in c.recent) is made again. ----- */
+  const A = LG.aq, again = (c, f) => { const r = c.recent || []; let best, at = 1e9; for (let i = 0; i < 30 && at >= 0; i++) { const it = f(), k = r.lastIndexOf(it.key); if (k < at) { best = it; at = k; } } return best; };   // the one asked longest ago, best of all one not asked lately
+  const SHOW = R('mt_show', 'Show');
+  /* "Show 7.": fill an empty frame (two frames for 11 to 20) */
+  const buildN = (id, lo, hi, frame, clue, why) => c => { const n = fresh(c, range(lo, hi), id + ':');
+    return A.build(c, Object.assign({ key: id, n, frame, ask: [SHOW, num(n)], cap: `Show ${n}.`, clue, desc: `Fill the frame to show ${n}.`, m: { n } }, why ? why(n) : {})); };
+  /* "Show 9 + 4.": a counters are in the frame already, she puts in k more (on two frames, through ten) */
+  const buildSum = (id, pairs, frame, clue) => c => { const [n, a] = fresh(c, pairs(c).map(([x, y]) => (x + y) + 'h' + x), id + ':').split('h').map(Number), k = n - a;
+    return A.build(c, { key: id, n, have: a, frame, ask: [SHOW, num(a), S.PLUS, num(k)], cap: `Show ${a} + ${k}.`, clue, why: sumSays(a, false, k, n), whyCap: sumText(a, false, k, n) + '.', desc: `${a} are in the frame: put in ${k} more.`, m: { a, k, n } }); };
+  /* a number bond on frames: the whole and one part are said, the part is in the frame, she puts in the missing part */
+  const buildBond = (id, lo, hi) => c => { const k = fresh(c, range(lo, c.easy ? Math.min(hi, lo + 4) : hi).flatMap(w => range(Math.max(1, w - 10), Math.min(10, w - 1)).map(a => w + 'h' + a)), id + ':'), [w, a] = k.split('h').map(Number);
+    return A.build(c, Object.assign({ key: id, n: w, have: a, frame: w > 10 ? 20 : 10, ask: [P.WHOLE, num(w), P.ONEPART, num(a), L('add_part')], cap: `The whole is ${w}. One part is ${a}. Put in the missing part.`, clue: P.CLUE_PART, desc: `Make ${w} from ${a}.`, m: { w, a, b: w - a } }, andMake(a, w - a, w))); };
+  /* three or four cards in order, first to last. items(c, k) -> { items, why, whyCap, m } */
+  const ordQ = (id, ask, clue, items) => c => again(c, () => { const k = c.easy ? 3 : 4, o = items(c, k);
+    return A.order(c, Object.assign({ key: id, n: k, ask, clue, desc: `Put ${k} cards in order: ${ask.t}` }, o)); });
+  const numsUp = (c, k, lo, hi) => c.shuffle(range(lo, hi)).slice(0, k).sort((x, y) => x - y);
+  /* two bins. groups: [[bin id, word, label html, name lines, says lines, [[token id, html, label, says]...]], two of them] (a token's says: said when it goes in the wrong bin) */
+  const sortOf = (c, key, ask, clue, groups, m) => A.sort(c, { key, n: groups.reduce((s, g) => s + g[5].length, 0), ask, clue, why: LS('sorted'), m, desc: `Sort into two bins: ${groups.map(g => g[1]).join(' and ')}.`,
+    groups: Object.fromEntries(groups.map(([id, word, html, nm, sy, toks]) => [id, { word, html, name: nm, says: sy, items: toks.map(([tid, th, lab, sy]) => Object.assign({ id: tid, html: th, label: lab }, sy ? { says: sy } : {})) }])) });
+  const split = c => { const n = c.easy ? 4 : 6, a = c.pick(range(Math.max(1, n - 4), Math.min(4, n - 1))); return [a, n - a]; };
+  /* shapes with 3, 4, 5 or 6 sides, in their looks, colors and turns */
+  const BYSIDES = { 3: ['triangle'], 4: ['square', 'rectangle'], 5: ['pentagon'], 6: ['hexagon'] };
+
   const SK = [
     /* --- Number Meadow --- */
     { id: 'tf', label: 'How many in a ten frame', make: c => { const n = fresh(c, range(c.easy ? 2 : 4, c.easy ? 7 : 10), 'tf:');
@@ -327,13 +355,10 @@
       return Q.ask(c, Object.assign({ key: 'tfshow:' + n, m: { n }, cls: 'mq-low', stage: D.num(n), ask: [S.SHOWS, num(n)], cap: `Which one shows ${n}?`, clue: LS('row_clue'),
         cards: near(c, n, 1, 10, n34(c)).map(v => ({ id: 'g' + v, v, label: v, ok: v === n, html: D.frame(v), says: says(v) })) }, thatIs(n))); } },
     { id: 'near10', label: 'Before, after and between, to 10', make: nearQ('near10', 1, 10) },
-    { id: 'tfright', label: 'Is it right: how many in a ten frame', make: countRight('tfright', { keys: c => range(c.easy ? 2 : 4, c.easy ? 7 : 10), lo: 1, hi: 10, draw: (c, n) => D.frame(n, { pic: c.pick(COUNT) }), clue: LS('row_clue') }) },
     { id: 'make10', label: 'How many more make ten', make: c => { const a = fresh(c, range(c.easy ? 5 : 1, 9), 'make10:'), b = 10 - a;
       return Q.ask(c, { key: 'make10:' + a, m: { a, b }, stage: D.frame(a), ask: [num(a), S.Q10], cap: `${a}. How many more make ten?`, clue: S.EMPTY, cards: nc(c, b, 0, 10), why: [num(a), S.AND, num(b), S.MAKE10], whyCap: `${a} and ${b} make ten!` }); } },
     { id: 'cup10', label: 'Bonds to 10: how many are hiding under the cup', make: cupQ('cup10', 4, 10) },
-    { id: 'bondright', label: 'Is it right: a number bond to 10', make: partsRight('bondright', 5, 10) },
     { id: 'addframe', label: 'Adding two colors in a ten frame', make: frameSum('addframe', { pairs: c => pairs(range(1, 9), range(1, c.easy ? 3 : 9), (a, k) => a + k <= 10 && a + k >= (c.easy ? 3 : 5)) }) },
-    { id: 'addright', label: 'Is it right: adding things', make: sumRight('addright', { keys: c => str(pairs(range(1, 8), range(1, c.easy ? 3 : 5), (a, k) => a + k <= 10 && a + k >= (c.easy ? 3 : 5))), draw: (c, a, k) => D.two(c.pick(COUNT), a, k), clue: LS('count_clue') }) },
     { id: 'subframe', label: 'Taking counters away in a ten frame', make: frameSum('subframe', { sub: true, pairs: c => pairs(range(c.easy ? 3 : 5, 10), range(1, c.easy ? 3 : 6), (a, k) => a - k >= 1) }) },
     { id: 'subright', label: 'Is it right: taking things away', make: sumRight('subright', { keys: c => pairs(range(c.easy ? 3 : 5, 10), range(1, c.easy ? 3 : 5), (a, k) => a - k >= 1).map(p => p.join('-')), draw: (c, a, k) => D.group(c.pick(COUNT), a, { x: k }), clue: LS('sub_clue') }) },
     { id: 'ordshape', label: 'First, second, third, last in a line of shapes', make: lineQ('ordshape', true) },
@@ -371,21 +396,17 @@
     /* --- Twenty Woods --- */
     { id: 'teenfind', label: 'Finding a teen number that is said', make: c => { const n = fresh(c, range(11, c.easy ? 15 : 19), 'teenfind:');
       return Q.ask(c, Object.assign({ key: 'teenfind:' + n, m: { n }, ask: [S.FIND, num(n)], cap: `Find the number ${n}.`, cards: bigCards(c, n, [(n - 10) * 10, (n - 10) * 10 + 1, n - 10, n + 1, n - 1].filter(v => v > 1)) }, thatIs(n))); } },
-    { id: 'teenright', label: 'Is it right: a teen number in ten frames', make: countRight('teenright', { keys: c => range(11, c.easy ? 15 : 19), lo: 11, hi: 19, draw: (c, n) => D.tens(n), clue: S.COUNT_ON_10, why: n => ({ why: [P.TENAND, num(n - 10), S.MAKE, num(n)], whyCap: `Ten and ${n - 10} make ${n}.` }) }) },
     { id: 'hide20', label: 'The number that is hiding on the number line', make: c => { const n = fresh(c, range(c.easy ? 2 : 6, c.easy ? 9 : 19), 'hide20:');
       return Q.ask(c, { key: 'hide20:' + n, m: { n }, stage: D.line(c.easy ? 10 : 20, { gap: n }), ask: P.HIDING, clue: LS('order_clue'), cards: nc(c, n, 0, 20), why: [num(n - 1), num(n), num(n + 1)], whyCap: `${n - 1}, ${n}, ${n + 1}.` }); } },
-    { id: 'c20right', label: 'Is it right: counting things to 20', make: countRight('c20right', { keys: c => range(11, c.easy ? 15 : 20), lo: 10, hi: 20, draw: (c, n) => D.group(c.pick(COUNT), n, { cols: 10 }), clue: S.COUNT_ON_10 }) },
     { id: 'add20obj', label: 'Adding two groups of things (to 20)', make: c => { const n = fresh(c, range(11, c.easy ? 15 : 20), 'add20obj:'), a = c.pick(range(Math.max(6, n - 9), Math.min(12, n - 2))), b = n - a;
       return Q.ask(c, Object.assign({ key: 'add20obj:' + n, m: { a, b, n }, stage: D.two(c.pick(COUNT), a, b), ask: S.ALL, cards: nc(c, n, 9, 20), clue: LS('count_clue') }, andMake(a, b, n))); } },
     { id: 'add20right', label: 'Is it right: adding on the number line to 20', make: sumRight('add20right', { keys: c => str(pairs(range(6, 18), range(c.easy ? 1 : 2, c.easy ? 3 : 6), (a, k) => a + k >= 11 && a + k <= 20)), draw: (c, a, k) => D.line(20, { from: a, hops: k }), clue: LS('hops_clue') }) },
     { id: 'maketenshow', label: 'Which ten frames show the sum', make: c => { const k0 = fresh(c, str(pairs([9, 8, 7], range(2, 9), (a, k) => a + k >= 11 && a + k <= (c.easy ? 13 : 16))), 'maketenshow:'), [a, b] = k0.split('+').map(Number), n = a + b;
       return Q.ask(c, { key: 'maketenshow:' + k0, m: { a, b, n }, cls: 'mq-low', stage: D.eq(`${a} + ${b}`), ask: [S.SHOWS, num(a), S.PLUS, num(b)], cap: `Which one shows ${a} + ${b}?`, clue: P.BOTH, why: [P.TENAND, num(n - 10), S.MAKE, num(n)], whyCap: `Ten and ${n - 10} make ${n}.`,
         cards: c.shuffle([[a, b]].concat(c.shuffle([[a, b + 1], [a - 1, b], [a, b - 1]]).slice(0, n34(c) - 1))).map(([x, y]) => ({ id: `g${x}_${y}`, x, y, label: `${x} + ${y}`, ok: x === a && y === b, html: D.tens(x, y, { two: true, stack: true }), says: [num(x), S.PLUS, num(y)] })) }); } },
-    { id: 'maketenright', label: 'Is it right: make a ten to add', make: sumRight('maketenright', { keys: c => str(pairs([9, 8, 7], range(2, 9), (a, k) => a + k >= 11 && a + k <= (c.easy ? 13 : 16))), draw: (c, a, k) => D.tens(a, k, { two: true }), clue: P.STRAT, why: (a, k, n) => ({ why: [P.TENAND, num(n - 10), S.MAKE, num(n)], whyCap: `Ten and ${n - 10} make ${n}.` }) }) },
     { id: 'sub20frame', label: 'Taking counters away in two ten frames', make: frameSum('sub20frame', { sub: true, pairs: c => pairs(range(11, c.easy ? 15 : 20), range(1, c.easy ? 4 : 9), (a, k) => a - k >= 2) }) },
     { id: 'sub20right', label: 'Is it right: taking things away (within 20)', make: sumRight('sub20right', { keys: c => pairs(range(11, c.easy ? 15 : 20), range(1, c.easy ? 4 : 8), (a, k) => a - k >= 2).map(p => p.join('-')), draw: (c, a, k) => D.group(c.pick(COUNT), a, { cols: 10, x: k }), clue: LS('sub_clue') }) },
     { id: 'cup20', label: 'Bonds to 20: how many are hiding under the cup', make: cupQ('cup20', 11, 20) },
-    { id: 'bond20right', label: 'Is it right: a number bond to 20', make: partsRight('bond20right', 11, 20) },
     /* a story in things, and the bar model that shows it */
     { id: 'barshow', label: 'Which bar model shows the story', make: c => { const n = fresh(c, range(c.easy ? 5 : 7, c.easy ? 9 : 12), 'barshow:'), a = c.pick(range(2, n - 2)), b = n - a;
       return Q.ask(c, Object.assign({ key: 'barshow:' + n, m: { a, b, n }, stage: D.two(c.pick(COUNT), a, b), ask: [S.SHOWS, num(a), S.AND, num(b)], cap: `Which one shows ${a} and ${b}?`, clue: LS('count_clue'),
@@ -397,7 +418,6 @@
     { id: 'longer', label: 'Longer and shorter, measured with cubes', make: c => { const k = fresh(c, range(3, 9).map(v => 'l' + v).concat(range(2, 8).map(v => 's' + v)), 'longer:'), long = k[0] === 'l', n = +k.slice(1), o = c.pick(range(2, 9).filter(v => (long ? v < n : v > n) && Math.abs(v - n) <= 3)), th = c.shuffle(THINGS), w = long ? 'longer' : 'shorter';
       return Q.ask(c, { key: 'longer:' + k, m: { n, o, long }, rows: true, ask: [S.WHICH_IS, S.size(w)], cap: `Which one is ${w}?`, clue: P.CUBES_CLUE, why: [S.THIS_IS, S.size(w)], whyCap: `This one is ${w}.`,
         cards: c.shuffle([[n, th[0]], [o, th[1]]]).map(([v, t]) => ({ id: 'l' + v, v, label: `${t}, ${v} cubes long`, ok: v === n, html: D.cubes(t, v, Math.max(n, o)), says: [num(v), P.CUBES] })) }); } },
-    { id: 'cubesright', label: 'Is it right: measuring with cubes', make: measureRight('cubesright') },
     /* sums as answer cards */
     { id: 'sumshow', label: 'Which sum makes the number', make: c => { const n = fresh(c, range(c.easy ? 4 : 6, c.easy ? 10 : 18), 'sumshow:'), vs = near(c, n, 2, 19, n34(c));
       const cards = vs.map(v => { const e = c.pick(exprs(v, !c.easy)); return exprCard(e, v, { id: 'e' + v, ok: v === n, e }); }), e = cards.find(x => x.ok).e;
@@ -426,10 +446,6 @@
     { id: 'tenrows', label: 'Counting things in rows of ten', make: c => { const t = fresh(c, range(2, c.easy ? 5 : 6), 'tenrows:'), n = t * 10;
       return Q.ask(c, Object.assign({ key: 'tenrows:' + t, m: { n }, stage: D.group(c.pick(COUNT), n, { cols: 10 }), ask: LS('hm'), clue: P.BYTENS, cards: bigCards(c, n, [n - 20, n - 10, n + 10, n + 20].filter(v => v >= 10 && v <= 100)) }, thatIs(n))); } },
     { id: 'rodsright', label: 'Is it right: counting rods of ten', make: countRight('rodsright', { keys: c => range(2, c.easy ? 6 : 10).map(t => t * 10), wrongs: n => [n - 10, n + 10].filter(v => v >= 10 && v <= 100), draw: (c, n) => D.blocks(n), clue: P.BYTENS }) },
-    /* two numbers as tens and ones, and a sentence about them: "forty-seven is more than thirty-nine. Is this right?" */
-    { id: 'cmpright', label: 'Is it right: comparing numbers to 100', make: right('cmpright', { keys: c => range(c.easy ? 20 : 12, c.easy ? 79 : 98), make: (c, k) => { const a = +k, t = Math.floor(a / 10), b = c.pick(range(1, 9).filter(x => x !== t)) * 10 + c.rnd(10), T = { more: P.MORETHAN, fewer: P.FEWERTHAN }, n = a > b ? 'more' : 'fewer';
-      const st = D.side([D.blocks(a, { wide: 9, label: true }), D.blocks(b, { wide: 9, label: true })], 40), claim = v => NP(a).concat([T[v]], NP(b)), cap = v => `${a} is ${v} than ${b}.`;
-      return { n, wrongs: [a > b ? 'fewer' : 'more'], stage: () => st, claim, cap, clue: P.CMP_CLUE, why: claim(n), whyCap: cap(n), m: { a, b } }; } }) },
     { id: 'graphall', label: 'Picture graphs: how many in all', make: c => { const n = fresh(c, range(c.easy ? 6 : 8, c.easy ? 10 : 15), 'graphall:'), tri = [];
       for (let x = 1; x <= 6; x++) for (let y = x + 1; y <= 7; y++) { const z = n - x - y; if (z > y && z <= 8) tri.push([x, y, z]); }
       const ns = c.shuffle(c.pick(tri)), rows = c.shuffle(SNACKS).slice(0, 3).map((pic, i) => ({ pic, n: ns[i] }));
@@ -449,7 +465,6 @@
       const M = [v => D.num(v), v => D.blocks(v, { wide: 6 }), v => (v < 20 ? D.tens(v, 0, { stack: true }) : D.chart(Math.floor(v / 10), v % 10))], card = (v, i) => ({ v, model: i, label: `${v}`, html: M[i](v), says: that(v) });
       return oddQ(c, { key: 'modelodd:' + n, m: { n, odd: o }, whyCap: `This one is different. The others show ${n}.`, same: [0, 1, 2].map(i => card(n, i)), odd: card(o, c.rnd(3)) }); } },
     /* --- Clock Tower Town --- */
-    { id: 'hourright', label: 'Is it right: o\'clock', make: clockRight('hourright', { mins: [0], draw: (h, m) => D.clock(h, m), clue: P.SHORT, wrongs: h => [tk(nx(h), 0), tk(pv(h), 0)] }) },
     { id: 'halfany', label: 'Half past: where the long hand points', make: c => { const h = fresh(c, range(1, 12), 'halfany:'), others = [[h, 0]].concat(c.shuffle(range(1, 12).filter(x => x !== h && x !== 6)).slice(0, n34(c) - 2).map(x => [x, 0]));
       return Q.ask(c, { key: 'halfany:' + h, m: { h, m: 30 }, ask: [S.SHOWS, P.HALFPAST], cap: 'Which one shows half past?', clue: P.LONG, why: [P.THIS_CLOCK, halfPast(h)], whyCap: `This clock shows half past ${HW[h]}.`,
         cards: c.shuffle([[h, 30]].concat(others)).map(([hh, mm]) => ({ id: `t${hh}_${mm}`, h: hh, mn: mm, label: dig(hh, mm), ok: mm === 30, html: D.clock(hh, mm), says: [P.THAT_SAYS].concat(timeP(hh, mm)) })) }); } },
@@ -473,8 +488,6 @@
     /* two coins: the one that is worth more is not always the bigger one */
     { id: 'coinmore', label: 'Which coin is worth more', make: c => { const names = Object.keys(COINS), k = fresh(c, names.flatMap((a, i) => names.slice(i + 1).map(b => a + '_' + b)), 'coinmore:'), two = k.split('_'), best = two[1];
       return Q.ask(c, { key: 'coinmore:' + k, m: { coins: two }, ask: S.WHICH_MORE, why: MP(COINS[best][0]).concat([S.IS_MORE]), whyCap: `${COINS[best][0]} cents is more.`, cards: c.shuffle(two).map(x => ({ id: x, coin: x, label: x, ok: x === best, html: D.coin(x), says: [COINS[x][2]] })) }); } },
-    { id: 'coinright', label: 'Is it right: what a coin is worth', make: right('coinright', { keys: () => Object.keys(COINS), make: (c, k) => { const n = COINS[k][0], st = D.coin(k);
-      return { n, wrongs: [1, 5, 10, 25].filter(v => v !== n), stage: () => st, claim: v => [S.THAT_IS].concat(MP(v)), cap: v => `That is ${v} cent${v === 1 ? '' : 's'}.`, why: COINS[k][2], m: { coin: k } }; } }) },
     { id: 'pursemore', label: 'Which coins are worth more', make: c => { const all = purses(c).sort((a, b) => a - b), v = fresh(c, all.slice(2), 'pursemore:'), o = c.pick(all.filter(x => x < v).slice(-4));
       return Q.ask(c, { key: 'pursemore:' + v, m: { v, o }, ask: S.WHICH_MORE, clue: L('coins_clue'), why: MP(v).concat([S.IS_MORE]), whyCap: `${v} cents is more.`,
         cards: c.shuffle([v, o]).map(x => ({ id: 'c' + x, v: x, label: x + ' cents', ok: x === v, html: D.coins(purse(c, x), { cols: 3, rows: 2 }), says: [S.THAT_IS].concat(MP(x)) })) }); } },
@@ -495,6 +508,29 @@
     { id: 'coinodd', label: 'Coins: which group is not worth the same', make: c => { const vs = Object.keys(WORTH).map(Number).filter(v => WORTH[v].length >= 3 && v >= 10 && (!c.easy || v <= 30)), v = fresh(c, vs, 'coinodd:'), o = c.pick([v - 5, v + 5].filter(x => WORTH[x]));
       const card = (list, x) => ({ v: x, coins: list, label: x + ' cents', html: D.coins(list, { cols: 3, rows: 2 }), says: [S.THAT_IS].concat(MP(x)) });
       return oddQ(c, { key: 'coinodd:' + v, m: { v, odd: o }, clue: L('coins_clue'), whyCap: `This one is different. The others are ${v} cents.`, same: c.shuffle(WORTH[v]).slice(0, 3).map(l => card(l, v)), odd: card(c.pick(WORTH[o]), o) }); } },
+
+    /* ----- hands-on: build, put in order, sort (the makers are above SK) ----- */
+    { id: 'buildtf', label: 'Showing a number to 10 on a ten frame', make: buildN('buildtf', 1, 10, 10, LS('row_clue')) },
+    { id: 'buildbond', label: 'Number bonds to 10: filling the missing part', make: buildBond('buildbond', 3, 10) },
+    { id: 'buildadd', label: 'Adding within 10 on a ten frame', make: buildSum('buildadd', c => pairs(range(1, 8), range(1, 8), (a, k) => a + k <= (c.easy ? 7 : 10) && a + k >= 3), 10, LS('count_clue')) },
+    { id: 'buildteen', label: 'Showing a teen number on two ten frames', make: buildN('buildteen', 11, 19, 20, S.COUNT_ON_10, n => ({ why: [P.TENAND, num(n - 10), S.MAKE, num(n)], whyCap: `Ten and ${n - 10} make ${n}.` })) },
+    { id: 'ord20', label: 'Putting numbers to 20 in order', make: ordQ('ord20', LS('order_q'), LS('order_clue'), (c, k) => { const vs = numsUp(c, k, 0, 20); return { items: vs.map(v => ({ num: v })), why: vs.map(num), whyCap: vs.join(', ') + '.', m: { vs } }; }) },
+    { id: 'buildmaketen', label: 'Make a ten, then some more, on two ten frames', make: buildSum('buildmaketen', c => pairs(range(c.easy ? 8 : 6, 9), range(2, 9), (a, k) => a >= k && a + k > 10 && a + k <= 18), 20, P.STRAT) },
+    { id: 'buildbond20', label: 'Number bonds to 20: filling the missing part', make: buildBond('buildbond20', 11, 20) },
+    { id: 'ordlen', label: 'Putting lengths in order, shortest first', make: ordQ('ordlen', L('short_first'), P.CUBES_CLUE, (c, k) => { const vs = numsUp(c, k, 2, 8), th = c.pick(THINGS);
+      return { items: vs.map(v => ({ id: th + v, html: D.cubes(th, v, 8), label: `${th}, ${v} cubes long`, says: [num(v), P.CUBES] })), why: L('short_long'), m: { vs, thing: th } }; }) },
+    { id: 'sortsides', label: 'Sorting shapes by how many sides', make: c => again(c, () => { const [x, y] = c.shuffle([3, 4, 5, 6]).slice(0, 2), sp = split(c);
+      const toks = (n, k) => c.shuffle(BYSIDES[n].flatMap(s => COLS.map(col => [s, col]))).slice(0, k).map(([s, col]) => [s + '_' + col, look(c, s, col), col + ' ' + s]);
+      return sortOf(c, 'sortsides', LS('sort_q'), S.HM_SIDES, [x, y].map((n, i) => ['s' + n, n + ' sides', '', [num(n), S.SIDES], [num(n), S.SIDES], toks(n, sp[i])]), { sides: [x, y] }); }) },
+    { id: 'ordnum100', label: 'Putting numbers to 100 in order', make: ordQ('ordnum100', LS('order_q'), P.CMP_CLUE, (c, k) => { const vs = numsUp(c, k, 10, 99); return { items: vs.map(v => ({ num: v })), why: vs.flatMap(NP), whyCap: vs.join(', ') + '.', m: { vs } }; }) },
+    { id: 'sortcmp', label: 'Sorting numbers: more than or less than a number', make: c => again(c, () => { const x = c.pick(range(3, 8)) * 10 + (c.easy ? 0 : c.pick([0, 5])), [nm, nl] = split(c);
+      const up = c.shuffle(range(x + 1, Math.min(99, x + 30))).slice(0, nm), down = c.shuffle(range(Math.max(10, x - 30), x - 1)).slice(0, nl), tok = v => ['n' + v, D.num(v), String(v), NP(v).concat(v > x ? [P.MORETHAN] : [L('is_less')], NP(x))];
+      return sortOf(c, 'sortcmp', LS('sort_q'), P.CMP_CLUE, [['more', `More than ${x}`, '', [L('more_than')].concat(NP(x)), null, up.map(tok)], ['less', `Less than ${x}`, '', [L('less_than')].concat(NP(x)), null, down.map(tok)]], { x }); }) },
+    { id: 'ordtime', label: 'Putting times on the hour in order through the morning', make: ordQ('ordtime', L('early_first'), P.EARLIER_C, (c, k) => { const hs = numsUp(c, k, 6, 11);
+      return { items: hs.map(h => ({ id: 't' + h, html: D.clock(h, 0), label: dig(h, 0), says: [P.THIS_CLOCK, hr(h)] })), why: hs.map(hr), whyCap: hs.map(h => timeT(h, 0)).join(', ') + '.', m: { hs } }; }) },
+    { id: 'sortcoin', label: 'Sorting coins: ten cents or more, or less', make: c => again(c, () => { const n = c.easy ? 4 : 6, big = c.pick(range(Math.max(1, n - 4), Math.min(4, n - 1)));
+      const coins = (kinds, k) => range(1, k).map(() => c.pick(kinds)).map((kd, i) => [kd + i, D.coin(kd), kd, [COINS[kd][2]]]);
+      return sortOf(c, 'sortcoin', LS('sort_q'), L('coin_look'), [['ten', '10¢ or more', '', L('ten_more'), null, coins(['dime', 'quarter'], big)], ['less', 'Less than 10¢', '', L('ten_less'), null, coins(['penny', 'nickel'], n - big)]]); }) },
   ];
   Q.game({ id: 'amm', how: S.HOW, level: 'K', skills: SK, newLines: NEW });
 
@@ -509,10 +545,12 @@
        day 3 A new way           the third form (and a fifth one), mixed with the first two
        day 4 Mix it up           all of this week's forms, then two rounds from earlier weeks
        day 5 Show what you know  this week's forms again, then a round from earlier weeks
+     A sixth form (week 6) takes the fourth one's place on day 2. The hands-on forms (build, put in order, sort) are never a first or second form:
+     they come from day 2 on, where the idea is practised.
      A review week (9, 18, 27, 36) also brings the skills of its land back from day 1 (LAND below). */
   const KIND = {};
-  [['c', 'tf tfright addobj addright subobj subright ord ordright moreobj moreright story need c20 c20right add20obj sub20obj sub20right tenobj cubes cubeshow longer cubesright tenrows patpic coinfind coinval coinmore coinright coinsum pay pursemore payright coinodd buy2'],
-    ['a', 'more10 near10 add10 sub10 eqright10 more20 near20 hide20 add20 add20right bridge sub20 teenfind sumshow cmpsum sumodd missing missline misseq bytens cmp100 find100 after100 patnum']].forEach(([k, ids]) => ids.split(' ').forEach(id => { KIND[id] = k; }));
+  [['c', 'tf addobj subobj subright ord ordright moreobj moreright story need c20 add20obj sub20obj sub20right tenobj cubes cubeshow longer tenrows patpic coinfind coinval coinmore coinsum pay pursemore payright coinodd buy2 ordlen sortcoin'],
+    ['a', 'more10 near10 add10 sub10 eqright10 more20 near20 hide20 add20 add20right bridge sub20 teenfind sumshow cmpsum sumodd missing missline misseq bytens cmp100 find100 after100 patnum ord20 ordnum100 sortcmp']].forEach(([k, ids]) => ids.split(' ').forEach(id => { KIND[id] = k; }));
   const kindOf = skills => (skills.some(s => KIND[s] === 'a') ? 'a' : skills.every(s => KIND[s] === 'c') ? 'c' : 'p');
   /* a skill with only a few different questions is never asked more often in a round than it has questions */
   const FEW = { coinfind: 4, coinval: 4, tenrows: 4 };
@@ -520,31 +558,31 @@
   const day = (...stops) => stops.slice().sort((x, y) => 'cpa'.indexOf(x[4]) - 'cpa'.indexOf(y[4]));
   /* the forms of each week, easiest first */
   const W = [
-    ['tf', 'more10', 'tfshow', 'near10', 'tfright'], ['bondw', 'bondp', 'make10', 'cup10', 'bondright'], ['addobj', 'add10', 'addframe', 'addright'], ['subobj', 'sub10', 'subframe', 'subright'],
-    ['ord', 'ordshape', 'ordright'], ['kinds', 'attr', 'sidesn', 'sameshape', 'shapeodd'], ['pat', 'patpic', 'patnum'], ['moreobj', 'more20', 'moreframe', 'moreright'], ['story', 'need', 'eqright10'],
-    ['teen', 'teenshow', 'teenfind', 'teenright'], ['c20', 'near20', 'hide20', 'c20right'], ['add20obj', 'add20', 'add20right'], ['maketen', 'bridge', 'maketenshow', 'maketenright'],
-    ['sub20obj', 'sub20', 'sub20frame', 'sub20right'], ['tenobj', 'bond20', 'cup20', 'bond20right'], ['barw', 'barp', 'barshow', 'barright'], ['cubes', 'cubeshow', 'longer', 'cubesright'], ['sumshow', 'cmpsum', 'sumodd'],
-    ['family', 'famright', 'famodd'], ['missing', 'missline', 'misseq'], ['blocks', 'showblocks', 'find100', 'blocksright'], ['rods', 'bytens', 'tenrows', 'rodsright'], ['cmpblocks', 'cmp100', 'cmpright'],
+    ['tf', 'more10', 'tfshow', 'near10', 'buildtf'], ['bondw', 'bondp', 'make10', 'cup10', 'buildbond'], ['addobj', 'add10', 'addframe', 'buildadd'], ['subobj', 'sub10', 'subframe', 'subright'],
+    ['ord', 'ordshape', 'ordright'], ['kinds', 'attr', 'sidesn', 'sameshape', 'shapeodd', 'sortsides'], ['pat', 'patpic', 'patnum'], ['moreobj', 'more20', 'moreframe', 'moreright'], ['story', 'need', 'eqright10'],
+    ['teen', 'teenshow', 'teenfind', 'buildteen'], ['c20', 'near20', 'hide20', 'ord20'], ['add20obj', 'add20', 'add20right'], ['maketen', 'bridge', 'maketenshow', 'buildmaketen'],
+    ['sub20obj', 'sub20', 'sub20frame', 'sub20right'], ['tenobj', 'bond20', 'cup20', 'buildbond20'], ['barw', 'barp', 'barshow', 'barright'], ['cubes', 'cubeshow', 'longer', 'ordlen'], ['sumshow', 'cmpsum', 'sumodd'],
+    ['family', 'famright', 'famodd'], ['missing', 'missline', 'misseq'], ['blocks', 'showblocks', 'find100', 'blocksright'], ['rods', 'bytens', 'tenrows', 'rodsright'], ['cmpblocks', 'cmp100', 'ordnum100', 'sortcmp'],
     ['graphcount', 'graphmost', 'graphall', 'graphright'], ['compose', 'composesame', 'composespy'], ['halves', 'shade', 'equal'], ['after100', 'tenschart', 'modelodd'],
-    ['oclock', 'readhour', 'hourright'], ['half', 'halfany', 'halfright'], ['match', 'digsay', 'digright'], ['set', 'later', 'setright'], ['ruler', 'rulershow', 'rulerright'],
-    ['coinfind', 'coinval', 'coinmore', 'coinright'], ['coinsum', 'pay', 'pursemore', 'payright'], ['barmore', 'barmoreshow', 'barmoreright'], ['buy2', 'needbar', 'coinodd'],
+    ['oclock', 'readhour', 'ordtime'], ['half', 'halfany', 'halfright'], ['match', 'digsay', 'digright'], ['set', 'later', 'setright'], ['ruler', 'rulershow', 'rulerright'],
+    ['coinfind', 'coinval', 'coinmore', 'sortcoin'], ['coinsum', 'pay', 'pursemore', 'payright'], ['barmore', 'barmoreshow', 'barmoreright'], ['buy2', 'needbar', 'coinodd'],
   ];
   /* what a review week brings back from its land (the lesson line says what) */
   const LAND = { 9: ['bondp', 'add10', 'sub10', 'bondw', 'addframe', 'subframe'], 18: ['add20', 'barw', 'cubes', 'sub20', 'barp', 'cubeshow'], 27: ['family', 'cmp100', 'graphcount', 'blocks', 'graphmost', 'missing'],
     36: ['pay', 'half', 'barmore', 'add20', 'set', 'barw', 'sub20', 'blocks', 'coinsum'] };
   /* earlier weeks to keep alive (spiral review): the two weeks before, and weeks further back */
   const back = (n, k, i) => (n - k >= 1 ? W[n - k - 1][i % W[n - k - 1].length] : null);
-  const days = n => { const [a, b, c3, d, e] = W[n - 1], land = LAND[n], own = W[n - 1];
+  const days = n => { const [a, b, c3, d, e, f] = W[n - 1], land = LAND[n], own = W[n - 1];
     const r1 = n > 1 ? [back(n, 1, 0), back(n, 1, 2), back(n, 2, 0)] : [a, b, c3], r2 = n > 3 ? [back(n, 3, 1), back(n, 6, 0), back(n, 10, 1)] : [d || a, e || b, c3], r3 = n > 1 ? [back(n, 1, 1), back(n, 4, 0), back(n, 8, 2)] : own;
     if (land) return [
       day(st([a], 5), st([b], 4), st(land.slice(0, 3), 5)), day(st([a, b], 5), st(land.slice(0, 3), 5), st(land.slice(3, 6), 4)), day(st([c3], 5), st([a, b], 4), st(land.slice(0, 6), 5)),
       day(st(own, 5), st(land.slice(0, 3), 5), st(land.length > 6 ? land.slice(6) : land.slice(3, 6), 4)), day(st(own, 5), st(land.slice(0, 3), 5), st(land.slice(3, 6), 4))];
     return [
       day(st([a], 5), st([b], 5), st([a, b], 4)),
-      day(st([a], 5), st([b], 5), st(d ? [d] : [a, b], 4)),
+      day(st([a], 5), st([b], 5), st(f ? [f] : d ? [d] : [a, b], 4)),
       day(st([c3], 5), st(e ? [e] : [a, c3], 4), st([b, c3, d], 5)),
       day(st(own, 5), st(r1, 5), st(r2, 4)),
-      day(st([a, b], 5), st([c3, d, e], 5), st(r3, 4))]; };
+      day(st([a, b], 5), st([c3, d, e, f], 5), st(r3, 4))]; };
   const step = (title, text, pic) => [title, text, pic];
   LG.mapTrails = LG.mapTrails || {};
   LG.mapTrails.mt = { id: 'mt', name: 'Math Trail', sub: 'Math: 1st grade', icon: 'ic_mt', col: '#b79bff', pos: [36, 20], per: 9, math: true, game: 'amm',

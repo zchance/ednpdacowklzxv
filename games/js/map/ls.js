@@ -1,6 +1,7 @@
 /* Little Steps: the first math trail of Ollie's Adventure Map (js/trail.js). Beginner and Kindergarten, 24 weeks in four lands.
    It stands on its own: one game (aml) with one skill per idea, every question made here from the template in js/map/math.js
-   (a stage above 2 to 4 answer cards) and never a round of another game. Things to count are painted pictures
+   (a stage above 2 to 4 answer cards) or from the hands-on forms of js/aq.js (counters put into a frame, cards put in order, things sorted
+   into two bins), and never a round of another game. Things to count are painted pictures
    (img/map/m_<name>.webp); ten frames, number lines, number bonds, shapes and the box are drawn so they are exact.
    Each week is five days (see "the weeks" below); each day goes objects -> pictures -> numbers. Spoken lines reuse the recorded clips wherever the exact words exist;
    the new ones are in NEW (keys new_am_ls_<k>, listed in tools/new-clips/ls.json by tools/map-clips.js).
@@ -15,6 +16,11 @@
     odd_clue: 'Three are the same. One is different.', odd_why: 'This one is different.', pat_clue: 'Say the pattern out loud. Which part repeats?',
     bond_clue: 'Count on with your fingers.', hops_clue: 'Start at the dot. Count the hops.', sub_clue: 'Count the ones that are not crossed out.',
     sides_q: 'sides?', corners_q: 'corners?', which_ball: 'Which ball is', on: 'on the box', def_on: 'On means it sits on top.',
+    /* the hands-on forms: building on a frame, putting in order, sorting into two bins */
+    order_q: 'Put them in order, smallest first.', size_clue: 'Find the smallest one first.', small_big: 'From the smallest to the biggest!',
+    grow_q: 'It grows by one each time. Put them in order.', grow_why: 'One more each time!',
+    sort_q: 'Put each one where it belongs.', sorted: 'Every one is in the right place!', color_clue: 'Look at the color of each one.',
+    is_big: 'That one is big.', is_small: 'That one is small.',
   };
   const L = k => ({ k: 'new_am_ls_' + k, t: NEW[k] });
 
@@ -76,9 +82,6 @@
     const len = u.length > 2 ? u.length * 2 - 1 + c.rnd(3) : 4 + c.rnd(2), seq = Array.from({ length: len }, (_, i) => u[i % u.length]), n = u[len % u.length];
     return { n, wrongs: [...new Set(u.split(''))].filter(l => l !== n), m: { unit: u }, cls: 'mq-low', stage: v => D.ringed(seq.concat([v]).map(dr), len, 6), claim: () => [S.FITS], cap: () => S.FITS.t, clue: L('pat_clue'),
       why: v => (v === n ? S.FITS : L('pat_clue')) }; } });
-  /* a number bond with all three numbers: "three and two make five! Is this right?" */
-  const bondRight = (id, t) => right(id, { keys: () => range(1, t - 1), make: (c, k) => { const a = +k, n = t - a, M = t === 5 ? S.MAKE5 : S.MAKE10;
-    return { n, wrongs: pm(n, 0, t), m: { t, a }, stage: v => D.bond(t, a, v), claim: v => [num(a), S.AND, num(v), M], cap: v => `${a} and ${v} make ${t}.`, clue: L('bond_clue'), why: [num(a), S.AND, num(n), M], whyCap: `${a} and ${n} make ${t}.` }; } });
   /* t dots: a of them can be seen, the rest hide under the cup */
   const cup = (id, t) => c => { const a = fresh(c, range(1, t - 1), id + ':'), b = t - a;
     return Q.ask(c, { key: id + ':' + a, m: { t, a, n: b }, stage: D.cup(a), ask: [num(t), HIDE.LEAD, HIDE.Q], cap: `${t} dots. Some are hiding under the cup. How many are hiding?`, clue: HIDE.SEE,
@@ -102,6 +105,50 @@
   const BIGW = { '': 'bigger', b: 'taller', l: 'longer' }, SMALLW = { '': 'smaller', b: 'shorter', l: 'shorter' };
   const RELS = ['above', 'below', 'nextto', 'inside', 'on'], NOT = { above: ['on'], on: ['above'] };   // a ball on the box is also above it: never both
   const rel = w => (w === 'on' ? L('on') : S.where(w)), relDef = w => (w === 'on' ? L('def_on') : S.whereDef(w));
+
+  /* ----- hands-on forms (js/aq.js): counters go into a frame, cards go into their places, things go into two bins. Nothing is tapped as an answer:
+     it is built, put in order or sorted, and checked as it is done. A question that was asked lately (its key is in c.recent) is made again. ----- */
+  const A = LG.aq, again = (c, f) => { const r = c.recent || []; let best, at = 1e9; for (let i = 0; i < 30 && at >= 0; i++) { const it = f(), k = r.lastIndexOf(it.key); if (k < at) { best = it; at = k; } } return best; };   // the one asked longest ago, best of all one not asked lately
+  const SHOW = Q.R('mt_show', 'Show'), NEED = Q.R('snk_need', 'I need'), HAVE = Q.R('snk_have', 'I have');
+  const CW = { red: Q.R('new_spy_red', 'red'), blue: Q.R('new_spy_blue', 'blue'), green: Q.R('new_spy_green', 'green'), yellow: Q.R('new_spy_yellow', 'yellow') };   // the colors that have a recorded name
+  /* "Show 7.": fill an empty frame of 5, 10 or 20 boxes */
+  const buildN = (id, lo, hi, frame, clue) => c => { const n = fresh(c, range(lo, hi), id + ':');
+    return A.build(c, { key: id, n, frame, ask: [SHOW, num(n)], cap: `Show ${n}.`, clue, desc: `Fill the frame to show ${n}.`, m: { n } }); };
+  /* "3. How many more make five?": a frame of t with a already in it; she puts in the rest */
+  const buildPart = (id, t) => c => { const a = +fresh(c, range(1, t - 1).map(x => t + 'h' + x), id + ':').split('h')[1], b = t - a, M = t === 5 ? S.MAKE5 : S.MAKE10;
+    return A.build(c, { key: id, n: t, have: a, frame: t, ask: [num(a), t === 5 ? S.Q5 : S.Q10], cap: `${a} and how many more make ${t}?`, clue: S.EMPTY, why: [num(a), S.AND, num(b), M], whyCap: `${a} and ${b} make ${t}.`, desc: `${a} are in the frame: put in more to make ${t}.`, m: { t, a, b } }); };
+  /* "I need 8. I have 5.": painted things already in the frame, she adds on to the number she needs */
+  const buildOn = c => { const k = fresh(c, range(c.easy ? 3 : 4, c.easy ? 6 : 10).flatMap(m => range(Math.max(1, m - 4), m - 1).map(a => m + 'h' + a)), 'buildon:'), [m, a] = k.split('h').map(Number);
+    return A.build(c, { key: 'buildon', n: m, have: a, frame: 10, pic: c.pick(COUNT), ask: [NEED, num(m), HAVE, num(a)], cap: `I need ${m}. I have ${a}.`, clue: L('count_clue'), why: [num(a), S.AND, num(m - a), S.MAKE, num(m)], whyCap: `${a} and ${m - a} make ${m}.`, desc: `${a} are there: add on to make ${m}.`, m: { n: m, a } }); };
+  /* three or four numbers from lo to hi, smallest first */
+  const ordNum = (id, lo, hi) => c => again(c, () => { const k = c.easy ? 3 : 4, vs = c.shuffle(range(lo, hi)).slice(0, k).sort((x, y) => x - y);
+    return A.order(c, { key: id, n: k, items: vs.map(v => ({ num: v })), ask: L('order_q'), clue: L('order_clue'), why: vs.map(num), whyCap: vs.join(', ') + '.', desc: `Put ${vs.join(', ')} in order.`, m: { vs } }); });
+  /* the same painted thing at three or four sizes, smallest first (they stand on the floor, so the heights can be seen) */
+  const ordSize = c => again(c, () => { const ks = c.easy ? [0.4, 0.68, 1] : [0.34, 0.54, 0.76, 1], pic = c.pick(COUNT);
+    return A.order(c, { key: 'ordsize', n: ks.length, items: ks.map((s, i) => ({ id: pic + '_' + i, html: D.sized(pic, s, 'b'), label: 'a ' + pic.slice(2), says: L('size_clue') })), ask: L('order_q'), clue: L('size_clue'), why: L('small_big'), desc: 'Put the same thing in order of size.', m: { pic, ks } }); });
+  /* a growing pattern: towers of cubes, one more each time */
+  const TOWER = { red: '#ff5a5f', blue: '#4d96ff', green: '#3fc46a', yellow: '#ffc93d' };
+  const tower = (k, max, col) => D.svg(range(1, k).map(i => `<rect class="mq-cube" x="6" y="${(max - i) * 40 + 4}" width="40" height="40" rx="5" fill="${TOWER[col]}" stroke="#3b2f63" stroke-width="3"/>`).join(''), 52, max * 40 + 8);
+  const patGrow = c => again(c, () => { const n = c.easy ? 3 : 4, s = 1 + c.rnd(4), col = c.pick(Object.keys(TOWER)), ks = range(s, s + n - 1), max = s + n - 1;
+    return A.order(c, { key: 'patgrow', n, items: ks.map(k => ({ id: col[0] + k, html: tower(k, max, col), label: k + ' cubes', says: [S.THAT_IS, num(k)] })), ask: L('grow_q'), clue: L('count_clue'), why: L('grow_why'), desc: `Towers of ${ks.join(', ')} cubes in order.`, m: { ks } }); });
+  /* two bins: tokens are drawn shapes. groups: [[bin id, word, label html, name line, says lines, [[token id, html, label]...]], two of them] */
+  const sortOf = (c, key, ask, clue, groups) => A.sort(c, { key, n: groups.reduce((s, g) => s + g[5].length, 0), ask, clue, why: L('sorted'), desc: `Sort into two bins: ${groups.map(g => g[1]).join(' and ')}.`,
+    groups: Object.fromEntries(groups.map(([id, word, html, nm, says, toks]) => [id, { word, html, name: nm, says, items: toks.map(([tid, th, lab]) => ({ id: tid, html: th, label: lab })) }])) });
+  const split = c => { const n = c.easy ? 4 : 6, a = c.pick(range(Math.max(1, n - 4), Math.min(4, n - 1))); return [a, n - a]; };
+  const dot = col => D.svg(`<circle cx="50" cy="50" r="36" fill="${D.COLORS[col]}" stroke="#3b2f63" stroke-width="4"/>`, 100, 100);
+  /* by color: shapes of two colors, each a different shape (so only the color tells them apart) */
+  const sortColor = c => again(c, () => { const [x, y] = c.shuffle(Object.keys(CW)).slice(0, 2), [nx, ny] = split(c);
+    const toks = (col, k) => c.shuffle(SH5).slice(0, k).map(s => [col + '_' + s, D.shape(s, col, { scale: c.pick([0.72, 0.95]) }), col + ' ' + s]);
+    return sortOf(c, 'sortcolor', L('sort_q'), L('color_clue'), [[x, cap1(x), dot(x), CW[x], [S.THIS_IS, CW[x]], toks(x, nx)], [y, cap1(y), dot(y), CW[y], [S.THIS_IS, CW[y]], toks(y, ny)]]); });
+  /* by shape: two shapes (never a square with a rectangle), each in other colors, sizes and turns */
+  const sortShape = c => again(c, () => { const [x, y] = c.shuffle(SH5).filter((s, i, l) => !(CLOSE[l[0]] || []).includes(s)).slice(0, 2), [nx, ny] = split(c);
+    const toks = (s, k) => c.shuffle(COLS).slice(0, k).map(col => [s + '_' + col, D.shape(s, col, { scale: c.pick([0.62, 0.8, 1]), rot: TURN[s] ? c.pick([0].concat(TURN[s])) : 0 }), col + ' ' + s]);
+    return sortOf(c, 'sortshape', L('sort_q'), S.NONDEF, [x, y].map((s, i) => [s, cap1(s) + 's', D.shape(s, '#ece8ff'), name(s), [fact(s)], toks(s, i ? ny : nx)])); });
+  /* by size: big and small shapes of every shape and color */
+  const sortSize = c => again(c, () => { const [nb, ns] = split(c), all = c.shuffle(SH5.flatMap(s => COLS.map(col => [s, col]))).slice(0, nb + ns);
+    const toks = (big, list) => list.map(([s, col]) => [(big ? 'big_' : 'small_') + s + '_' + col, D.shape(s, col, { scale: big ? 1 : 0.5 }), (big ? 'big ' : 'small ') + col + ' ' + s]);
+    const ring = k => D.svg(`<circle cx="50" cy="50" r="${40 * k}" fill="none" stroke="#3b2f63" stroke-width="4" stroke-dasharray="8 6"/>`, 100, 100);
+    return sortOf(c, 'sortsize', L('sort_q'), null, [['big', 'Big', ring(1), null, [L('is_big')], toks(true, all.slice(0, nb))], ['small', 'Small', ring(0.5), null, [L('is_small')], toks(false, all.slice(nb))]]); });
 
   const SK = [
     { id: 'c5', label: 'Counting things to 5', make: cnt('c5', 1, 5, { easy: 4, k: 3, draw: (c, n) => D.group(c.pick(COUNT), n), clue: L('count_clue') }) },
@@ -185,11 +232,7 @@
         cards: c.shuffle([w].concat(others)).map(x => ({ id: 'w_' + x, rel: x, label: rel(x).t, ok: x === w, html: D.box(x, c.rnd(2)), says: [S.THIS_IS, rel(x)] })) }); } },
 
     /* ----- more forms of the same ideas, for the weeks: another model (dots, frames, tiles, the number line, painted things), "Is this right?", odd one out ----- */
-    { id: 'c5right', label: 'Is it right: counting things to 5', make: cRight('c5right', 1, 5, 3, (c, n) => D.group(c.pick(COUNT), n), L('count_clue')) },
-    { id: 'f10right', label: 'Is it right: a ten frame', make: cRight('f10right', 1, 10, 6, (c, n) => D.frame(n), L('row_clue')) },
     { id: 'f20right', label: 'Is it right: two ten frames', make: cRight('f20right', 11, 20, 15, (c, n) => D.frames2(n), S.COUNT_ON_10) },
-    { id: 'numright', label: 'Is it right: the name of a number', make: right('numright', { keys: c => range(c.easy ? 1 : 0, c.easy ? 5 : 10), make: (c, k) => { const n = +k;
-      return Object.assign({ n, wrongs: range(0, 10).filter(v => v !== n && Math.abs(v - n) <= 3), cls: 'mq-low', stage: () => D.num(n), claim: that, cap: thatCap }, thatIs(n)); } }) },
     { id: 'showdice', label: 'A number and how many dots', make: show('showdice', 6, 6, (pic, v) => D.dots(v), S.COUNT_DOTS) },
     /* a group of things with a number tile beside it: only "Is this right?" is said, so the tile has to be read */
     { id: 'tagright', label: 'Is it right: the number tile of a group', make: right('tagright', { keys: c => range(2, c.easy ? 5 : 10), make: (c, k) => { const n = +k, pic = c.pick(COUNT);
@@ -214,10 +257,6 @@
       const three = /est$/.test(w), ks = c.shuffle(three ? [1, 0.7, 0.44] : [1, 0.56]), okK = /^bigg/.test(w) ? 1 : Math.min(...ks), col = c.pick(COLS), W = S.size(w);
       return Q.ask(c, { key: 'sizeshape:' + k, m: { word: w, shape: s }, ask: [S.WHICH_IS, W], cap: `Which one is ${W.t}?`, why: [S.THIS_IS, W], whyCap: `This one is ${W.t}.`,
         cards: ks.map((x, i) => ({ id: 's' + i, v: x, label: 'shape ' + (i + 1), ok: x === okK, html: D.shape(s, col, { scale: x }), says: three ? [] : [S.THIS_IS, S.size(x === 1 ? 'bigger' : 'smaller')] })) }); } },
-    /* the same thing big and small, a ring around one of them: "This one is bigger. Is this right?" */
-    { id: 'sizeright', label: 'Is it right: bigger and smaller', make: right('sizeright', { keys: () => ['bigger0', 'bigger1', 'smaller0', 'smaller1'], make: (c, k) => { const w = k.slice(0, -1), bigAt = +k.slice(-1), pic = c.pick(COUNT), n = w === 'bigger' ? bigAt : 1 - bigAt, W = S.size(w);
-      const is = v => S.size(v === bigAt ? 'bigger' : 'smaller');
-      return { n, wrongs: [1 - n], m: { word: w }, stage: v => D.ringed([0, 1].map(i => D.sized(pic, i === bigAt ? 1 : 0.55, 'b')), v, 44), claim: () => [S.THIS_IS, W], cap: () => `This one is ${W.t}.`, why: v => [S.THIS_IS, is(v)], whyCap: v => `This one is ${is(v).t}.` }; } }) },
     { id: 'biggerpic', label: 'Which number is more, with ten frames', make: c => { const n = fresh(c, range(c.easy ? 3 : 2, 10), 'biggerpic:'), lo = c.pick(c.easy ? range(1, n - 2) : range(Math.max(1, n - 3), n - 1));
       return Q.ask(c, { key: 'biggerpic:' + n, m: { n, lo }, rows: true, ask: S.WHICH_MORE, clue: L('row_clue'), why: [num(n), S.IS_MORE], whyCap: `${n} is more.`,
         cards: c.shuffle([n, lo]).map(v => ({ id: 'n' + v, v, label: v, ok: v === n, html: D.side([D.tiles([v]), D.frame(v)], 30), says: [S.THAT_IS, num(v)] })) }); } },
@@ -229,23 +268,14 @@
       const made = range(1, k - 1).map((_, i) => ({ v: n, html: lay(n, i) })).concat([{ v: o, html: lay(o, c.rnd(2) ? 0 : 9) }]);
       return Q.ask(c, { key: 'numodd:' + n, m: { n, odd: o }, ask: S.BELONG, clue: S.COUNT_DOTS, why: L('odd_why'),
         cards: c.shuffle(made).map((x, i) => ({ id: 'o' + i, v: x.v, label: 'card ' + (i + 1), ok: x.v === o, html: x.html, says: [S.THAT_IS, num(x.v)] })) }); } },
-    /* four shapes in a row, three alike and one different (by color, shape or size), a ring around one: "This one is different. Is this right?" */
-    { id: 'oddright', label: 'Is it right: the odd one out', make: right('oddright', { keys: c => (c.easy ? ['color', 'shape'] : ['color', 'shape', 'size']).flatMap(by => [0, 1, 2, 3].map(i => by + i)), make: (c, k) => { const by = k.slice(0, -1), n = +k.slice(-1), cols = c.shuffle(COLS), sh = c.shuffle(FLAT);
-      const other = (CLOSE[sh[0]] || []).includes(sh[1]) ? sh[2] : sh[1], a = D.shape(sh[0], cols[0], by === 'size' ? { scale: 0.55 } : null), b = by === 'color' ? D.shape(sh[0], cols[1]) : D.shape(by === 'shape' ? other : sh[0], cols[0]);
-      return { n, wrongs: [0, 1, 2, 3].filter(i => i !== n), m: { by }, cls: 'mq-low', stage: v => D.ringed([0, 1, 2, 3].map(i => (i === n ? b : a)), v, 24), claim: () => [L('odd_why')], cap: () => NEW.odd_why, clue: L('odd_clue'), why: v => (v === n ? L('odd_why') : L('odd_clue')) }; } }) },
     { id: 'gapline', label: 'The missing number on the number line', make: c => { const n = fresh(c, range(1, c.easy ? 5 : 9), 'gapline:');
       return Q.ask(c, { key: 'gapline:' + n, m: { n }, stage: D.line(10, { gap: n }), ask: [S.BETWEEN, num(n - 1), S.AND, num(n + 1)], cap: `What comes between ${n - 1} and ${n + 1}?`,
         cards: numCards(c, n, 0, 10, n34(c)), clue: L('order_clue'), why: [num(n - 1), num(n), num(n + 1)], whyCap: `${n - 1}, ${n}, ${n + 1}.` }); } },
-    { id: 'orderright', label: 'Is it right: three numbers in order', make: right('orderright', { keys: c => range(0, c.easy ? 4 : 8), make: (c, k) => { const a = +k, n = a + 2;
-      return { n, wrongs: [n + 1, n + 2], m: { a }, cls: 'mq-low', stage: v => D.tiles([a, a + 1, v]), claim: v => [num(a), num(a + 1), num(v)], cap: v => `${a}, ${a + 1}, ${v}.`, clue: L('order_clue'), why: [num(a), num(a + 1), num(n)], whyCap: `${a}, ${a + 1}, ${n}.` }; } }) },
     { id: 'patpic', label: 'AB patterns of things: what comes next', make: pat('patpic', ['AB'], 2, 3, true) },
     { id: 'patright', label: 'Is it right: what comes next in an AB pattern', make: patRight('patright', ['AB']) },
     { id: 'patpic3', label: 'ABC, AAB and ABB patterns of things: what comes next', make: pat('patpic3', ['ABC', 'AAB', 'ABB'], 3, 4, true) },
-    { id: 'patright3', label: 'Is it right: what comes next in a longer pattern', make: patRight('patright3', ['ABC', 'AAB', 'ABB']) },
     { id: 'cup5', label: 'Parts of 5: how many are hiding under the cup', make: cup('cup5', 5) },
-    { id: 'bond5right', label: 'Is it right: parts of 5', make: bondRight('bond5right', 5) },
     { id: 'cup10', label: 'Parts of 10: how many are hiding under the cup', make: cup('cup10', 10) },
-    { id: 'bond10right', label: 'Is it right: parts of 10', make: bondRight('bond10right', 10) },
     { id: 'addframe', label: 'Putting together on a ten frame', make: c => { const n = fresh(c, range(c.easy ? 2 : 3, c.easy ? 6 : 10), 'addframe:'), a = 1 + c.rnd(n - 1), b = n - a;
       return Q.ask(c, { key: 'addframe:' + n, m: { a, b, n }, stage: D.frame(a, { b }), ask: S.ALL, cards: numCards(c, n, 1, 12, n34(c)), clue: S.COUNT_DOTS, why: [num(a), S.AND, num(b), S.MAKE, num(n)], whyCap: `${a} and ${b} make ${n}.` }); } },
     { id: 'subframe', label: 'Taking away on a ten frame', make: c => { const t = fresh(c, range(c.easy ? 2 : 3, c.easy ? 6 : 10), 'subframe:'), k = 1 + c.rnd(Math.min(t - 1, 5)), n = t - k;
@@ -255,8 +285,6 @@
       return { n, wrongs: pm(n, 1, 11), m: { a, b }, stage: v => D.col(D.eq(`${a} + ${b} = ${v}`), pic), claim: says, cap: v => `${a} + ${b} = ${v}.`, clue: L('count_clue'), why: says(n), whyCap: `${a} + ${b} = ${n}.` }; } }) },
     { id: 'subright', label: 'Is it right: taking some away', make: right('subright', { keys: c => range(c.easy ? 2 : 3, c.easy ? 6 : 10), make: (c, k0) => { const t = +k0, k = 1 + c.rnd(Math.min(t - 1, 5)), n = t - k, pic = D.group(c.pick(COUNT), t, { x: k }), says = v => [num(t), S.MINUS, num(k), S.EQ, num(v)];
       return { n, wrongs: pm(n, 0, 10), m: { t, k }, stage: v => D.col(D.eq(`${t} − ${k} = ${v}`), pic), claim: says, cap: v => `${t} − ${k} = ${v}.`, clue: L('sub_clue'), why: says(n), whyCap: `${t} − ${k} = ${n}.` }; } }) },
-    { id: 'shaperight', label: 'Is it right: the name of a shape', make: right('shaperight', { keys: () => FLAT, make: (c, s) => { const col = c.pick(COLS);
-      return { n: s, wrongs: FLAT.filter(x => x !== s && !(CLOSE[s] || []).includes(x)), cls: 'mq-low', stage: () => D.shape(s, col), claim: v => [name(v)], cap: v => cap1(v) + '.', why: fact(s) }; } }) },
     /* shapes that all differ in color and size: all but one are the same shape */
     { id: 'shapeodd', label: 'Odd one out: shapes', make: c => { const s = fresh(c, FLAT, 'shapeodd:'), k = n34(c), cols = c.shuffle(COLS), o = c.pick(SH5.filter(x => x !== s && !(CLOSE[s] || []).includes(x))), sc = c.shuffle([1, 0.8, 0.62]);
       return Q.ask(c, { key: 'shapeodd:' + s, m: { shape: s, odd: o }, ask: S.BELONG, clue: S.NONDEF, why: L('odd_why'),
@@ -279,6 +307,22 @@
         cards: c.shuffle([w].concat(others)).map(x => ({ id: 'w_' + x, rel: x, label: S.where(x).t, ok: x === w, html: D.boxpic(pic, x, c.rnd(2)), says: [S.THIS_IS, S.where(x)] })) }); } },
     { id: 'whereright', label: 'Is it right: where the ball is', make: right('whereright', { keys: c => (c.easy ? ['above', 'below', 'inside', 'nextto'] : RELS), make: (c, w) => { const st = D.box(w, c.rnd(2));
       return { n: w, wrongs: RELS.filter(x => x !== w && !(NOT[w] || []).includes(x)), stage: () => st, claim: v => [S.THIS_IS, rel(v)], cap: v => `This one is ${rel(v).t}.`, clue: v => relDef(v), why: [S.THIS_IS, rel(w)], whyCap: `This one is ${rel(w).t}.` }; } }) },
+
+    /* ----- hands-on: build, put in order, sort (the makers are above SK) ----- */
+    { id: 'build5', label: 'Showing a number to 5 on a five frame', make: buildN('build5', 1, 5, 5, L('count_clue')) },
+    { id: 'build10', label: 'Showing a number to 10 on a ten frame', make: buildN('build10', 1, 10, 10, L('row_clue')) },
+    { id: 'build20', label: 'Showing 11 to 20 on two ten frames', make: buildN('build20', 11, 20, 20, S.COUNT_ON_10) },
+    { id: 'buildon', label: 'Adding on to make a number (I have, I need)', make: buildOn },
+    { id: 'buildpart5', label: 'Filling the missing part of 5', make: buildPart('buildpart5', 5) },
+    { id: 'buildpart10', label: 'Filling the missing part of 10', make: buildPart('buildpart10', 10) },
+    { id: 'ordnum5', label: 'Putting numbers to 5 in order', make: ordNum('ordnum5', 1, 5) },
+    { id: 'ordnum10', label: 'Putting numbers to 10 in order', make: ordNum('ordnum10', 0, 10) },
+    { id: 'ordnum20', label: 'Putting numbers to 20 in order', make: ordNum('ordnum20', 5, 20) },
+    { id: 'ordsize', label: 'Putting things in order of size, small to big', make: ordSize },
+    { id: 'patgrow', label: 'A growing pattern: putting towers in order', make: patGrow },
+    { id: 'sortcolor', label: 'Sorting by color', make: sortColor },
+    { id: 'sortshape', label: 'Sorting by shape', make: sortShape },
+    { id: 'sortsize', label: 'Sorting big and small', make: sortSize },
   ];
   Q.game({ id: 'aml', how: S.HOW, level: 'K', skills: SK, newLines: NEW });
 
@@ -290,13 +334,14 @@
      brings earlier weeks back on days 4 and 5:
        day 1 Learn it            the first two forms, in their easiest form (js/trail.js plays day 1 as "easy")
        day 2 Practise            the same two forms (and a fourth one when the week has it), with the full range of numbers
-       day 3 A new way           the third form, mixed with the first two
+       day 3 A new way           the third form (and a fifth one), mixed with the first two
        day 4 Mix it up           all of this week's forms, then two rounds from earlier weeks
        day 5 Show what you know  this week's forms again, then a round from earlier weeks (a little longer)
+     The hands-on forms (build, put in order, sort) are never a first or second form: they come from day 2 on, where the idea is practised.
      The last week is the big review: its own forms ("Is this right?" for sums and for numbers to 20) and a bit of every land each day (BIG). */
   const KIND = {};
-  [['c', 'c5 c10 c20 show5 more5 same size add sub flat solid parts5 parts10 where c5right tagright moreright spread sameright sizeright patpic patpic3 addright subright solidsame solidright wherepic whereright'],
-    ['a', 'between20 find words bigger next between addline subline numright wordright biggerright gapline orderright']].forEach(([k, ids]) => ids.split(' ').forEach(id => { KIND[id] = k; }));
+  [['c', 'c5 c10 c20 show5 more5 same size add sub flat solid parts5 parts10 where tagright moreright spread sameright patpic patpic3 addright subright solidsame solidright wherepic whereright buildon ordsize'],
+    ['a', 'between20 find words bigger next between addline subline wordright biggerright gapline ordnum5 ordnum10 ordnum20']].forEach(([k, ids]) => ids.split(' ').forEach(id => { KIND[id] = k; }));
   const kindOf = skills => (skills.some(s => KIND[s] === 'a') ? 'a' : skills.every(s => KIND[s] === 'c') ? 'c' : 'p');
   /* a skill with only a few different questions (on day 1, in its easiest form) is never asked more often in a round than it has questions */
   const FEW = { turn: 3, solidsame: 3 };
@@ -304,25 +349,25 @@
   const day = (...stops) => stops.slice().sort((x, y) => 'cpa'.indexOf(x[4]) - 'cpa'.indexOf(y[4]));
   /* the forms of each week, easiest first */
   const W = [
-    ['c5', 'glance', 'c5right'], ['c10', 'frame10', 'f10right'], ['c20', 'frames20', 'between20'], ['show5', 'find', 'numright'], ['show10', 'showdice', 'tagright'], ['words', 'wordpic', 'wordright'],
-    ['more5', 'more10', 'moredice', 'moreright'], ['same', 'spread', 'sameright'], ['size', 'sizeshape', 'sizeright'], ['biggerpic', 'bigger', 'biggerright'], ['odd', 'numodd', 'oddright'], ['next', 'between', 'gapline', 'orderright'],
-    ['pat', 'patpic', 'patright'], ['pat3', 'patpic3', 'patright3'], ['parts5', 'bond5', 'cup5', 'bond5right'], ['parts10', 'bond10', 'cup10', 'bond10right'], ['add', 'addline', 'addframe'], ['sub', 'subline', 'subframe'],
-    ['shape4', 'shaperight', 'shapeodd'], ['sameshape', 'turn', 'spyturn'], ['sides', 'hassides', 'sidesright'], ['flat', 'solid', 'solidsame', 'solidright'], ['where', 'wherepic', 'whereright'], ['addright', 'subright', 'f20right'],
+    ['c5', 'glance', 'build5'], ['c10', 'frame10', 'build10'], ['c20', 'frames20', 'between20', 'build20', 'ordnum20'], ['show5', 'find', 'ordnum5'], ['show10', 'showdice', 'tagright'], ['words', 'wordpic', 'wordright'],
+    ['more5', 'more10', 'moredice', 'moreright'], ['same', 'spread', 'sameright'], ['size', 'sizeshape', 'ordsize', 'sortsize'], ['biggerpic', 'bigger', 'biggerright'], ['odd', 'numodd', 'sortcolor'], ['next', 'between', 'gapline', 'ordnum10'],
+    ['pat', 'patpic', 'patright'], ['pat3', 'patpic3', 'patgrow'], ['parts5', 'bond5', 'cup5', 'buildpart5'], ['parts10', 'bond10', 'cup10', 'buildpart10'], ['add', 'addline', 'addframe', 'buildon'], ['sub', 'subline', 'subframe'],
+    ['shape4', 'shapeodd', 'sortshape'], ['sameshape', 'turn', 'spyturn'], ['sides', 'hassides', 'sidesright'], ['flat', 'solid', 'solidsame', 'solidright'], ['where', 'wherepic', 'whereright'], ['addright', 'subright', 'f20right'],
   ];
   /* the big review: two rounds from the four lands for each day */
   const BIG = [[['c20', 'show10', 'words'], ['more10', 'bigger', 'next']], [['pat3', 'bond10', 'addline'], ['subline', 'sides', 'solid']], [['frames20', 'between', 'same'], ['parts10', 'add', 'sub']],
     [['shape4', 'turn', 'hassides'], ['flat', 'wherepic', 'size']], [['c20', 'bond10', 'sides'], ['addline', 'subline', 'gapline']]];
   /* earlier weeks to keep alive (spiral review): the week before, and weeks further back */
   const back = (n, k, i) => (n - k >= 1 ? W[n - k - 1][i % W[n - k - 1].length] : null);
-  const days = n => { const own = W[n - 1], [a, b, c3, d] = own;
+  const days = n => { const own = W[n - 1], [a, b, c3, d, e] = own;
     if (n === W.length) return BIG.map(([x, y], i) => day(st(i === 0 ? [a, b] : i === 1 ? [c3, a] : own, 4), st(x, 4), st(y, i === 4 ? 4 : 3)));
     const r1 = n > 1 ? [back(n, 1, 0), back(n, 1, 2), back(n, 2, 0)] : [a, b, c3], r2 = n > 3 ? [back(n, 3, 1), back(n, 6, 0), back(n, 10, 1)] : n > 1 ? [back(n, 1, 1), back(n, 2, 1)] : [a, c3], r3 = n > 1 ? [back(n, 1, 1), back(n, 4, 0), back(n, 8, 2), back(n, 2, 2)] : own;
     return [
       day(st([a], 4), st([b], 4), st([a, b], 3)),
       day(st([a], 4), st([b], 4), st(d ? [d] : [a, b], 3)),
-      day(st([c3], 4), st([a, c3], 4), st([b, c3, d], 3)),
+      day(st([c3], 4), st(e ? [e] : [a, c3], 4), st([b, c3, d], 3)),
       day(st(own, 4), st(r1, 4), st(r2, 3)),
-      day(st([a, b], 4), st([c3, d], 4), st(r3, 4))]; };
+      day(st([a, b], 4), st([c3, d, e], 4), st(r3, 4))]; };
   LG.mapTrails = LG.mapTrails || {};
   LG.mapTrails.ls = { id: 'ls', name: 'Little Steps', sub: 'Math: Beginner and Kindergarten', icon: 'ic_ls', col: '#ffb020', pos: [14, 30], per: 6, math: true, game: 'aml',
     lands: [['Counting Corner', '#ffb020'], ['Compare Cove', '#2ec4b6'], ['Pattern Pond', '#4d96ff'], ['Shape Garden', '#3fc46a']],

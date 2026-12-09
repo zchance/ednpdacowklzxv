@@ -43,6 +43,7 @@
     { id: 'amf', name: 'Feelings & Friends', a: '#ff6fa8', b: '#d94c86', play: true, hub: false, map: true },
     { id: 'aml', name: 'Little Steps', a: '#ffb020', b: '#d98f00', play: true, hub: false, map: true },
     { id: 'amm', name: 'Math Trail', a: '#b79bff', b: '#8458e6', play: true, hub: false, map: true },
+    { id: 'amn', name: 'Math Trail 2', a: '#f03e3e', b: '#c92a2a', play: true, hub: false, map: true },
     { id: 'amw', name: 'Words & Letters', a: '#4d96ff', b: '#2f6fd6', play: true, hub: false, map: true },
     { id: 'amd', name: 'Discover the World', a: '#3fc46a', b: '#2a9d52', play: true, hub: false, map: true },
     { id: 'ama', name: 'Art & Music', a: '#ff9f43', b: '#d97a1a', play: true, hub: false, map: true },

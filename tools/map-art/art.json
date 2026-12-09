@@ -1,0 +1,23 @@
+{
+  "_style": "children's picture book illustration, soft watercolor and colored pencil, warm gentle colors, exactly one single object alone, centered, the whole object in view with space around it, plain pure white background, no ground, no shadow, no text, no letters, no numbers, no signature, no watermark",
+  "_size": {
+    "_": [
+      512,
+      512
+    ]
+  },
+  "a_drum": "one toy drum, a round red drum with a white drumhead and zigzag cords on the side, no drumsticks",
+  "a_guitar": "one wooden acoustic guitar",
+  "a_piano": "one small upright piano, front view",
+  "a_trumpet": "one shiny golden trumpet, side view, centered",
+  "a_xylophone": "one colorful toy xylophone with eight rainbow bars on a wooden frame, no mallets",
+  "a_tambourine": "one tambourine",
+  "a_maracas": "one pair of maracas",
+  "a_harmonica": "one harmonica",
+  "a_brush": "one paintbrush with red paint on its tip",
+  "a_crayons": "one open box of colorful wax crayons",
+  "a_scissors": "one pair of child safety scissors with blue handles",
+  "a_palette": "one wooden paint palette with dabs of colorful paint",
+  "a_easel": "one wooden easel holding a blank white canvas",
+  "a_whistle": "one small silver whistle"
+}

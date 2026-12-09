@@ -1,0 +1,41 @@
+{
+  "_style": "children's picture book illustration, soft watercolor and colored pencil, warm gentle colors, exactly one single object alone, centered, the whole object in view with space around it, plain pure white background, no ground, no shadow, no text, no letters, no numbers, no signature, no watermark",
+  "_size": {
+    "_": [
+      512,
+      512
+    ]
+  },
+  "m_apple": "one shiny red apple with a short brown stem and one green leaf",
+  "m_banana": "one yellow banana",
+  "m_strawberry": "one red strawberry with small green leaves on top",
+  "m_orange": "one round orange fruit",
+  "m_cookie": "one round chocolate chip cookie seen from above",
+  "m_cupcake": "one cupcake with pink frosting in a paper case",
+  "m_carrot": "one orange carrot with a green leafy top",
+  "m_duck": "one cute yellow duckling standing, side view",
+  "m_fish": "one cute orange fish, side view",
+  "m_frog": "one cute green frog sitting",
+  "m_butterfly": "one butterfly with open blue and purple wings, seen from above",
+  "m_bird": "one small blue bird standing, side view",
+  "m_bunny": "one cute white bunny sitting",
+  "m_cat": "one cute orange kitten sitting",
+  "m_ball": "one plain red rubber ball",
+  "m_balloon": "one blue balloon with a short string",
+  "m_star": "one yellow five-pointed star",
+  "m_flower": "one pink daisy flower with a short green stem",
+  "m_leaf": "one green leaf",
+  "m_teddy": "one brown teddy bear sitting, front view",
+  "m_block": "one plain blue wooden toy cube block with blank sides",
+  "m_button": "one round red button with four holes, seen from above",
+  "m_shell": "one seashell",
+  "m_acorn": "one brown acorn",
+  "m_cup": "one plain blue cup with a handle",
+  "m_pencil": "one yellow pencil with a pink eraser lying flat, horizontal, side view",
+  "m_tree": "one tall green tree with a brown trunk, the trunk ends cleanly at the bottom, no grass, no soil",
+  "m_caterpillar": "one cute green caterpillar, horizontal, side view",
+  "m_can": "one bright green tin can with a plain white paper band around the middle, a straight-sided cylinder with flat top and bottom, standing upright, no text",
+  "m_box": "one plain closed brown cardboard box shaped like a cube",
+  "m_cone": "one red party hat shaped like a cone, standing upright",
+  "m_trafficcone": "one orange traffic cone, standing upright"
+}

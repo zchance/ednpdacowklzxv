@@ -1,0 +1,54 @@
+/* Adventure Map math questions (js/map/math.js): a stage above 2 to 4 answer cards, or the cards alone.
+   The section has the classes "aq aq-scene mq", so the picture-question rules in aq.css apply too. */
+svg.mq-svg { display: block; width: 100%; height: 100%; min-width: 0; min-height: 0; overflow: visible; pointer-events: none; }
+/* painted things have a white background: on a tinted card (found, glowing) the white takes the card's color */
+.mq-svg image { mix-blend-mode: multiply; }
+.mq-svg .mq-x { opacity: .5; }
+.mq-svg text { user-select: none; }
+
+/* the stage: white, the drawing as big as it can be */
+.game.mq .aq-stage { background: #fff; padding: 1.6vmin 2vmin; }
+.game.mq .aq-stage > svg.mq-svg { flex: 1 1 0; }
+.game.mq .mq-col { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .6vmin; width: 100%; height: 100%; min-height: 0; }
+.game.mq .mq-col > svg.mq-svg { flex: 1 1 0; }
+/* a stage that only holds a numeral, a word or a few number tiles needs less room than the cards */
+.game.mq.mq-low .aq-board { grid-template-rows: minmax(0, .62fr) minmax(0, 1fr); }
+
+/* cards: one row under a stage; the drawing fills the card */
+.game.mq .card.mq-card { padding: 1.4vmin; }
+.game.mq .card .pic > svg.mq-svg { flex: 1 1 0; width: 100%; height: auto; }
+.game.mq.n4 .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: minmax(0, min(62vh, 100%)); }
+.game.mq.mq-staged .cards { grid-template-rows: minmax(0, 1fr); }
+@media (orientation: portrait) {
+  .game.mq.n4 .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); }
+  .game.mq.mq-nostage.n4 .cards { grid-template-rows: repeat(2, minmax(0, min(30vh, 100%))); }
+}
+
+/* rows: the cards sit one under the other and every row starts at the same left edge, so the things line up one to one */
+.game.mq.mq-rows .cards { grid-template-columns: minmax(0, 1fr); gap: 1.6vmin; }
+.game.mq.mq-rows.n2 .cards { grid-template-rows: repeat(2, minmax(0, 26vh)); }
+.game.mq.mq-rows.n3 .cards { grid-template-rows: repeat(3, minmax(0, 22vh)); }
+.game.mq.mq-rows.n4 .cards { grid-template-rows: repeat(4, minmax(0, 1fr)); }
+.game.mq.mq-rows .aq-board { grid-template-rows: minmax(0, 1fr) minmax(0, 3.4fr); }
+.game.mq.mq-rows .card.mq-card { border-radius: 3vmin; padding: 1vmin 2vmin; }
+.game.mq.mq-rows .aq-stage { justify-content: flex-start; padding: 1vmin 2.9vmin; }   /* 2.9 = the card's border (.9) + its padding (2): the stage row starts where the card rows start */
+
+/* numerals, number words and sums */
+.mq-num { font-size: min(54cqw, 64cqh); font-weight: 700; line-height: 1; color: #2f6fd6; pointer-events: none; }
+.mq-word { font-size: min(25cqw, 42cqh); font-weight: 700; line-height: 1.1; color: var(--ink); pointer-events: none; }
+.aq-stage .mq-num { font-size: min(20vmin, 20vh); }
+.aq-stage .mq-word { font-size: min(13vmin, 14vh); }
+.mq-eq { font-size: min(9vmin, 9vh); font-weight: 700; line-height: 1.1; color: var(--ink); white-space: nowrap; }
+/* a sum on an answer card */
+.card .mq-eq.mq-eqc { font-size: min(6.2vmin, 7vh); }
+.card .mq-eq.mq-eqc.mq-eql { font-size: min(4.2vmin, 5vh); }
+
+/* three characters on a card or the stage: 100, 25 cents */
+.mq-num.mq-n3 { font-size: min(36cqw, 60cqh); }
+.aq-stage .mq-num.mq-n3 { font-size: min(17vmin, 18vh); }
+
+/* the clue (hint 2): what was drawn hidden now shows, and pieces that sit apart slide together */
+.mq-svg .mq-pc { transition: transform .7s ease; }
+.game.mq.mq-clue .mq-svg .mq-pc { transform: none !important; }
+.mq-svg .mq-hid { opacity: 0; transition: opacity .4s; }
+.game.mq.mq-clue .mq-svg .mq-hid { opacity: 1; }

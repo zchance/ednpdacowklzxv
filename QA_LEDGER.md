@@ -60,6 +60,14 @@ Nothing has regressed yet.
 - **Rule:** every step of every trail has five days; each day has 2-3 activities and 10-14 questions; each week has at least three different kinds of question of its own; days 4 and 5 mix in earlier weeks.
 - **Check:** the trail tests (`tools/t-map.js`, `tools/t-map-*.js`) fail if a finished trail has a week that breaks this. Before showing a trail, count its questions per week.
 
+### QA-5: Ollie never speaks in the device voice when a recording exists
+
+- **Said by the owner, 2026-12-09:** ""day 1" is speaking in the default computer voice"
+- **Cause found:** the first question started at once and cut the "Day one" clip off before it began; a clip cut off that way fell back to the device voice.
+- **Rule:** a recorded line is only ever heard in the recorded voice. A line cut off by a newer line stays silent. A line that introduces something (a day, a step) finishes before the next thing speaks.
+- **Check:** on screen, start a day and listen: "Day one. Let's go!" in the recorded voice, then the question. In the console there is no "falling back to device TTS" warning. `tools/t-nn.js` fails if the first question starts before the day line ends.
+- status: active
+
 ## Gate log
 
 | Date | Change | QA-1 | QA-2 | QA-3 |
@@ -69,3 +77,4 @@ Nothing has regressed yet.
 | 2026-12-08 | Second check of the 93 pictures after the user rejected eight that had passed; 52 painted again | not touched (`node tools/t-ss.js` exits 0) | pass: owl on the lesson card | QA-3 failed on the first pass (regressed +1), then pass: separate checkers opened all pictures one at a time at full size and failed 23 more than the user's eight, with about a dozen doubtful; 52 were painted again (six or eight tries each, some three rounds) and each replacement was passed by a checker that did not choose it; four scenes were changed because the painter could not draw them (broken toy car to a ripped drawing, surprise party to a butterfly on her nose, dog to a dog behind a fence, police officer on the lesson card to a grown-up holding her hand); three were trimmed or touched up to remove a signature or scribble (`s_bench`, `x_baby`, home map chosen clean); passed with a small doubt and worth the user's eye: `k_hugfriend` and `k_ask` (sad but no tears), `n_stomp` (very red nose), `s_butterfly` (butterfly sits on the bridge of the nose), `u_laugh` (finger points beside her), `x_baby` (legs hidden), `c_hug` (three hair tails); map and a lesson card looked at in the browser; all 15 test files exit 0 |
 | 2026-12-08 | Home map put back to the first painting at the owner's choice | not touched | not touched | QA-3: the plain replacement was dropped; the first map is kept with its odd details by the owner's decision (exception written into the rule); it has no letters or signature; `node tools/t-map.js` exits 0 |
 | 2026-12-09 | Every trail rebuilt as weeks of five days (QA-4); four new trails wired in; Little Steps 24 weeks | not touched (`node tools/t-ss.js` exits 0) | pass: owl on question and end-of-day screens | QA-3: the pictures of the four new trails were chosen on sheets and passed one at a time by a separate checker on 2026-12-08. QA-4 pass: `tools/t-map.js` enforces the week rules for all seven trails (`WEEKS`), no exceptions; all 20 `node tools/t-*.js` exit 0; on screen: about 20 question types of each trail, one full day played twice to "Day N done!"; the end-of-day buttons were off the bottom of a short screen and were fixed (`games/css/trail.css`) |
+| 2026-12-09 | Day line finishes before the first question; a cut-off clip no longer uses the device voice (QA-5); two-choice hint caption no longer says "One is gone" | not touched | not touched | not touched. QA-5 pass on screen: started Little Steps week 1 day 1, heard order day1, go, question (2.8 s later), no device-voice call; all 20 `node tools/t-*.js` exit 0 |

@@ -60,7 +60,8 @@ scan(path.join(__dirname, '..', 'games')).concat(['HANDOFF.md', 'CLAUDE.md', 'QA
   /* one day: the first round is started the way a tap on the day's stone starts it; the next rounds the way the "next part" button does */
   const play = async (tr, n, d, right) => {
     const days = daysOf(tr, n), stops = days[d]; let info; said = [];
-    T.startDay(tr, n, d); assert.ok(T.run && T.run.d === d && T.run.i === 0, 'the day is started');
+    const k0 = kit.state; T.startDay(tr, n, d); assert.ok(T.run && T.run.d === d && T.run.i === 0, 'the day is started');
+    assert.strictEqual(kit.state, k0, 'the first question waits until Ollie has named the day'); await Promise.resolve(); await Promise.resolve();
     assert.strictEqual(kit.state.easy, days.length === 5 && d === 0, 'only day 1 of a week of five asks the easiest form');
     if (days.length === 5) assert.ok(said.includes('new_tr_day' + (d + 1)) && said.includes('new_tr_go'), 'Ollie names the day');
     for (let i = 0; i < stops.length; i++) {

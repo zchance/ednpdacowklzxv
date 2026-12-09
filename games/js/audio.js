@@ -39,7 +39,8 @@
         let settled = false, failed = false;
         const finish = () => { if (!settled) { settled = true; done(); } };
         const fail = why => {
-          if (failed || settled) return; failed = true;   // a broken clip raises both an error event and a rejected play(): speak the fallback once
+          if (failed || settled) return; failed = true;
+          if (token !== A.token) { finish(); return; }   // cut off by a newer line before it began (pause() rejects play()): stay silent, never the device voice   // a broken clip raises both an error event and a rejected play(): speak the fallback once
           console.warn('[LG.audio] clip failed to ' + why + (bare(part) ? '; skipping the sound' : '; falling back to device TTS'), part.k, url);
           if (bare(part)) finish(); else speakTts((part.name && part.say) || part.t || '', finish);
         };

@@ -438,7 +438,7 @@
       if (it.hint2Drop && it.cards) { const w = shuffle(it.cards.filter(c => !c.ok).map(c => el(c.id)).filter(x => x && !x.classList.contains('gone'))); if (w.length > 1) { w[0].classList.add('gone'); dropped = true; } }
       if (it.onHint) it.onHint(2, api);
       const clue = it.hint2Replace || it.hint2;
-      setCap(it.hint2Caption || (dropped ? 'One is gone. Listen again.' : it.hint1Caption || it.caption));
+      setCap((it.hint2Caption || (dropped ? 'One is gone. Listen again.' : it.hint1Caption || it.caption)).replace(dropped ? /^$^/ : /^One is gone. /, ''));   // with two choices nothing goes away, so the caption must not say so
       p = say(clue && clue.length ? clue : (it.hint1 || it.prompt), clue && clue.length ? undefined : { slow: true });
     } else {
       /* The model: Ollie shows and says the answer; she then gives it herself (FB-007). The question will come back (FB-009). */

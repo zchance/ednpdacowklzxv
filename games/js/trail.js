@@ -170,7 +170,9 @@
   function startDay(tr, n, d) {
     const p = S.current(), days = daysOf(TRAILS[tr].steps[n - 1]); if (!p || !days[d]) return;
     if (!dayOpen(p, tr, n, d)) { sfx('soft'); const e = document.querySelector(`.tr-day[data-d="${d}"]`); if (e) { e.classList.remove('wiggle'); void e.offsetWidth; e.classList.add('wiggle'); } say(line('locked')); return; }
-    $ov.innerHTML = ''; run = { tr, n, d, i: 0, got: 0, total: 0 }; say(days.length === 5 ? [line('day' + (d + 1)), line('go')] : line('go')); startStop();
+    /* Ollie says the day first and the first question starts when he has finished: started at once, the question cut "Day one" off. */
+    const r = run = { tr, n, d, i: 0, got: 0, total: 0 }, go = () => { if (run !== r || r.on) return; r.on = true; $ov.innerHTML = ''; startStop(); };
+    const said = say(days.length === 5 ? [line('day' + (d + 1)), line('go')] : line('go')); if (said && said.then) said.then(go, go); else go();
   }
   function startStop() {
     const days = daysOf(TRAILS[run.tr].steps[run.n - 1]), st = days[run.d || 0][run.i];

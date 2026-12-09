@@ -1,0 +1,16 @@
+{
+  "_style": "children's picture book illustration, soft watercolor and colored pencil, warm gentle colors, simple clear scene, no people, no text, no letters, no numbers, no signature, no watermark",
+  "_size": {
+    "_": [
+      768,
+      576
+    ]
+  },
+  "ds_sunny": "a green meadow under a clear blue sky with a big bright yellow sun",
+  "ds_rainy": "a green meadow under dark grey clouds with heavy rain falling and puddles",
+  "ds_snowy": "a meadow covered in white snow, snowflakes falling, a snowy tree",
+  "ds_day": "a small house on a green hill in bright daytime, blue sky, yellow sun shining",
+  "ds_night": "a small house on a hill at night, dark blue sky, a crescent moon and many stars, one window lit",
+  "ds_litter": "a park lawn with litter on the grass, an empty plastic bottle, a paper cup and a wrapper lying on the ground",
+  "ds_clean": "a clean tidy park lawn with flowers and a green trash bin beside a path"
+}

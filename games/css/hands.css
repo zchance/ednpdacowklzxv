@@ -1,0 +1,82 @@
+/* Hands-on questions (js/aq.js: LG.aq.sort, LG.aq.order, LG.aq.build). The section has the classes "aq hx hx-<form>".
+   Everything is drawn from the question's own state, so a class here is a state there:
+   hx-sel picked up, hx-bounce sent back, hx-wig / hx-pulse the clue, hx-glow Ollie's answer, hx-drag being dragged, hx-over the place under it. */
+.hx-board { display: grid; gap: 2vmin; min-height: 0; min-width: 0; }
+.hx-board .aq-img { object-fit: contain; }
+.hx-board [data-drag] { touch-action: none; }
+.hx-board [data-act]:focus-visible { outline: .7vmin solid #4d96ff; outline-offset: .4vmin; }
+
+/* ---------- sort and order: the things to move on top, the places below ---------- */
+.hx-sort-board, .hx-order-board { grid-template-rows: minmax(0, 1fr) minmax(0, 1.3fr); }
+.hx-tray { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 1.6vmin; min-height: 0; padding: 1.2vmin; background: rgba(255,255,255,.55); border-radius: 3.4vmin; }
+.hx-tok { box-sizing: border-box; position: relative; min-width: 0; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 1vmin; background: #fff; border: .8vmin solid #fff; border-radius: 3.4vmin;
+  box-shadow: 0 .9vmin 0 rgba(40,40,80,.14), var(--shadow); cursor: grab; transition: transform .12s, border-color .12s, box-shadow .12s; }
+.hx-tok > *, .hx-put > * { pointer-events: none; }
+.hx-tok svg.mq-svg, .hx-put svg.mq-svg { width: 100%; height: 100%; }
+.hx-tok.hx-gone { visibility: hidden; }
+.hx-tok.hx-sel { border-color: #4d96ff; transform: translateY(-1.2vmin) scale(1.05); box-shadow: 0 0 0 1vmin rgba(77,150,255,.4), 0 2vmin 2.4vmin rgba(40,40,100,.25); }
+.hx-tok.hx-bounce { animation: hxback .55s ease-out; border-color: #ffb3b3; }
+.hx-tok.hx-wig { animation: wiggle .8s ease-in-out infinite; border-color: #ffd93d; }
+.hx-tok.hx-nudge { animation: pulse .6s ease-in-out 2; }
+.hx-tok.idle-pulse, .hx-cell.idle-pulse, .hx-supply.idle-pulse { animation: idlePulse 1.1s ease-in-out 2; }
+.hx-tok.hx-drag, .hx-ctr.hx-drag { z-index: 6; pointer-events: none; transition: none; animation: none; cursor: grabbing; box-shadow: 0 2.4vmin 3vmin rgba(40,40,100,.32); }
+.hx-num { font-size: min(11vmin, 13vh); font-weight: 700; line-height: 1; color: #2f6fd6; }
+
+.hx-zones { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 2vmin; min-height: 0; }
+.hx-bin, .hx-slot { box-sizing: border-box; position: relative; min-width: 0; min-height: 0; background: rgba(255,255,255,.9); border: .9vmin dashed #b8c6e6; border-radius: 4.4vmin; cursor: pointer; transition: border-color .12s, background .12s; }
+.hx-bin { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 1vmin; padding: 1.4vmin; }
+.hx-bin .hx-lab { display: flex; align-items: center; justify-content: center; gap: 1.6vmin; min-height: 0; }
+.hx-bin .hx-lab .aq-img { width: auto; height: min(11vmin, 12vh); flex: none; }
+.hx-bin .hx-lab svg.mq-svg { width: auto; height: min(11vmin, 12vh); flex: none; }
+.hx-word { font-size: max(20px, 4.2vmin); font-weight: 700; line-height: 1.1; color: var(--ink); pointer-events: none; }
+.hx-bin .hear.hx-hear { position: relative; left: auto; right: auto; top: auto; bottom: auto; flex: none; width: max(44px, 6.4vmin); height: max(44px, 6.4vmin); }
+.hx-in { display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; gap: 1vmin; min-height: 0; overflow: hidden; }
+.hx-bin .hx-put { box-sizing: border-box; width: min(12vmin, 30%); aspect-ratio: 1; display: flex; align-items: center; justify-content: center; padding: .5vmin; background: #fff; border-radius: 2vmin; box-shadow: 0 .4vmin 0 rgba(40,40,80,.12); }
+.hx-slot { display: flex; align-items: center; justify-content: center; padding: 1.4vmin; }
+.hx-slot .hx-n { position: absolute; top: 1vmin; left: 1.8vmin; z-index: 1; font-size: max(22px, 4.6vmin); line-height: 1; color: #2f6fd6; pointer-events: none; }
+.hx-slot .hx-put { width: 100%; height: 100%; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.hx-slot.hx-full { border-style: solid; border-color: #9be15d; background: #effbe9; cursor: default; }
+.hx-put.hx-new { animation: pop .45s; }
+.hx-ready { border-color: #4d96ff; }
+.hx-over { border-color: #4d96ff; background: #eaf2ff; }
+.hx-pulse .hx-lab { animation: pulse 1s ease-in-out infinite; }
+.hx-pulse { border-color: #ffb020; }
+.hx-bin.hx-glow, .hx-slot.hx-glow { border-style: solid; border-color: #ffd93d; box-shadow: 0 0 0 1.2vmin rgba(255,217,61,.75), 0 0 4vmin rgba(255,200,40,.9); }
+@keyframes hxback { 0% { transform: translateY(9vmin) scale(.92); } 45% { transform: translateY(-1.6vmin) scale(1.04); } 70% { transform: translateX(-1vmin); } 85% { transform: translateX(1vmin); } 100% { transform: none; } }
+
+/* ---------- build: the frame, the pile of counters and the check ---------- */
+.hx-build-board { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.hx-frames { --hc: min(8.4vw, 19vh, 150px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.4vmin; min-width: 0; min-height: 0; }
+.hx-frames.f5 { --hc: min(8.4vw, 26vh, 150px); }
+.hx-frames.f20 { --hc: min(8.4vw, 13.5vh, 120px); }
+.hx-frame { display: grid; grid-template-columns: repeat(5, var(--hc)); background: #fff; border: .8vmin solid var(--ink); border-radius: 1.8vmin; overflow: hidden; box-shadow: var(--shadow); }
+.hx-cell { box-sizing: border-box; width: var(--hc); height: var(--hc); display: flex; align-items: center; justify-content: center; background: #fff; border: .3vmin solid var(--ink); cursor: pointer; }
+.hx-cell.hx-on { background: #fffdf4; }
+.hx-cell.hx-lock { cursor: default; background: #f4f1ff; }
+.hx-cell.hx-hi { background: #fff6c9; }
+.hx-ctr { position: relative; box-sizing: border-box; width: 76%; height: 76%; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: #ff5a5f; box-shadow: inset 0 calc(var(--hc, 12vmin) * -.07) 0 rgba(0,0,0,.16); cursor: grab; }
+.hx-ctr.hx-pic { background: none; box-shadow: none; border-radius: 0; width: 88%; height: 88%; }
+.hx-ctr > * { pointer-events: none; }
+.hx-ctr b { position: relative; font-size: calc(var(--hc, 12vmin) * .38); line-height: 1; color: #fff; }
+.hx-ctr.hx-pic b { position: absolute; right: 0; bottom: 0; min-width: 1.5em; padding: .15em 0; text-align: center; border-radius: 99px; background: var(--ink); font-size: calc(var(--hc, 12vmin) * .26); }
+.hx-ctr.hx-new { animation: hxin .35s; }
+.hx-frames.hx-bad .hx-frame { animation: shake .45s; border-color: #e03131; }
+.hx-side { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3vmin; }
+.hx-supply { box-sizing: border-box; width: max(88px, 16vmin); height: max(88px, 16vmin); display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.9); border: .9vmin dashed #b8c6e6; border-radius: 4vmin; cursor: pointer; }
+.hx-supply .hx-ctr { width: 68%; height: 68%; box-shadow: inset 0 -1vmin 0 rgba(0,0,0,.16), 1.2vmin .8vmin 0 #ff8c8f, 2.2vmin 1.6vmin 0 #ffb3b5; }
+.hx-supply .hx-ctr.hx-pic { box-shadow: none; }
+.hx-check { box-sizing: border-box; width: max(88px, 16vmin); height: max(88px, 16vmin); padding: 0; display: grid; place-items: center; border: 0; border-radius: 50%; background: #3fc46a; box-shadow: 0 1.1vmin 0 #2a9a4d, var(--shadow); cursor: pointer; transition: transform .1s, box-shadow .1s; }
+.hx-check:active { transform: translateY(.8vmin); box-shadow: 0 .3vmin 0 #2a9a4d, var(--shadow); }
+.hx-check .ui { width: 62%; height: 62%; stroke: #fff; }
+.hx-check.hx-glow { animation: wiggle .8s ease-in-out infinite; box-shadow: 0 1.1vmin 0 #2a9a4d, 0 0 0 1.2vmin rgba(255,217,61,.8), 0 0 4vmin rgba(255,200,40,.9); }
+@keyframes hxin { from { transform: scale(0); } 60% { transform: scale(1.2); } to { transform: scale(1); } }
+
+@media (orientation: portrait) {
+  .hx-board.n5 .hx-tray, .hx-board.n6 .hx-tray { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); }
+  .hx-sort-board.n5, .hx-sort-board.n6 { grid-template-rows: minmax(0, 1.2fr) minmax(0, 1fr); }
+  .hx-build-board { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; justify-items: center; }
+  .hx-side { flex-direction: row; gap: 6vmin; }
+  .hx-frames { --hc: min(15vw, 14vh, 150px); }
+  .hx-frames.f5 { --hc: min(15vw, 20vh, 150px); }
+  .hx-frames.f20 { --hc: min(15vw, 9.5vh, 120px); }
+}

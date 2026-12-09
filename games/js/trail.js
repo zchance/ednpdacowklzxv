@@ -210,10 +210,24 @@
   }
 
   /* ---------- grown-up area ---------- */
+  /* The grown-up's guide (js/map/guide.js, LG.mapGuide[trail][week] = { idea, do, say, watch }): what the week's idea is and what to do
+     away from the screen. It is text for the adult: nothing is spoken or recorded and no child's screen shows it. For every trail the card
+     shows the guide of the child's current week (the first week not passed yet) and, folded away, the guide of every other week.
+     The guide file is optional: it is read when the card is drawn, and with no guide (or none for a week) nothing is drawn. */
+  const guideOf = (tr, n) => { const g = ((LG.mapGuide || {})[tr] || {})[n]; return g && g.idea && Array.isArray(g.do) ? g : null; };
+  const guideHTML = g => `<p class="tg-idea">${esc(g.idea)}</p><ul class="tg-do">${g.do.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${g.say ? `<p class="tg-say"><b>Words to use:</b> ${esc(g.say)}</p>` : ''}${g.watch ? `<p class="tg-watch"><b>Watch for:</b> ${esc(g.watch)}</p>` : ''}`;
+  function guideBlock(p) {
+    const one = t => { const nx = nextStep(p, t.id), g = guideOf(t.id, nx), all = t.steps.map((st, i) => [i + 1, st[0], guideOf(t.id, i + 1)]).filter(x => x[2]); if (!g && !all.length) return '';
+      return `<section class="tg-trail" style="--pc:${t.col}"><h5>${esc(t.name)} <small>week ${nx}: ${esc(t.steps[nx - 1][0])}${trailDone(p, t.id) ? ' (trail finished)' : ''}</small></h5>${g ? guideHTML(g) : ''}
+        ${all.length ? `<details class="tg-all"><summary>Every week of ${esc(t.name)}</summary>${all.map(([n, title, x]) => `<details class="tg-week"><summary>Week ${n}: ${esc(title)}${n === nx ? ' (this week)' : ''}</summary>${guideHTML(x)}</details>`).join('')}</details>` : ''}</section>`; };
+    const out = Object.values(TRAILS).filter(t => !t.soon).map(one).join('');
+    return out ? `<div class="tr-guide"><h4>This week</h4><p class="note">What each trail is teaching now, and things to do together away from the screen (about 5 minutes each). The app only backs up what you do together.</p>${out}</div>` : '';
+  }
   function parentCard(p) {
     const row = t => { const d = prog(p)[t.id], passed = t.steps.filter((_, i) => d[i + 1] >= 2).length, stars = Object.values(d).reduce((s, x) => s + x, 0), nx = nextStep(p, t.id), k = daysOf(t.steps[nx - 1]).length, nd = nextDay(p, t.id, nx);
       return `<tr><td>${esc(t.name)} (${esc(t.sub)})</td><td>${passed} of ${t.steps.length}</td><td>${stars}</td><td>${nx}. ${esc(t.steps[nx - 1][0])}${k > 1 && nd >= 0 ? ` (day ${nd + 1} of ${k})` : ''}</td><td><button class="mini danger" data-act="tr-reset" data-t="${t.id}">Start over</button></td></tr>`; };
     return `<div class="card-a"><h3>Ollie's Adventure Map</h3><div class="table-wrap"><table><thead><tr><th>Trail</th><th>Weeks passed</th><th>Stars</th><th>Next week</th><th></th></tr></thead><tbody>${Object.values(TRAILS).filter(t => !t.soon).map(row).join('')}</tbody></table></div>
+      ${guideBlock(p)}
       <label class="row"><input type="checkbox" data-trail-open ${prog(p).open ? 'checked' : ''}> Open every stone and every day (skip ahead or go back freely)</label>
       <p class="note">Each stone is one week of learning, made of five days: Learn it, Practise, A new way, Mix it up (with earlier weeks) and Show what you know. One day is one sitting of 10 to 14 questions in two or three short rounds; Ollie explains the week's idea with a picture before day 1. In the math trails the rounds go from things to count, to pictures (ten frames, number bonds, bar models), to plain numbers. A day is done with 2 or 3 stars (stars come from answers found on the first try); with 1 star Ollie asks to practise the day again. The week is passed when all five days are done, and the next stone opens then; the week's stars are the average of its days. The answers show in the report under the trail's own name (Little Steps, Math Trail, Words &amp; Letters, Discover the World, Feelings &amp; Friends, Art &amp; Music, Healthy &amp; Safe).</p></div>`;
   }
@@ -240,5 +254,5 @@
   $app.addEventListener('click', onClick); $ov.addEventListener('click', onClick);
   $app.addEventListener('change', e => { const t = e.target; if (!t || !t.dataset || !('trailOpen' in t.dataset)) return; const pp = parentP(); if (!pp) return; prog(pp).open = !!t.checked; S.db.history.push({ p: pp.id, d: S.today(), note: `Ollie's Adventure Map: every stone ${t.checked ? 'opened' : 'back to week by week'} (adult)` }); S.save(); });
 
-  LG.trail = { TRAILS, V, NEW, DAYS, alone, daysOf, dayStars, nextDay, dayOpen, weekStars, render, open, lesson, lessonHTML, startDay, roundDone, celebrateBtns, parentCard, prog, nextStep, isOpen, starsFor, trailDone, get run() { return run; }, _setRun: r => { run = r; } };
+  LG.trail = { TRAILS, V, NEW, DAYS, alone, daysOf, dayStars, nextDay, dayOpen, weekStars, render, open, lesson, lessonHTML, startDay, roundDone, celebrateBtns, parentCard, guideOf, prog, nextStep, isOpen, starsFor, trailDone, get run() { return run; }, _setRun: r => { run = r; } };
 })(window.LG = window.LG || {});

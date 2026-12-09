@@ -9,7 +9,9 @@
    A question that ended with the model comes back later (FB-009); after three wrong taps the next question is an easier one (FB-010).
    Spoken lines are recorded Samara clips from LG.audioPack; a line with no clip yet is spoken by the device voice (see NEW-CLIPS.md).
    The same loop also runs the "warm-up adventure" (the placement check a grown-up starts, SKIP-001..013): no hints, the same friendly
-   word after every answer whether it was right or not, and the level moves up or down as she goes. See "warm-up adventure" below. */
+   word after every answer whether it was right or not, and the level moves up or down as she goes. See "warm-up adventure" below.
+   Two-choice questions come in pairs in a game registered with pair2: true (the Adventure Map trails): a guess is right half the time,
+   so the star needs two of the same kind right in a row. See "two-choice questions come in pairs" below. */
 (function (LG) {
   const { art, store: S, audio: AU } = LG;
   const $app = document.getElementById('app'), $ov = document.getElementById('overlay');
@@ -165,12 +167,14 @@
     let it = K.game.make(K.level, ctx);
     for (let t = 0; want && it.skill && it.skill !== want && t < 30; t++) it = K.game.make(K.level, ctx);   // ask again until the item is for the skill we want
     if (want && !it.skill) it.skill = want;
-    K.item = it;
+    K.item = it; K.qctx = ctx; K.pair = null;
     K.recent.push(K.item.key); if (K.recent.length > 6) K.recent.shift();
-    K.hint = 0; K.hintReq = false; K.lock = false; K.wrongs = 0; K.idleN = 0; K.done = false; K.modelled = false; K.hinted = false; K.maxHint = 0;
+    resetQ();
     draw();
     setTimeout(() => { if (!live()) return; if (C) chkPrompt(); else if (needsDemo()) demo(); else prompt(); }, 350);
   }
+  /* a new question (or the second half of a pair) starts with a clean slate */
+  function resetQ() { K.hint = 0; K.hintReq = false; K.lock = false; K.wrongs = 0; K.idleN = 0; K.done = false; K.modelled = false; K.hinted = false; K.maxHint = 0; }
   function finish() {
     if (K.game.outro && !K.outroDone) {   // e.g. Clock Detective closes the case before the celebration
       K.outroDone = true; clearIdle();
@@ -286,7 +290,7 @@
   function draw() {
     const it = K.item, game = K.game;
     const board = it.board ? it.board(it, K) : game.board ? game.board(it, K) : `<div class="cards">${it.cards.map(c => cardHTML(c)).join('')}</div>`;
-    $app.innerHTML = `<section class="game kit k-${K.id} lvl-${K.level} ${K.chk ? 'chk ' : ''}${it.cls || 'n' + (it.cards ? it.cards.length : 0)}">
+    $app.innerHTML = `<section class="game kit k-${K.id} lvl-${K.level} ${K.chk ? 'chk ' : ''}${K.pair ? 'pair2 ' : ''}${it.cls || 'n' + (it.cards ? it.cards.length : 0)}">
       <header class="g-top">
         <button class="btn round" data-act="home" aria-label="Home" style="--c:#4d96ff;--cd:#2f6fd6">${UI.home}</button>
         <div class="dots" aria-label="Progress">${Array.from({ length: K.total }, (_, i) => `<span class="dot ${i < K.idx ? 'done' : i === K.idx ? 'now' : ''}">${star(i < K.idx ? '#ffd93d' : '#ffffff')}</span>`).join('')}</div>
@@ -364,6 +368,7 @@
     const rec = { g: K.id, l: K.level, s: it.skill ? K.id + ':' + it.skill : K.id + '-' + K.level, q: it.key, ok, ft: ok && !K.wrongs && !K.hinted, h: K.maxHint, hr: K.hintReq };
     if (ok) { if (K.wrongs) rec.w = K.wrongs; } else rec.a = K.wrongs;
     if (it.say) rec.say = 1;
+    if (K.pair) rec.pr = K.pair.n;   // 1 or 2: this tap answered the first or the second half of a pair
     if (!ok && !K.wrongs) rec.t = describe(it);   // PROG-006: what was asked, in plain words, kept for the misses the report lists
     /* A game may add its own fields (which picture was tapped, say), but never the scoring ones. */
     S.logItem(p, Object.assign({}, extra || {}, rec));
@@ -391,8 +396,44 @@
     if (e.classList.contains('gone')) return;
     if (c.ok) right(e, it.right(c)); else wrong(e, it.wrong(c), { pic: String(id) });
   }
+  /* ---------- two-choice questions come in pairs ----------
+     With two cards a guess is right half the time. In a game registered with pair2: true, a two-card question answered right on the first
+     try with no clue does not give its star yet: Ollie says "Yes! One more." and a second question of the same skill (another key, made
+     with the same context) follows at once as the second half of the same question. The star is earned when the second half is also right
+     with no wrong tap and no clue. The pair is ONE question of the round (K.idx, K.total and the dots do not change); each half is logged
+     as its own record (pr: 1 and pr: 2). Never in a warm-up check, never for a spoken answer, never twice in a row; when the skill cannot
+     make a different second question the star is given as before. */
+  const PAIR = { k: 'new_kit_pair', t: 'Yes! One more.' };
+  const pairWanted = () => { const it = K.item; return !!(K.game.pair2 && !K.chk && !K.pair && it && !it.say && it.cards && it.cards.length === 2 && earned()); };
+  function pairItem() {
+    const it = K.item, ctx = K.qctx; if (!ctx) return null;
+    for (let t = 0; t < 8; t++) {
+      let x = null; try { x = K.game.make(K.level, ctx); } catch (err) { return null; }
+      if (!x || x.say || !x.key || x.key === it.key || (it.skill && x.skill && x.skill !== it.skill)) continue;
+      if (it.skill && !x.skill) x.skill = it.skill;
+      return x;
+    }
+    return null;
+  }
+  function pairBridge(e, it2, extra) {
+    const it = K.item;
+    K.pair = { n: 1, first: it.key }; K.lock = true; K.done = true; clearIdle(); log(true, extra);
+    document.querySelectorAll('.glow,.arrow').forEach(x => x.classList.remove('glow', 'arrow'));
+    if (e) e.classList.add('found'); setMood('cheer'); sfx('ok'); setCap(PAIR.t);
+    let moved = false;
+    const swap = () => {
+      if (!live() || K.item !== it) return;
+      K.pair.n = 2; K.item = it2; K.recent.push(it2.key); if (K.recent.length > 6) K.recent.shift();
+      resetQ(); draw();
+      setTimeout(() => { if (live() && K.item === it2) prompt(); }, 350);
+    };
+    const go = () => { if (moved || !live() || K.item !== it) return; moved = true; K.nextT = setTimeout(swap, 450); };
+    say([PAIR]).then(ok => { if (ok) go(); }); K.nextT2 = setTimeout(go, 4000);
+  }
   function right(e, fb, extra) {
     if (K.chk) return chkAnswer(true, e);
+    const second = pairWanted() ? pairItem() : null;
+    if (second) return pairBridge(e, second, extra);
     K.lock = true; K.done = true; log(true, extra);
     document.querySelectorAll('.glow,.arrow').forEach(x => x.classList.remove('glow', 'arrow'));
     if (e) e.classList.add('found'); addStar(e);
@@ -447,7 +488,8 @@
       if (target) target.classList.add('glow', 'arrow');
       if (it.onHint) it.onHint(3, api);
       setCap(it.hint3Caption || 'This one! Can you tap it?');
-      p = say(it.hint3Replace || [{ k: 'hint3', t: 'This one.' }].concat(it.hint3 || [], [{ k: 'hint3b', t: 'Can you tap it?' }]));
+      /* an item may run the model itself (item.hint3Run(api) returns a promise like say()): a frame that fills while Ollie counts */
+      p = it.hint3Run ? Promise.resolve(it.hint3Run(api)) : say(it.hint3Replace || [{ k: 'hint3', t: 'This one.' }].concat(it.hint3 || [], [{ k: 'hint3b', t: 'Can you tap it?' }]));
     }
     p.then(ok => { if (ok && live()) { setMood('happy'); armIdle(); } });
   }
@@ -490,7 +532,7 @@
       case 'k-hear': {
         e.stopPropagation(); if (!live() || K.lock) return;
         const c = K.item.cards && K.item.cards.find(x => String(x.id) === t.dataset.id);
-        const h = (c && c.hear) || (K.game.hear && K.game.hear(t.dataset.id, K.item));
+        const h = (c && c.hear) || (typeof K.item.hear === 'function' && K.item.hear(t.dataset.id)) || (K.game.hear && K.game.hear(t.dataset.id, K.item));
         /* A speaker that would read out the answer (card.hearHint, or item.hearHint for every card) counts as asking for help: the question becomes practice. */
         if (h && K.chk && ((c && c.hearHint) || K.item.hearHint)) break;   // a speaker that reads out the answer stays quiet in a warm-up check
         if (h) { if ((c && c.hearHint) || K.item.hearHint) { K.hinted = true; K.hintReq = true; } clearIdle(); sfx('pop'); say(h).then(ok => { if (ok && live()) armIdle(); }); }

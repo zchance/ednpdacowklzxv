@@ -1,0 +1,37 @@
+{
+  "_style": "children's picture book illustration, soft watercolor and colored pencil, warm gentle colors, exactly one single object alone, centered, the whole object in view with space around it, plain pure white background, no ground, no shadow, no text, no letters, no numbers, no signature, no watermark",
+  "_size": {
+    "_": [
+      512,
+      512
+    ]
+  },
+  "h_broccoli": "one green broccoli floret",
+  "h_tomato": "one red tomato",
+  "h_milk": "one glass of white milk",
+  "h_water": "one clear glass of water",
+  "h_bread": "one loaf of brown bread",
+  "h_cheese": "one wedge of yellow cheese with holes",
+  "h_peas": "one open green pea pod with peas inside",
+  "h_candy": "one wrapped candy with a twisted striped wrapper",
+  "h_lollipop": "one swirly rainbow lollipop on a stick",
+  "h_chips": "one open bag of potato chips with a blank label",
+  "h_soda": "one drink can with a straw and a blank label",
+  "h_donut": "one donut with pink icing and sprinkles",
+  "h_soap": "one bar of pink soap with bubbles",
+  "h_towel": "one folded blue towel",
+  "h_toothbrush": "one green toothbrush",
+  "h_toothpaste": "one tube of toothpaste with a blank label",
+  "h_bathtub": "one white bathtub full of bubbles, empty of people",
+  "h_tissues": "one box of tissues",
+  "h_stove": "one kitchen stove with a pot on it and steam rising",
+  "h_medicine": "one brown medicine bottle with a white cap and a blank label",
+  "h_matches": "one open box of matches",
+  "h_socket": "one electric wall socket",
+  "h_iron": "one clothes iron",
+  "h_kettle": "one electric kettle with steam coming out of the spout",
+  "h_firstaid": "one white first aid box with a red cross",
+  "h_shoes": "one pair of red running shoes",
+  "h_candle": "one lit candle with a flame",
+  "h_cleaner": "one spray bottle of cleaning liquid with a blank label"
+}

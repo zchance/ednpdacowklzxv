@@ -3247,4 +3247,5 @@
   A.new_ww_l4 = 'audio/new_ww_l4.mp3';
   A.new_ww_l5 = 'audio/new_ww_l5.mp3';
   A.new_ww_title = 'audio/new_ww_title.mp3';
+  A.new_th_title = 'audio/new_th_title.mp3';
 })(window.LG = window.LG || {});

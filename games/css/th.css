@@ -1,0 +1,22 @@
+/* Ollie's Treehouse (js/app.js rTh): the original games and Stories on a screen of their own, and the four-tile home screen.
+   Fits a phone in portrait and a tablet in landscape with no scrolling. */
+
+/* home: the Adventure Map across the top, then Ollie's Arcade, Ollie's Treehouse and My Stickers */
+.tiles.home4 { grid-template-columns: repeat(3, 1fr); grid-template-rows: minmax(0, .8fr) minmax(0, 1fr); }
+.tiles.home4 .tile.trail-tile { grid-column: 1 / -1; }
+.tiles.home4 .t-art { width: min(56cqw, 52cqh); height: min(56cqw, 52cqh); }
+.tiles.home4 .t-label { font-size: min(10cqw, 12cqh); }
+@media (orientation: portrait) {
+  .tiles.home4 { grid-template-columns: repeat(2, 1fr); grid-template-rows: minmax(0, .8fr) minmax(0, 1fr) minmax(0, .8fr); }
+  .tiles.home4 .sticker-tile { grid-column: 1 / -1; flex-direction: row; gap: 6cqw; }
+  .tiles.home4 .sticker-tile .t-art { width: 66cqh; height: 66cqh; padding: 6cqh; }
+  .tiles.home4 .sticker-tile .t-label { width: auto; font-size: min(7cqw, 30cqh); }
+}
+
+/* the treehouse screen: leafy green, eleven tiles in the home screen's grid */
+.hub.th { background: radial-gradient(circle at 50% 0%, rgba(255,255,255,.45), transparent 60%), linear-gradient(170deg, #c9f2a8 0%, #8fdc6a 55%, #5fb84a 100%); }
+.th .tiles { grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(3, minmax(0, 1fr)); }
+@media (orientation: portrait) { .th .tiles { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(4, minmax(0, 1fr)); } }
+.th-title { margin: 0; display: flex; align-items: center; gap: 1.4vmin; font-size: max(22px, 4.4vmin); color: #24602c; white-space: nowrap; text-shadow: 0 .12em 0 rgba(255,255,255,.6); }
+.th-ticon { display: block; width: 8vmin; height: 8vmin; flex: none; background: rgba(255,255,255,.88); border-radius: 30%; padding: .8vmin; }
+@media (max-width: 480px) { .th-title { font-size: 20px; white-space: normal; } .th-ticon { display: none; } }

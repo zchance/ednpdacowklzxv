@@ -165,7 +165,7 @@ const FILE = path.join(root, 'js', 'games', 'ck.js'), CSS = path.join(root, 'css
     [...sel.matchAll(/\.([a-zA-Z][\w-]*)/g)].forEach(m => ok(/^(ck-|ab-|g-ck$|rm$|mq-|in$|on$|pop$|wave$|x\d$)/.test(m[1]), 'css class prefixed: ' + m[1]));
     ok(![...css.matchAll(/@keyframes\s+(\w+)/g)].some(m => !/^ck[A-Z]/.test(m[1])), 'keyframes are ck...');
     const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-    ok(/VERSION = 'pip-v53'/.test(sw), 'VERSION unchanged');
+    ok(/VERSION = 'pip-v54'/.test(sw), 'VERSION unchanged');
     if (!html.includes('js/games/ck.js')) console.log('  (note: index.html does not load js/games/ck.js yet: the coordinator adds it)');
   }
   console.log(`ck: ${checks} checks passed`);

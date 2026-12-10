@@ -274,6 +274,11 @@
       <path class="ns" d="M36 50l6-8 6 5 7-10 8 13" fill="none" stroke="#4dd4ff" stroke-width="3"/>${star5(62, 35, 4.5, 2, '#ffd93d')}
       <path d="M16 62h68v10H16z" fill="#b79bff"/><path d="M38 62V52" fill="none" stroke-width="3.4"/><circle cx="38" cy="50" r="5.5" fill="#ff5a5f"/>
       <circle cx="56" cy="67" r="3.6" fill="#ffd93d"/><circle cx="67" cy="67" r="3.6" fill="#3fc46a"/><path d="M30 80h40" fill="none" stroke="#b79bff" stroke-width="4"/>`,
+    /* Ollie's Treehouse: a little house with a round window in a leafy tree, and a rope ladder */
+    th: () => `<path d="M44 96V60h12v36z" fill="#a9744f"/><path d="M44 70L30 58M56 72l12-10" fill="none" stroke="#a9744f" stroke-width="5"/>
+      <circle cx="28" cy="30" r="20" fill="#3fc46a"/><circle cx="72" cy="30" r="20" fill="#3fc46a"/><circle cx="50" cy="20" r="18" fill="#5fd67f"/>
+      <path d="M26 48h48v16H26z" fill="#ff9f43"/><path d="M20 50l30-22 30 22z" fill="#ff5a5f"/><circle cx="50" cy="55" r="5" fill="#fff3c4"/>
+      <path d="M22 66h56" fill="none" stroke="#c58b5a" stroke-width="5"/><g fill="none" stroke="#c58b5a" stroke-width="2.6"><path d="M66 66v28M76 66v28M66 74h10M66 82h10M66 90h10"/></g>`,
     st: () => `<path d="M8 22Q30 12 50 24V86Q30 74 8 84z" fill="#fff"/><path d="M92 22Q70 12 50 24V86Q70 74 92 84z" fill="#fff"/>
       <path d="M50 24V86" fill="none"/><path d="M16 36q16-4 28 4M16 50q16-4 28 4" fill="none" stroke="#c9b6ff" stroke-width="3.4"/>
       ${star5(70, 48, 14, 6, '#ffd93d')}`,

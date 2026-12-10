@@ -445,3 +445,9 @@ Each game's name and mode names, said like Math Blast's at the start of a round 
 | `new_wr_blend` | Blends! |
 | `new_wr_team` | Let's spell words with vowel teams! |
 | `new_wr_long` | Long words! |
+
+## Ollie's Treehouse (recorded 2026-12-10)
+
+| key | line |
+|---|---|
+| `new_th_title` | Ollie's Treehouse! |

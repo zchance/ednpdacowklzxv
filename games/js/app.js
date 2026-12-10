@@ -47,8 +47,12 @@
   const photoBtn = (src, act) => `<button class="av av-photo ${src ? 'on' : ''}" data-act="${act}" aria-label="Use a photo" style="--bg:#eef3ff">${src ? `<img class="face-photo" src="${src}" alt="">` : '<span class="av-up">Photo</span>'}</button>`;
 
   /* ------------------------------ app state ------------------------------ */
-  let screen = 'profiles', G = null, tickBuf = 0, warned = '', lastInput = Date.now();
-  const PARENT = { profiles: null, hub: 'profiles', game: 'hub', mini: 'hub', celebrate: 'hub', levelup: 'hub', stickers: 'hub', parent: 'hub', newplayer: 'profiles', trail: 'hub', arcade: 'hub', ab: 'arcade', prize: 'hub' };
+  let screen = 'profiles', room = 'hub', G = null, tickBuf = 0, warned = '', lastInput = Date.now();
+  const PARENT = { profiles: null, hub: 'profiles', game: 'hub', mini: 'hub', celebrate: 'hub', levelup: 'hub', stickers: 'hub', parent: 'hub', newplayer: 'profiles', trail: 'hub', arcade: 'hub', ab: 'arcade', prize: 'hub', th: 'hub' };
+  /* Ollie's Treehouse ('th'): the original games and Stories. A game started from it returns to it: home button, end screen and back gesture. */
+  const IN_GAME = ['game', 'mini', 'celebrate', 'levelup'];
+  const backOf = s => (IN_GAME.includes(s) && room === 'th') ? 'th' : PARENT[s];
+  const thGames = () => D.GAMES.filter(g => g.hub !== false && !g.top);
 
   function applySettings() {
     const p = S.current(), st = p ? p.settings : {};
@@ -60,12 +64,14 @@
     if (screen === 'game' && s !== 'game' && s !== 'celebrate' && s !== 'levelup') AU.stop();
     if (screen === 'mini' && s !== 'mini' && LG.kit) LG.kit.stop();
     if (screen === 'ab' && s !== 'ab' && LG.arcade) LG.arcade.stop();   // an Ollie's Arcade game (js/arcade.js): its clock and music stop when it is left
+    if (s === 'th') room = 'th'; else if (s === 'hub' || s === 'trail' || s === 'arcade') room = 'hub';
     screen = s; if (push) history.pushState({ s }, ''); render();
   }
-  window.addEventListener('popstate', () => { const t = PARENT[screen]; if (t) { if (screen === 'ab' && LG.arcade) LG.arcade.stop(); screen = t; if (t === 'profiles') S.setCurrent(null); AU.stop(); render(); } else history.pushState({ s: screen }, ''); });
+  function goBack() { const t = backOf(screen); if (t) { if (screen === 'ab' && LG.arcade) LG.arcade.stop(); screen = t; if (t === 'profiles') S.setCurrent(null); AU.stop(); render(); } else history.pushState({ s: screen }, ''); }
+  window.addEventListener('popstate', goBack);
   function render() {
     applySettings(); $ov.innerHTML = '';
-    ({ profiles: rProfiles, hub: rHub, game: rGame, mini: () => LG.kit && LG.kit.render(), celebrate: rCelebrate, levelup: rLevelUp, stickers: rStickers, parent: rParent, newplayer: rNewPlayer, trail: () => LG.trail.render(), arcade: () => LG.arcade && LG.arcade.renderHub(), ab: () => LG.arcade && LG.arcade.render(), prize: () => LG.tix && LG.tix.render() })[screen]();
+    ({ profiles: rProfiles, hub: rHub, th: rTh, game: rGame, mini: () => LG.kit && LG.kit.render(), celebrate: rCelebrate, levelup: rLevelUp, stickers: rStickers, parent: rParent, newplayer: rNewPlayer, trail: () => LG.trail.render(), arcade: () => LG.arcade && LG.arcade.renderHub(), ab: () => LG.arcade && LG.arcade.render(), prize: () => LG.tix && LG.tix.render() })[screen]();
   }
   const sfx = n => AU.sfx(n, !S.current() || S.current().settings.sfx);
   const say = (parts, o) => AU.say(parts, o);
@@ -90,11 +96,14 @@
   }
 
   /* ------------------------------ hub ------------------------------ */
+  const TH_NAME = "Ollie's Treehouse";
+  const gameTile = g => `<button class="tile ${g.play ? 'play' : 'locked'}" data-act="tile" data-id="${g.id}" style="--a:${g.a};--b:${g.b}" aria-label="${esc(g.name)}">
+        <span class="t-art">${art.icon(g.id)}</span><span class="t-label">${esc(g.name)}</span>
+        ${g.play ? '' : `<span class="t-lock">${UI.lock}</span><span class="t-soon">Soon</span>`}</button>`;
   function rHub() {
     const p = S.current(); if (!p) return nav('profiles', false);
-    const tiles = `<button class="tile trail-tile" data-act="tr-open" style="--a:#ffb800;--b:#e07a00" aria-label="Ollie's Adventure Map"><span class="t-art">${art.icon('trail')}</span><span class="t-label">Ollie's Adventure Map</span></button>` + D.GAMES.filter(g => g.hub !== false).sort((a, b) => (b.top ? 1 : 0) - (a.top ? 1 : 0)).map(g => `<button class="tile ${g.play ? 'play' : 'locked'}" data-act="tile" data-id="${g.id}" style="--a:${g.a};--b:${g.b}" aria-label="${esc(g.name)}">
-        <span class="t-art">${art.icon(g.id)}</span><span class="t-label">${esc(g.name)}</span>
-        ${g.play ? '' : `<span class="t-lock">${UI.lock}</span><span class="t-soon">Soon</span>`}</button>`).join('');
+    const tiles = `<button class="tile trail-tile" data-act="tr-open" style="--a:#ffb800;--b:#e07a00" aria-label="Ollie's Adventure Map"><span class="t-art">${art.icon('trail')}</span><span class="t-label">Ollie's Adventure Map</span></button>` + D.GAMES.filter(g => g.hub !== false && g.top).map(gameTile).join('')
+      + `<button class="tile th-tile" data-act="th-open" style="--a:#6fcf4a;--b:#2f8f3a" aria-label="${TH_NAME}"><span class="t-art">${art.icon('th')}</span><span class="t-label">${TH_NAME}</span></button>`;
     const tix = LG.tix && LG.tix.on(p);   // arcade tickets (js/tickets.js): the counter opens the Prize Corner; a background bought there
     $app.innerHTML = `<section class="hub ${tix ? LG.tix.hubClass(p) : ''}">
       <header class="hub-top">
@@ -103,12 +112,25 @@
         <div class="counters"><span class="count">${star('#ffd93d')}<b>${p.stars}</b></span><span class="count">${art.icon('sticker')}<b>${p.stickers.length}</b></span>${tix ? `<button class="count tix-count" data-act="tix-shop" aria-label="Prize Corner: ${LG.tix.of(p).n} tickets">${art.icon('ticket')}<b>${LG.tix.of(p).n}</b></button>` : ''}</div>
         <button class="btn round parent-btn" data-act="gate-parent" aria-label="Grown-ups">${UI.grown}</button>
       </header>
-      <div class="tiles">${tiles}
-        <a class="tile story" data-act="stories" href="${STORIES_URL}" style="--a:#ffb36b;--b:#e0782a" aria-label="Stories"><span class="t-art">${art.icon('st')}</span><span class="t-label">Stories</span></a>
+      <div class="tiles home4">${tiles}
         <button class="tile sticker-tile" data-act="stickers" style="--a:#ff9bd0;--b:#d9569c" aria-label="My stickers"><span class="t-art">${art.icon('sticker')}</span><span class="t-label">My Stickers</span></button>
       </div></section>`;
   }
+  /* Ollie's Treehouse: the original games and Stories, laid out like the home screen */
+  function rTh() {
+    const p = S.current(); if (!p) return nav('profiles', false);
+    $app.innerHTML = `<section class="hub th">
+      <header class="hub-top th-top">
+        <button class="btn round" data-act="home-final" aria-label="Home" style="--c:#4d96ff;--cd:#2f6fd6">${UI.home}</button>
+        <h1 class="th-title"><span class="th-ticon">${art.icon('th')}</span>${TH_NAME}</h1>
+        <div class="hub-pip"><div class="pip-small">${art.mascot('happy')}</div><div class="bubble sm" id="cap">Pick a game!</div></div>
+      </header>
+      <div class="tiles">${thGames().map(gameTile).join('')}
+        <a class="tile story" data-act="stories" href="${STORIES_URL}" style="--a:#ffb36b;--b:#e0782a" aria-label="Stories"><span class="t-art">${art.icon('st')}</span><span class="t-label">Stories</span></a>
+      </div></section>`;
+  }
   function tileTap(id) {
+    if (thGames().some(g => g.id === id)) room = 'th';   // a treehouse game, even one started from a suggestion elsewhere, returns to the treehouse
     const g = D.GAMES.find(x => x.id === id);
     if (!g.play) {
       const el = document.querySelector(`.tile[data-id="${id}"]`); el.classList.remove('wiggle'); void el.offsetWidth; el.classList.add('wiggle');
@@ -785,7 +807,8 @@
       case 'sticker-tap': say({ k: 'ok', t: 'Nice sticker!' }); sfx('ok'); break;
       case 'level': closeModal(); startRound(t.dataset.l); break;
       case 'close-modal': closeModal(); break;
-      case 'home': case 'home-final': G = null; nav('hub', true); break;
+      case 'home': case 'home-final': G = null; nav(screen !== 'th' && backOf(screen) === 'th' ? 'th' : 'hub', true); break;
+      case 'th-open': nav('th'); ask(AU.instr({ k: 'new_th_title', t: TH_NAME + '!' })); break;
       case 'again': if (G && G.mini) LG.kit.start(G.mini, G.level); else startRound(G.level); break;
       case 'replay': clearIdle(); promptScene(false); break;
       case 'help': if (G && !G.lock) nextHint(true); break;
@@ -969,7 +992,7 @@
   }
   if (OFF.ok) { setTimeout(() => fillAudio(false), 4000); window.addEventListener('online', () => fillAudio(false)); }
   /* Another tab or the installed app saved (js/store.js): redraw the calm screens so they show the same progress. A game in play is left alone. */
-  LG.onStoreSync = () => { if (screen === 'profiles' || screen === 'hub' || screen === 'stickers') render(); };
+  LG.onStoreSync = () => { if (screen === 'profiles' || screen === 'hub' || screen === 'th' || screen === 'stickers') render(); };
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && $ov.querySelector('.modal')) closeModal(); });
   /* finishMini: end of a round in a kit game (js/kit.js): sticker, then the shared celebration screen. */
   function finishMini(res) {
@@ -985,5 +1008,5 @@
     nav('celebrate', false);
   }
   LG.app = { levelUpScreen, shCheckItem, finishCheck, makeScene: (lvl) => makeScene(S.current(), lvl), nav, get G() { return G; }, get screen() { return screen; }, limitReached, wrapUp, burst, toast, finishMini, confirmBox, tileTap,
-    _sh: { startRound, sceneDone, sayAnswer, sayHint } };   // handy for tests
+    _sh: { startRound, sceneDone, sayAnswer, sayHint }, _click: onClick, _back: goBack };   // handy for tests
 })(window.LG = window.LG || {});

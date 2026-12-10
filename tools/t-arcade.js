@@ -41,7 +41,7 @@ const root = path.join(__dirname, '..', 'games');
   ok(!/arcade-example/.test(html0) && !/arcade-example/.test(sw), 'the example is not part of the app');
   ok(html0.indexOf('js/arcade.js') < html0.indexOf('js/games/mb.js') && html0.indexOf('css/arcade.css') < html0.indexOf('css/mb.css'), 'the engine loads before the games');
   ['js/arcade.js', 'css/arcade.css'].forEach(f => ok(sw.includes(`'${f}'`), 'sw.js caches ' + f));
-  ok(/VERSION = 'pip-v53'/.test(sw), 'VERSION unchanged');
+  ok(/VERSION = 'pip-v54'/.test(sw), 'VERSION unchanged');
 
   /* 3. a round of the example game with no screen: the engine's timing, scoring, adaptive pick and saving */
   {
@@ -63,7 +63,7 @@ const root = path.join(__dirname, '..', 'games');
 
   /* 4. Ollie's Arcade: the hub tile, the arcade screen with every game, its best score and today's ticket plays */
   {
-    LG.app.nav('hub'); const hub = app(); ok(/data-id="arcade"/.test(hub) && !/data-id="mb"/.test(hub) && hub.indexOf('data-id="arcade"') < hub.indexOf('data-id="sh"'), 'one Ollie\'s Arcade tile in the hub\'s first row');
+    LG.app.nav('hub'); const hub = app(); ok(/data-id="arcade"/.test(hub) && !/data-id="mb"/.test(hub) && !/data-id="sh"/.test(hub), 'one Ollie\'s Arcade tile on the home screen (the original games are in the Treehouse, t-th.js)');
     ok(LG.art.icon('arcade').includes('<svg'), 'the arcade has its own icon (a cabinet)');
     const said = []; LG.audio.say = (parts, o) => { said.push({ parts: [].concat(parts), o }); return Promise.resolve(true); };
     LG.app.tileTap('arcade'); ok(LG.app.screen === 'arcade', 'the tile opens the arcade screen');

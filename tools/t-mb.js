@@ -229,7 +229,7 @@ assert.strictEqual(MB.points(1000, 1), 180); assert.strictEqual(MB.points(1000, 
   p.settings.dailyMin = 10; p.time[S.today()] = 3600; MB.startRound(); assert.strictEqual(MB.view, 'end', 'no new round after the daily limit'); p.time[S.today()] = 0;
   /* the hub tile, the grown-up report, the files */
   LG.app.nav('hub'); const hub = h.doc.getElementById('app').innerHTML; ok(/data-id="arcade"/.test(hub) && !/data-id="mb"/.test(hub), "Math Blast is played from the Ollie's Arcade hub tile (D44), not a tile of its own");
-  ok(hub.indexOf('data-id="arcade"') < hub.indexOf('data-id="sh"'), 'the arcade tile sits in the first row, beside the map');
+  ok(hub.indexOf('data-act="tr-open"') < hub.indexOf('data-id="arcade"') && hub.indexOf('data-id="arcade"') < hub.indexOf('data-act="th-open"'), 'the arcade tile sits under the map, before Ollie\'s Treehouse (D46)');
   LG.arcade.openHub(); ok(LG.app.screen === 'arcade' && /data-act="ab-open" data-id="mb"/.test(h.doc.getElementById('app').innerHTML), "Math Blast is listed in Ollie's Arcade");
   ok(LG.art.icon('mb').includes('<svg'), 'it has an icon');
   ok(!LG.kit.checkGames().includes('mb') && !LG.report.games().includes('mb'), 'not in the warm-up check or the kit summary');

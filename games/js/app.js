@@ -48,7 +48,7 @@
 
   /* ------------------------------ app state ------------------------------ */
   let screen = 'profiles', G = null, tickBuf = 0, warned = '', lastInput = Date.now();
-  const PARENT = { profiles: null, hub: 'profiles', game: 'hub', mini: 'hub', celebrate: 'hub', levelup: 'hub', stickers: 'hub', parent: 'hub', newplayer: 'profiles', trail: 'hub' };
+  const PARENT = { profiles: null, hub: 'profiles', game: 'hub', mini: 'hub', celebrate: 'hub', levelup: 'hub', stickers: 'hub', parent: 'hub', newplayer: 'profiles', trail: 'hub', mb: 'hub' };
 
   function applySettings() {
     const p = S.current(), st = p ? p.settings : {};
@@ -59,12 +59,13 @@
   function nav(s, push = true) {
     if (screen === 'game' && s !== 'game' && s !== 'celebrate' && s !== 'levelup') AU.stop();
     if (screen === 'mini' && s !== 'mini' && LG.kit) LG.kit.stop();
+    if (screen === 'mb' && s !== 'mb' && LG.mb) LG.mb.stop();   // Math Blast (js/games/mb.js): its clock and music stop when it is left
     screen = s; if (push) history.pushState({ s }, ''); render();
   }
-  window.addEventListener('popstate', () => { const t = PARENT[screen]; if (t) { screen = t; if (t === 'profiles') S.setCurrent(null); AU.stop(); render(); } else history.pushState({ s: screen }, ''); });
+  window.addEventListener('popstate', () => { const t = PARENT[screen]; if (t) { if (screen === 'mb' && LG.mb) LG.mb.stop(); screen = t; if (t === 'profiles') S.setCurrent(null); AU.stop(); render(); } else history.pushState({ s: screen }, ''); });
   function render() {
     applySettings(); $ov.innerHTML = '';
-    ({ profiles: rProfiles, hub: rHub, game: rGame, mini: () => LG.kit && LG.kit.render(), celebrate: rCelebrate, levelup: rLevelUp, stickers: rStickers, parent: rParent, newplayer: rNewPlayer, trail: () => LG.trail.render() })[screen]();
+    ({ profiles: rProfiles, hub: rHub, game: rGame, mini: () => LG.kit && LG.kit.render(), celebrate: rCelebrate, levelup: rLevelUp, stickers: rStickers, parent: rParent, newplayer: rNewPlayer, trail: () => LG.trail.render(), mb: () => LG.mb && LG.mb.render() })[screen]();
   }
   const sfx = n => AU.sfx(n, !S.current() || S.current().settings.sfx);
   const say = (parts, o) => AU.say(parts, o);
@@ -91,7 +92,7 @@
   /* ------------------------------ hub ------------------------------ */
   function rHub() {
     const p = S.current(); if (!p) return nav('profiles', false);
-    const tiles = `<button class="tile trail-tile" data-act="tr-open" style="--a:#ffb800;--b:#e07a00" aria-label="Ollie's Adventure Map"><span class="t-art">${art.icon('trail')}</span><span class="t-label">Ollie's Adventure Map</span></button>` + D.GAMES.filter(g => g.hub !== false).map(g => `<button class="tile ${g.play ? 'play' : 'locked'}" data-act="tile" data-id="${g.id}" style="--a:${g.a};--b:${g.b}" aria-label="${esc(g.name)}">
+    const tiles = `<button class="tile trail-tile" data-act="tr-open" style="--a:#ffb800;--b:#e07a00" aria-label="Ollie's Adventure Map"><span class="t-art">${art.icon('trail')}</span><span class="t-label">Ollie's Adventure Map</span></button>` + D.GAMES.filter(g => g.hub !== false).sort((a, b) => (b.top ? 1 : 0) - (a.top ? 1 : 0)).map(g => `<button class="tile ${g.play ? 'play' : 'locked'}" data-act="tile" data-id="${g.id}" style="--a:${g.a};--b:${g.b}" aria-label="${esc(g.name)}">
         <span class="t-art">${art.icon(g.id)}</span><span class="t-label">${esc(g.name)}</span>
         ${g.play ? '' : `<span class="t-lock">${UI.lock}</span><span class="t-soon">Soon</span>`}</button>`).join('');
     $app.innerHTML = `<section class="hub">
@@ -111,6 +112,11 @@
     if (!g.play) {
       const el = document.querySelector(`.tile[data-id="${id}"]`); el.classList.remove('wiggle'); void el.offsetWidth; el.classList.add('wiggle');
       sfx('soft'); setCap('Coming soon!'); say([AU.instr({ k: 'game_' + id, t: g.name }), { k: 'coming_soon', t: 'Coming soon!' }]); return;
+    }
+    if (id === 'mb' && LG.mb) {                          // Math Blast: its own screen, not a kit game
+      ask(LG.mb.line('title'));
+      if (limitReached()) return wrapUp();
+      return LG.mb.open();
     }
     if (id !== 'sh' && LG.kit && LG.kit.has(id)) {          // games built on js/kit.js
       ask({ k: 'game_' + id, t: g.name });   // the tile's name: navigation, read on the tile in reading mode
@@ -611,10 +617,10 @@
      so a tablet left on the table does not use up the day (the idle reminders stop by then too). */
   ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, () => { lastInput = Date.now(); }, true));
   setInterval(() => {
-    if ((screen !== 'game' && screen !== 'mini') || document.hidden || Date.now() - lastInput > 90000) return; const p = S.current(); if (!p) return;
+    if ((screen !== 'game' && screen !== 'mini' && screen !== 'mb') || document.hidden || Date.now() - lastInput > 90000) return; const p = S.current(); if (!p) return;
     tickBuf++; p.time[S.today()] = (p.time[S.today()] || 0) + 1;
     /* PROG-005: seconds per game per day (the last 60 days are kept) */
-    const gid = screen === 'game' ? 'sh' : (LG.kit.state && LG.kit.state.id) || 'sh', gt = p.gtime = p.gtime || {};
+    const gid = screen === 'game' ? 'sh' : screen === 'mb' ? 'mb' : (LG.kit.state && LG.kit.state.id) || 'sh', gt = p.gtime = p.gtime || {};
     if (!gt[S.today()]) { gt[S.today()] = {}; Object.keys(gt).sort().slice(0, -60).forEach(d => delete gt[d]); }
     gt[S.today()][gid] = (gt[S.today()][gid] || 0) + 1;
     if (tickBuf % 5 === 0) S.save();
@@ -685,7 +691,7 @@
           <label class="row">Sound Hunt level <select data-act="setlevel"><option value="auto" ${p.shHold ? '' : 'selected'}>Automatic (by mastery)</option>${S.LEVELS.filter(l => D.SKILLS.some(x => x.level === l) || l === 'B').map((l, i) => `<option value="${l}" ${p.shHold && S.LEVELS.filter(x => p.unlocked[x]).pop() === l ? 'selected' : ''}>${i === 0 ? 'Beginner only' : 'Up to ' + LG.kit.LVN[l]}</option>`).join('')}</select></label>
           <p class="note">On Automatic the next level opens when a level is mastered. Pick a level here to hold Sound Hunt there, up or down, until you choose Automatic again.</p>
           <div class="row">Start Sound Hunt over at <select data-kreset-lv="sh" aria-label="Start Sound Hunt again at">${S.LEVELS.filter(l => D.SKILLS.some(x => x.level === l) || l === 'B').map(l => `<option value="${l}" ${l === 'B' ? 'selected' : ''}>${esc(LG.kit.LVN[l] || l)}</option>`).join('')}</select> <button class="mini danger" data-act="kreset" data-g="sh">Reset level</button></div></div>
-        ${LG.trail ? LG.trail.parentCard(p) : ''}${LG.kit ? LG.kit.parentCard(p) : ''}
+        ${LG.trail ? LG.trail.parentCard(p) : ''}${LG.mb ? LG.mb.parentCard(p) : ''}${LG.kit ? LG.kit.parentCard(p) : ''}
         <div class="card-a"><h3>Mix-ups to watch</h3><ul>${conf}</ul></div>
         <div class="card-a"><h3>Play time</h3><p>Today <b>${todayM} min</b> of ${p.settings.dailyMin ? p.settings.dailyMin + (p.extra[S.today()] || 0) : 'no limit'} · last 7 days <b>${week} min</b> · stickers ${p.stickers.length}/${art.STICKER_IDS.length} · stars ${p.stars}</p>
           <button class="mini" data-act="extend">+10 minutes today</button></div>
@@ -938,7 +944,7 @@
       const worker = async () => {
         while (i < need.length) {
           const u = need[i++];
-          if (!now && (screen === 'game' || screen === 'mini')) { await new Promise(r => setTimeout(r, 1500)); i--; continue; }   // stay out of the way of a game in play
+          if (!now && (screen === 'game' || screen === 'mini' || screen === 'mb')) { await new Promise(r => setTimeout(r, 1500)); i--; continue; }   // stay out of the way of a game in play
           try { const r = await fetch(u, { cache: 'no-cache' }); if (r.status === 200) { await cache.put(new URL(u, location.href).pathname, r); OFF.have++; } else OFF.failed++; } catch (e) { OFF.failed++; if (!navigator.onLine) { i = need.length; } }
           if (OFF.have % 20 === 0) showOffline();
         }

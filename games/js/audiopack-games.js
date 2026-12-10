@@ -3188,4 +3188,10 @@
   A.new_am_mt2_hc_down = 'audio/new_am_mt2_hc_down.mp3';
   A.new_am_mt2_hc_side = 'audio/new_am_mt2_hc_side.mp3';
   A.new_am_mt2_hc_miss_clue = 'audio/new_am_mt2_hc_miss_clue.mp3';
+  A.new_mb_title = 'audio/new_mb_title.mp3';
+  A.new_mb_add = 'audio/new_mb_add.mp3';
+  A.new_mb_sub = 'audio/new_mb_sub.mp3';
+  A.new_mb_mul = 'audio/new_mb_mul.mp3';
+  A.new_mb_ready = 'audio/new_mb_ready.mp3';
+  A.new_mb_best = 'audio/new_mb_best.mp3';
 })(window.LG = window.LG || {});

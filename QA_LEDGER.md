@@ -24,6 +24,7 @@ Nothing has regressed yet.
 ### QA-2: the mascot is Ollie the owl
 - flagged: 2026-12 (earlier in the same work). "I want the little alien guy swapped out for the ollie the owl character"
 - rule: Every screen that shows the helper character shows the owl. The alien is never drawn anywhere, including pictures made inside a game (for example the "Did what" cards).
+- note (2026-12-09): "the alien" is the old teal helper with cat ears and a star antenna. The Math Blast invaders, which the owner asked for ("a space invaders like interface"), are allowed: they are round blobs with ball antennae, in yellow, pink, cyan, green, orange and purple, never teal, and never anything like the old helper. The old bookshelf cover that showed the old helper was replaced with an Ollie cover.
 - verify: `LG.art.mascot()` draws the owl; look at the profile screen, a game screen and the Silly Sentences "Did what" cards.
 - baseline: live site as deployed in commit `d210bc7`.
 - category: style

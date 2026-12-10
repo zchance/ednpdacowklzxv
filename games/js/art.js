@@ -251,6 +251,12 @@
       <path d="M82 30V6" stroke-width="3.6" fill="none"/><path d="M82 6l14 6-14 7z" fill="#ff5a5f"/>${star5(44, 56, 8, 3.4, '#ffd93d')}`,
     nn: () => `<rect x="6" y="58" width="88" height="28" rx="4" fill="#ffe9a8"/><path d="M14 58v10M26 58v6M38 58v10M50 58v6M62 58v10M74 58v6M86 58v10" fill="none" stroke-width="2.6"/>
       <rect x="10" y="14" width="46" height="26" rx="5" fill="#4d96ff"/><rect x="56" y="14" width="30" height="26" rx="5" fill="#ff9f43"/>`,
+    /* Math Blast: a rocket taking off through + − × */
+    mb: () => `<g transform="rotate(38 50 54)"><path d="M41 74h18l-9 24z" fill="#ffb800"/><path d="M45 74h10l-5 13z" fill="#ff5a5f" class="ns"/>
+      <path d="M36 52L22 72l15-2zM64 52l14 20-15-2z" fill="#7b3fe4"/><path d="M50 6c15 12 19 36 13 68H37C31 42 35 18 50 6z" fill="#fff"/>
+      <path d="M50 6c8 6 13 15 15 25H35c2-10 7-19 15-25z" fill="#ff4fa3"/><circle cx="50" cy="45" r="8" fill="#4dd4ff"/></g>
+      <path d="M14 16v16M6 24h16" stroke="#3fc46a" stroke-width="6" fill="none"/><path d="M70 86h18" stroke="#4d96ff" stroke-width="6" fill="none"/>
+      <path d="M8 66l12 12M20 66L8 78" stroke="#ff5a5f" stroke-width="5.5" fill="none"/>${star5(84, 16, 9, 4, '#ffd93d')}`,
     st: () => `<path d="M8 22Q30 12 50 24V86Q30 74 8 84z" fill="#fff"/><path d="M92 22Q70 12 50 24V86Q70 74 92 84z" fill="#fff"/>
       <path d="M50 24V86" fill="none"/><path d="M16 36q16-4 28 4M16 50q16-4 28 4" fill="none" stroke="#c9b6ff" stroke-width="3.4"/>
       ${star5(70, 48, 14, 6, '#ffd93d')}`,

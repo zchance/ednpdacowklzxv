@@ -358,3 +358,16 @@ Words & Letters, Discover the World, Art & Music and Healthy & Safe are wired in
 - 99 `new_am_safe_*` lines: 10 picture names (`n_*`, said alone and after "Tap the") and 89 question, clue and reason lines.
 - 12 lesson cards, `new_tr_safe_1` to `new_tr_safe_12`.
 - It also reuses five recorded Feelings & Friends lines (`new_am_feel_how`, `new_am_feel_help_q`, `new_am_feel_help_clue`, `new_am_feel_help_why`, `new_am_feel_help_no`).
+
+## Math Blast (6), added 2026-12-09, not recorded yet
+
+Short, bright arcade lines. The mode names and "Ready, set, go!" are said together at the start of a round. The list is `tools/new-clips/mb.json` (written by `node tools/map-clips.js`).
+
+| Key | Words |
+|---|---|
+| `new_mb_title` | Math Blast |
+| `new_mb_add` | Adding! |
+| `new_mb_sub` | Subtracting! |
+| `new_mb_mul` | Multiplying! |
+| `new_mb_ready` | Ready, set, go! |
+| `new_mb_best` | A new high score! |

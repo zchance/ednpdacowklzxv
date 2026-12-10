@@ -222,7 +222,8 @@
   }
   const yn = (c, o, yes) => Q(Object.assign({ cards: ynCards(yes), praise: yes ? YES : GREAT }, o));
   /* the hands-on forms (js/aq.js) do not look at what was asked lately: a question asked in the last six is made again (up to 20 tries) */
-  const fresh = (c, make) => { let it; for (let i = 0; i < 20; i++) { it = make(); if (!(c.recent || []).includes(it.key)) break; } return it; };
+  /* tries until a question not asked lately comes up: a sort with only seven ways needs many tries before five are used (20 sometimes gave up) */
+  const fresh = (c, make) => { let it; for (let i = 0; i < 200; i++) { it = make(); if (!(c.recent || []).includes(it.key)) break; } return it; };
   const sortQ = (c, id, o) => fresh(c, () => A.sort(c, Object.assign({ key: id, why: L('sort_done') }, o)));
   const pics = (list, label) => list.map(p => ({ id: p, html: A.img(p, label || 'a picture'), label: label || 'a picture' }));   // tokens that do not name their bin
   const yesNoBins = (yesWord, yesName, yesSays, yesPics, noWord, noName, noSays, noPics) => ({ yes: { word: yesWord, html: ICON('yes'), name: L(yesName), says: L(yesSays), items: pics(yesPics) },
@@ -361,8 +362,12 @@
     { id: 'needsort', label: 'Sorting: for a hot day or a cold day', make: c => sortQ(c, 'needsort', { ask: L('sorthot_q'),
       groups: { hot: { word: 'hot day', html: ICON('hot'), name: L('w_hotday'), says: L('is_hot'), items: pics(HOTDAY) }, cold: { word: 'cold day', html: ICON('cold'), name: L('w_coldday'), says: L('is_cold'), items: pics(COLDDAY) } } }) },
     /* week 14: being a good listener */
-    { id: 'lpart', label: 'How a good listener listens', make: c => fresh(c, () => { const t = c.pick(Object.keys(LPART)), [pic, nots] = LPART[t], w = c.shuffle(nots).slice(0, c.easy ? 1 : 2);
-      return Q({ key: `lpart:${t}:${w.slice().sort().join('+')}`, cards: c.shuffle([picCard(pic, true)].concat(w.map(p => picCard(p)))), ask: [L('lp_' + t)], tell: [L('lt_' + t)] }); }) },
+    /* every pairing of a body part with its wrong pictures is listed, and nx picks one not asked lately: a stop of five never repeats one
+       (picking at random and retrying sometimes did) */
+    { id: 'lpart', label: 'How a good listener listens', make: c => { const all = Object.keys(LPART).flatMap(t => { const n = LPART[t][1].slice().sort();
+        return c.easy ? n.map(x => t + ':' + x) : n.flatMap((x, i) => n.slice(i + 1).map(y => t + ':' + x + '+' + y)); });
+      const k = nx(c, 'lpart:', all), [t, ws] = k.split(':'), pic = LPART[t][0], w = ws.split('+');
+      return Q({ key: 'lpart:' + k, cards: c.shuffle([picCard(pic, true)].concat(w.map(p => picCard(p)))), ask: [L('lp_' + t)], tell: [L('lt_' + t)] }); } },
     { id: 'listen1', label: 'Listening for a word', make: c => { const pic = nx(c, 'listen1:', Object.keys(WORD)), w = c.shuffle(Object.keys(WORD).filter(p => p !== pic)).slice(0, c.easy ? 2 : 3);
       return Q({ key: 'listen1:' + pic, cards: c.shuffle([picCard(pic, true)].concat(w.map(p => picCard(p, false, [WORD[p]])))), ask: [L('listen_q'), WORD[pic]], tell: [WORD[pic]], yes: [L('good_listen')] }); } },
     { id: 'listenord', label: 'Listening: three things in order', make: c => fresh(c, () => { const ps = c.shuffle(Object.keys(WORD)).slice(0, 3);

@@ -114,7 +114,7 @@ const fresh = (o) => { const h = boot(o); const p = h.S.addProfile({ nick: 'T', 
     kit.api.wrong(null, { caption: 'x', parts: [] }, { pic: 'dog' }); assert.strictEqual(S.itemsFor(p.id).pop().t, undefined, 'only the first miss of a question keeps the words');
     LG.app.nav('hub');
     const card = LG.report.gameCard(p, 'rt'); assert.ok(card.includes('missed 1 time'), 'the miss is listed'); assert.ok(card.includes('dog'));
-    for (let i = 0; i < 10; i++) S.logItem(p, { g: 'rt', l: 'B', s: 'rt:pick', q: 'k' + i, ok: false, ft: false, a: 0, t: 'Which one rhymes with cat (answer: hat)' });
+    for (let i = 0; i < 10; i++) S.logItem(p, { g: 'rt', l: 'B', s: 'rt:pick', q: 'k' + i, ok: false, ft: false, a: 0, t: 'Which one rhymes with zork (answer: bork)' });   /* words no real question uses, so the miss above never adds to this count */
     assert.strictEqual(kit.skillState(p, 'rt', 'B', 'pick'), 'needs review');
     const card2 = LG.report.gameCard(p, 'rt'); assert.ok(/needs review/.test(card2)); assert.ok(/To try away from the screen/.test(card2)); assert.ok(/missed 10 times/.test(card2));
     assert.ok(/Needs review/.test(LG.report.summaryCard(p, 'rt')));

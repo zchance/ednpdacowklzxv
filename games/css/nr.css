@@ -1,0 +1,145 @@
+/* Number Runner (js/games/nr.js): its forest-path scene. Everything shared by the arcade games (selector, HUD, end screen) is in
+   css/arcade.css (ab-...); the round's screen is "ab ab-play g-nr nopad" and its stage "ab-stage nr-stage" (a size container: cqw / cqh).
+   The road box (.nr-road) is as wide as --rw; the vanishing point is at 50% across and 27% down: the gates and the scenery grow from it. */
+
+/* --- the selector --- */
+.g-nr .nr-row { display: flex; align-items: center; justify-content: center; gap: 1vmin 2vmin; flex-wrap: wrap; }
+.g-nr .nr-row + .nr-row { margin-top: 1.4vmin; }
+.g-nr .nr-rlab { margin: 0; }
+.g-nr .ab-mode b { font-size: max(40px, 7.6vmin); }
+
+/* --- the stage: sky, hills, the path --- */
+.nr-stage { touch-action: none; -webkit-user-select: none; user-select: none; }
+.nr-world { position: absolute; inset: 0; overflow: hidden; --rw: min(100cqw, 125cqh); --spd: 2.6s;
+  background: linear-gradient(180deg, #7fc8ff 0%, #cdeeff 27.5%, #82c972 28%, #57a64d 100%); }
+.nr-world.nr-l1 { background: linear-gradient(180deg, #ffb35c 0%, #ffe2a6 27.5%, #9cc75e 28%, #6c9f43 100%); }
+.nr-world.nr-l2 { background: linear-gradient(180deg, #5a4fc4 0%, #f49ac1 27.5%, #5d9f63 28%, #2f6c48 100%); }
+.nr-sun { position: absolute; right: 7%; top: 5cqh; width: 12cqh; height: 12cqh; border-radius: 50%; background: #fff3a6; box-shadow: 0 0 0 1.4cqh rgba(255,243,166,.45); }
+.nr-l1 .nr-sun { background: #ffd36b; top: 13cqh; } .nr-l2 .nr-sun { background: #f4f1ff; box-shadow: 0 0 0 1.4cqh rgba(244,241,255,.3); }
+.nr-hills { position: absolute; left: 0; width: 100%; top: 20cqh; height: 8.2cqh; display: block; }
+.nr-road { position: absolute; top: 0; bottom: 0; left: 50%; width: var(--rw); margin-left: calc(var(--rw) / -2); }
+.nr-roadsvg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+.nr-svg { display: block; width: 100%; height: 100%; overflow: visible; stroke: #2a5a3a; stroke-width: 2.5; stroke-linejoin: round; }
+
+/* the scenery runs toward the eye: each mover sits at its near spot (--tx: its centre as a part of the road's width, on the ground)
+   and is scaled from the vanishing point, so it slides out along the perspective lines; 1/scale falls evenly, as in a real run */
+.nr-scen { position: absolute; inset: 0; }
+.nr-mv { position: absolute; bottom: 0; --w: calc(var(--rw) * .3); --h: min(40cqh, calc(var(--rw) * .34)); width: var(--w); height: var(--h);
+  left: calc(var(--rw) * var(--tx) - var(--w) / 2); transform-origin: calc(var(--rw) * (.5 - var(--tx)) + var(--w) / 2) calc(var(--h) - 73cqh);
+  animation: nrScen var(--spd) linear infinite; animation-delay: calc(var(--spd) * var(--k) * -1); will-change: transform; }
+.nr-peb { --w: calc(var(--rw) * .05); --h: calc(var(--rw) * .032); border-radius: 50%; background: #fff6dc; box-shadow: inset 0 -.4cqh 0 #d9b98a; }
+@keyframes nrScen { 0% { transform: scale(.05); opacity: 0; } 10% { opacity: 1; } 25% { transform: scale(.066); } 50% { transform: scale(.097); } 75% { transform: scale(.183); } 90% { transform: scale(.39); } 100% { transform: scale(1.6); opacity: 1; } }
+.nr-world.nr-boost .nr-scen { animation: nrWhoosh .6s ease-out; transform-origin: 50% 27%; }
+@keyframes nrWhoosh { 30% { transform: scale(1.05); } }
+/* speed lines on a right answer: a quick fan from the vanishing point */
+.nr-speed { position: absolute; left: 50%; top: 27%; width: 0; height: 0; z-index: 2; opacity: 0; pointer-events: none; }
+.nr-speed i { position: absolute; left: 0; top: 0; width: 46cqh; height: .7cqh; margin-top: -.35cqh; border-radius: 99px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.85));
+  transform-origin: 0 50%; transform: rotate(calc(90deg + var(--a))) translateX(18cqh); }
+.nr-world.nr-boost .nr-speed { animation: nrBoost .6s ease-out; }
+.nr-world.nr-boost .nr-speed i { animation: nrLine .6s ease-out; animation-delay: var(--d); }
+@keyframes nrBoost { 0% { opacity: 0; } 20% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes nrLine { from { transform: rotate(calc(90deg + var(--a))) translateX(8cqh); } to { transform: rotate(calc(90deg + var(--a))) translateX(48cqh); } }
+
+/* --- the gates: a row of three, coming toward Ollie over the speed-bonus window (from scale .52 to 1, css nrCome = js scaleAt) --- */
+.nr-host { position: absolute; inset: 0; }
+.nr-gates { position: absolute; inset: 0; z-index: 3; pointer-events: none; transform-origin: 50% 27%; will-change: transform;
+  animation: nrCome var(--dur, 5s) linear var(--dl, 0ms) forwards; }
+@keyframes nrCome { 0% { transform: scale(.52); } 25% { transform: scale(.591); } 50% { transform: scale(.684); } 75% { transform: scale(.8125); } 100% { transform: scale(1); } }
+.nr-gates.nr-pass { animation: nrPass .42s ease-in forwards; }      /* right: the row rushes in and past */
+@keyframes nrPass { 0% { transform: scale(var(--s0, 1)); } 40% { transform: scale(1); } 100% { transform: scale(1.5); } }
+.nr-gates.nr-stop { animation: nrStop .22s ease-out forwards; }     /* wrong or too late: the row reaches him and stays */
+@keyframes nrStop { 0% { transform: scale(var(--s0, 1)); } 100% { transform: scale(1); } }
+.nr-gate { --gw: calc(var(--rw) * .28); --gc: #ff9f1a; position: absolute; bottom: 16cqh; width: var(--gw); height: min(32cqh, calc(var(--rw) * .36)); left: calc(var(--rw) * var(--gx) - var(--gw) / 2); }
+.nr-c0 { --gc: #ff4fa3; } .nr-c1 { --gc: #ff9f1a; } .nr-c2 { --gc: #4d96ff; }   /* colours by lane only: never a hint */
+.nr-post { position: absolute; bottom: 0; top: 30%; width: 13%; border-radius: 99px; background: linear-gradient(90deg, #a87450, #7a4d31); box-shadow: inset 0 0 0 calc(var(--gw) * .015) #5e3a22; }
+.nr-pl { left: 4%; } .nr-pr { right: 4%; }
+.nr-tape { position: absolute; left: 12%; right: 12%; top: 64%; height: 9%; border-radius: 99px; background: repeating-linear-gradient(90deg, var(--gc) 0 14%, #fff 14% 26%); box-shadow: 0 calc(var(--gw) * .015) 0 rgba(0,0,0,.2); }
+.nr-sign { position: absolute; left: -3%; right: -3%; top: 0; height: 50%; box-sizing: border-box; display: flex; align-items: center; justify-content: center;
+  background: #fffdf4; color: #3b2f63; border: calc(var(--gw) * .045) solid var(--gc); border-radius: calc(var(--gw) * .14); box-shadow: 0 calc(var(--gw) * .04) 0 rgba(40,0,80,.3);
+  font-size: calc(var(--gw) * .4); font-weight: 700; line-height: 1; white-space: nowrap; }
+/* right: the gate shatters into sparkles (at most 40 pieces) */
+.nr-gate.nr-hit .nr-sign { animation: nrPop .4s ease-out forwards; }
+@keyframes nrPop { 30% { transform: scale(1.2); opacity: 1; } 100% { transform: scale(1.5) rotate(-8deg); opacity: 0; } }
+.nr-gate.nr-hit .nr-pl { animation: nrFallL .4s ease-in forwards; } .nr-gate.nr-hit .nr-pr { animation: nrFallR .4s ease-in forwards; }
+@keyframes nrFallL { to { transform: translateX(-70%) rotate(-50deg); opacity: 0; } }
+@keyframes nrFallR { to { transform: translateX(70%) rotate(50deg); opacity: 0; } }
+.nr-gate.nr-hit .nr-tape { animation: nrSnap .3s ease-out forwards; }
+@keyframes nrSnap { to { transform: scaleX(1.5); opacity: 0; } }
+.nr-gate.nr-gone { animation: nrOut .3s ease-out forwards; }
+@keyframes nrOut { to { opacity: 0; } }
+.nr-burst { position: absolute; left: 50%; top: 25%; width: 0; height: 0; font-size: calc(var(--gw) * .55); pointer-events: none; z-index: 2; }
+.nr-burst b { position: absolute; left: -.1em; top: -.1em; width: .2em; height: .2em; border-radius: 50%; background: var(--c); transform: rotate(var(--a)); animation: nrSpark .42s ease-out forwards; }
+.nr-burst b.nr-st { width: .34em; height: .34em; left: -.17em; top: -.17em; border-radius: 0; clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+@keyframes nrSpark { to { transform: rotate(var(--a)) translateX(var(--r)) scale(.4); opacity: 0; } }
+.nr-ring { position: absolute; left: -.5em; top: -.5em; width: 1em; height: 1em; box-sizing: border-box; border-radius: 50%; border: .08em solid #fff; animation: nrRing .4s ease-out forwards; }
+@keyframes nrRing { from { transform: scale(.2); opacity: 1; } to { transform: scale(2.2); opacity: 0; } }
+/* wrong: the chosen gate goes grey and wobbles; the right one glows */
+.nr-gate.nr-fizzle { filter: grayscale(1); opacity: .55; animation: nrWob .4s ease-in-out; }
+@keyframes nrWob { 25% { transform: rotate(-4deg); } 75% { transform: rotate(4deg); } }
+.nr-gate.nr-glow .nr-sign { border-color: #3fc46a; color: #1d8f50; box-shadow: 0 0 0 calc(var(--gw) * .03) #fff, 0 0 calc(var(--gw) * .2) calc(var(--gw) * .06) #9be15d; animation: nrGlow .45s ease-in-out infinite alternate; }
+@keyframes nrGlow { to { transform: scale(1.08); } }
+
+/* --- the lanes: three tall buttons over the path (tap a lane to run through its gate) --- */
+.nr-lanes { position: absolute; left: 0; right: 0; top: 24cqh; bottom: 0; display: flex; z-index: 5; }
+.nr-lane { flex: 1; min-width: 56px; min-height: 56px; border: 0; margin: 0; padding: 0; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; border-radius: 3cqh; }
+.nr-lane:active { background: rgba(255,255,255,.14); }
+.nr-lane:focus-visible { outline: .6vmin dashed #fff; outline-offset: -1vmin; }
+
+/* --- Ollie, running in his lane --- */
+.nr-runner { --ow: min(22cqh, calc(var(--rw) * .26)); position: absolute; bottom: 1cqh; left: calc(var(--rw) / 2 - var(--ow) / 2); width: var(--ow); height: var(--ow); z-index: 4; pointer-events: none;
+  font-size: calc(var(--ow) * .2); transform: translateX(calc((var(--ln, 1) - 1) * var(--rw) / 3)); transition: transform .16s cubic-bezier(.3,1.3,.5,1); }
+.nr-shadow { position: absolute; left: 18%; right: 18%; bottom: -3%; height: 12%; border-radius: 50%; background: rgba(0,0,0,.2); }
+.nr-bob { width: 100%; height: 100%; animation: nrRun .3s ease-in-out infinite alternate; }
+@keyframes nrRun { to { transform: translateY(-6%); } }
+.nr-ollie, .nr-ollie svg { width: 100%; height: 100%; }
+.nr-runner.nr-dash .nr-ollie { animation: nrDash .42s ease-out; }
+@keyframes nrDash { 35% { transform: translateY(-16%) scale(.9); } }
+.nr-runner.nr-bonk .nr-ollie { animation: nrBonk .5s ease-out; }
+@keyframes nrBonk { 20% { transform: translateY(6%) scale(1.12, .84); } 50% { transform: rotate(-6deg); } 75% { transform: rotate(5deg); } }
+.nr-runner.nr-huh .nr-ollie { animation: nrHuh .6s ease-in-out; }
+@keyframes nrHuh { 30%, 70% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
+.nr-runner.nr-yay .nr-ollie { animation: nrYay .7s ease-in-out; }
+@keyframes nrYay { 50% { transform: translateY(-18%) rotate(180deg); } 100% { transform: rotate(360deg); } }
+/* dizzy stars circle his head for a moment after a bonk */
+.nr-dizzy { position: absolute; left: 50%; top: 4%; width: 0; height: 0; opacity: 0; transition: opacity .2s; }
+.nr-runner.nr-dizzy-on .nr-dizzy { opacity: 1; }
+.nr-dizzy i { position: absolute; left: -.3em; top: -.3em; width: .6em; height: .6em; background: #ffd93d; animation: nrOrbit .9s linear infinite;
+  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+.nr-dizzy i:nth-child(2) { animation-delay: -.3s; } .nr-dizzy i:nth-child(3) { animation-delay: -.6s; }
+@keyframes nrOrbit { 0% { transform: translate(-1.6em, 0) scale(.8); } 25% { transform: translate(0, .45em) scale(1); } 50% { transform: translate(1.6em, 0) scale(.8); } 75% { transform: translate(0, -.45em) scale(.55); } 100% { transform: translate(-1.6em, 0) scale(.8); } }
+/* the end: Ollie runs off up the path */
+.ab-stage.away .nr-runner { transition: none; animation: nrAway .55s ease-in forwards; }
+@keyframes nrAway { to { transform: translate(calc((var(--ln, 1) - 1) * var(--rw) / 3), -45cqh) scale(.3); opacity: 0; } }
+.ab-stage.away .nr-gates { animation: nrOut .3s forwards; }
+
+/* --- the banner with the question --- */
+.nr-banner { position: absolute; top: 1.5cqh; left: 0; right: 0; margin: 0 auto; width: fit-content; max-width: 94cqw; box-sizing: border-box; z-index: 6;
+  display: flex; flex-direction: column; align-items: center; background: #fffdf4; color: #3b2f63; border-radius: .3em; padding: .08em .5em .14em;
+  font-size: min(10cqw, 11cqh); font-weight: 700; line-height: 1.1; white-space: nowrap; box-shadow: 0 .08em 0 rgba(40,0,80,.35), inset 0 0 0 .06em #ffd93d; }
+.nr-banner.nr-off { visibility: hidden; }
+.nr-banner.nr-new { animation: nrIn .25s ease-out; }
+@keyframes nrIn { from { transform: scale(.85); opacity: .3; } }
+.nr-lab { font-size: .36em; color: #6b5fa0; }
+.nr-q { display: flex; align-items: center; gap: .2em; }
+.nr-ans { font-style: normal; display: inline-block; min-width: 1.4em; text-align: center; background: #ece6ff; color: #8f7fc0; border-radius: .22em; padding: 0 .12em; box-shadow: inset 0 -.06em 0 #c9bfee; }
+.nr-ans.nr-ok { background: #3fc46a; color: #fff; box-shadow: inset 0 -.06em 0 #25963f; }
+.nr-ans.nr-fix { background: #fff; color: #1d8f50; outline: .08em solid #3fc46a; }
+.nr-arr { font-style: normal; color: #ff7a1a; font-size: .8em; }
+/* reduce motion only: the time the gates have left, as a bar that shrinks (the gates do not travel) */
+.nr-timer { display: none; position: absolute; left: 4%; right: 4%; top: .4cqh; height: 1cqh; min-height: 5px; border-radius: 99px; background: rgba(255,255,255,.4); overflow: hidden; z-index: 7; }
+.nr-timer i { display: block; height: 100%; background: #ff7a1a; transform-origin: left; transform: scaleX(var(--f, 1)); transition: transform .1s linear; }
+
+/* --- reduce motion: no scrolling scenery, the gates simply appear, lane changes are instant, no particles; fades and glows only --- */
+@keyframes nrFadeIn { from { opacity: 0; } }
+@keyframes nrFadeOut { to { opacity: 0; } }
+body.rm .nr-timer { display: block; }
+body.rm .nr-mv { animation: none !important; transform: scale(calc(.1 + var(--k) * .45)); }
+body.rm .nr-gates { animation: nrFadeIn .3s ease-out !important; transform: scale(.8) !important; }
+body.rm .nr-gates.nr-pass, body.rm .nr-gates.nr-stop { animation: none !important; }
+body.rm .nr-gate.nr-hit .nr-sign, body.rm .nr-gate.nr-hit .nr-post, body.rm .nr-gate.nr-hit .nr-tape { animation: nrFadeOut .35s forwards !important; }
+body.rm .nr-gate.nr-fizzle, body.rm .nr-gate.nr-glow .nr-sign { animation: none !important; }
+body.rm .nr-runner { transition: none !important; }
+body.rm .nr-bob, body.rm .nr-runner .nr-ollie, body.rm .nr-dizzy i, body.rm .nr-world .nr-scen { animation: none !important; }
+body.rm .nr-dizzy i:nth-child(1) { transform: translate(-1.5em, 0); } body.rm .nr-dizzy i:nth-child(2) { transform: translate(0, -.4em); } body.rm .nr-dizzy i:nth-child(3) { transform: translate(1.5em, 0); }
+body.rm .nr-speed, body.rm .nr-burst { display: none !important; }
+body.rm .nr-banner.nr-new { animation: nrFadeIn .25s !important; }

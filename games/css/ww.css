@@ -1,0 +1,110 @@
+/* Word Whack (js/games/ww.js): its mode colours and the meadow scene. The shared arcade screens (selector, HUD, end screen) are in
+   css/arcade.css (ab-...); the screen is "ab ab-play g-ww nopad" (custom input: the moles are the answers, so the stage fills the screen). */
+
+/* --- the selector --- */
+.g-ww .ww-eg { font-family: 'Kid Reader', 'Andika', sans-serif; color: #ffd93d; }
+
+/* --- the scene: sky over a meadow; Ollie, his speech bubble (say it again) and the word jar on top, the holes below --- */
+.ww-scene { display: grid; grid-template-rows: minmax(0, 24%) minmax(0, 1fr); background: linear-gradient(180deg, #8fd8ff 0%, #c9f0ff 22%, #8ed96b 24%, #6cc653 60%, #4fae3f 100%); }
+.ww-top { grid-row: 1; display: flex; align-items: center; justify-content: space-between; gap: 2cqw; padding: 1cqh 3cqw 0; min-height: 0; }
+.ww-ollie { height: min(96%, 30cqw); aspect-ratio: 148 / 150; flex: none; }
+.ww-ollie.ww-hop { animation: wwHop .45s ease-out; }
+.ww-ollie.ww-spin { animation: wwSpin .7s ease-in-out; }
+@keyframes wwHop { 40% { transform: translateY(-14%); } }
+@keyframes wwSpin { to { transform: rotate(360deg); } }
+/* the speech bubble: a big button that says the word again */
+.ww-say { position: relative; flex: none; margin-right: auto; height: min(78%, 22cqw); min-height: 60px; max-height: 120px; aspect-ratio: 1.45; border: 0; cursor: pointer; padding: 0;
+  background: #fff; border-radius: 40%; box-shadow: 0 .8vmin 0 rgba(40,0,80,.25), inset 0 0 0 max(3px, .5vmin) #4d96ff; -webkit-tap-highlight-color: transparent; }
+.ww-say::before { content: ''; position: absolute; left: -9%; bottom: 18%; width: 22%; height: 26%; background: #fff; clip-path: polygon(100% 0, 0 70%, 100% 100%); }
+.ww-spk { width: 62%; height: 62%; display: block; margin: auto; }
+.ww-say:active { transform: translateY(.6vmin); }
+.ww-say.ww-ping .ww-spk { animation: wwPing .5s ease-out; }
+@keyframes wwPing { 30% { transform: scale(1.2); } }
+/* the word jar: the words caught this round */
+.ww-jar { position: relative; flex: none; height: min(96%, 26cqw); aspect-ratio: 100 / 124; }
+.ww-jar svg { width: 100%; height: 100%; }
+.ww-jn { position: absolute; left: 0; right: 0; bottom: 4%; text-align: center; font-size: max(18px, 9cqh); line-height: 1; color: #3b2f63; text-shadow: 0 0 .2em #fff, 0 0 .2em #fff; pointer-events: none; }
+.ww-jar.ww-gulp { animation: wwGulp .45s ease-out; }
+@keyframes wwGulp { 30% { transform: scale(1.14, .9); } 60% { transform: scale(.95, 1.06); } }
+.ww-endjar { display: inline-block; width: 1.1em; height: 1.4em; vertical-align: middle; margin-right: .2em; }
+.ww-endjar svg { width: 100%; height: 100%; }
+
+/* --- the holes: 2 by 2 (or 2 + 1) on a phone, one row on a wide screen --- */
+.ww-field { grid-row: 2; display: flex; flex-wrap: wrap; justify-content: center; align-content: space-evenly; gap: 0 3cqw; padding: 0 2cqw 1cqh; min-height: 0; }
+.ww-hole { position: relative; width: 45cqw; height: 46%; border: 0; padding: 0; margin: 0; background: none; cursor: pointer; font: inherit; container-type: size; -webkit-tap-highlight-color: transparent; }
+@media (orientation: landscape) {
+  .ww-field { flex-wrap: nowrap; align-content: center; align-items: flex-end; gap: 0 2cqw; }
+  .ww-hole { height: 88%; max-height: 52cqw; width: 23cqw; }
+  .ww-field.ww-n3 .ww-hole { width: 28cqw; }
+}
+.ww-back { position: absolute; left: 10%; right: 10%; bottom: 13cqh; height: 17cqh; border-radius: 50%; background: radial-gradient(ellipse at 50% 70%, #2a1a10 40%, #5a3a24 100%); }
+.ww-win { position: absolute; left: 0; right: 0; top: 0; bottom: 21.5cqh; overflow: hidden; }
+.ww-rim { position: absolute; left: -2%; right: -2%; bottom: 0; height: 25cqh; z-index: 3; pointer-events: none; }
+.ww-rim svg { width: 100%; height: 100%; }
+.ww-rimart { overflow: visible; }
+.ww-pop, .ww-low { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+/* the mole pops up (a little after its neighbour), stays up for the speed-bonus window, then bobs lower; its card stays readable */
+.ww-pop { transform: translateY(105%); animation: wwUp .38s cubic-bezier(.3,1.5,.6,1) calc(var(--dl, 0ms) + var(--i, 0) * 70ms) both; }
+.ww-low { animation: wwLow .7s ease-in-out calc(var(--dl, 0ms) + var(--bw, 5000ms)) forwards; }
+@keyframes wwUp { from { transform: translateY(105%); } to { transform: translateY(0); } }
+@keyframes wwLow { to { transform: translateY(17cqh); } }
+.ww-card { position: relative; z-index: 2; margin-bottom: -5cqh; max-width: 94cqw; box-sizing: border-box; white-space: nowrap; font-family: 'Kid Reader', 'Andika', sans-serif; font-weight: 700; line-height: 1.15;
+  font-size: min(calc(84cqw / (var(--n, 4) * .56 + .7)), 20cqh); color: #3a2f5b; background: #fff; border-radius: .28em; padding: .04em .3em; border: max(3px, .09em) solid var(--kc, #4d96ff);
+  box-shadow: 0 .1em 0 rgba(40,0,80,.25); transition: box-shadow .2s; }
+.ww-mole { width: min(66cqw, 47cqh); aspect-ratio: 120 / 124; position: relative; z-index: 1; }
+.ww-mole svg { width: 100%; height: 100%; transform-origin: 50% 100%; }
+.ww-band { fill: var(--kc, #4d96ff); }
+.ww-eh { display: none; }
+.ww-eo { transform-box: fill-box; transform-origin: center; animation: wwBlink 4.2s infinite calc(var(--i, 0) * -1.1s); }
+@keyframes wwBlink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+.ww-k0 { --kc: #ff8fc7; } .ww-k1 { --kc: #4d96ff; } .ww-k2 { --kc: #ffb800; } .ww-k3 { --kc: #2fbf71; }
+.ww-hole.ww-new .ww-back, .ww-hole.ww-new .ww-rim { animation: wwOpen .45s cubic-bezier(.3,1.5,.6,1) both; }   /* a wave opens a new hole */
+@keyframes wwOpen { from { transform: scale(0); } }
+.ww-hole:active .ww-card { transform: translateY(.06em); }
+.ww-hee { position: absolute; right: 2cqw; top: 20cqh; z-index: 4; font-style: normal; font-weight: 700; font-size: max(14px, 11cqh); color: #fff; text-shadow: 0 .08em 0 #b02a74; opacity: 0; pointer-events: none; }
+
+/* --- right: a soft toy mallet bonks the mole, stars burst, it giggles and ducks; the others duck too; its card flies to the jar --- */
+/* the mallet's head and the stars land on the top of the mole's head: --top is where it is (its window ends 21.5cqh up, the mole is
+   min(66cqw, 47cqh) wide, its head starts a third of the way down); lower by 17cqh once it has bobbed lower (ww-lo) */
+.ww-hole { --top: calc(78.5cqh - min(44cqw, 31.3cqh)); } .ww-hole.ww-lo { --top: calc(95.5cqh - min(44cqw, 31.3cqh)); }
+.ww-mallet { position: absolute; left: 34cqw; top: calc(var(--top) - 17cqw); width: 46cqw; height: 46cqw; z-index: 5; pointer-events: none; opacity: 0; transform-origin: 88% 92%; }
+.ww-mallet svg { width: 100%; height: 100%; }
+.ww-bonk .ww-mallet { animation: wwMallet .42s ease-in both; }
+@keyframes wwMallet { 0% { opacity: 1; transform: rotate(60deg); } 40% { opacity: 1; transform: rotate(-8deg); } 70% { opacity: 1; transform: rotate(10deg); } 100% { opacity: 0; transform: rotate(30deg); } }
+.ww-bonk .ww-card { visibility: hidden; }
+.ww-bonk .ww-eo { display: none; } .ww-bonk .ww-eh { display: inline; }
+.ww-bonk .ww-mole svg { animation: wwSquash .3s ease-out .12s both; }
+@keyframes wwSquash { 40% { transform: scale(1.12, .78); } 100% { transform: scale(1, 1); } }
+.ww-bonk .ww-hee { animation: wwHee .45s ease-out .15s both; }
+@keyframes wwHee { 0% { opacity: 0; transform: translateY(20%) scale(.6); } 40% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-40%); } }
+.ww-bonk .ww-pop, .ww-down .ww-pop { animation: wwDuck .26s ease-in both; }
+.ww-bonk .ww-pop { animation-delay: .2s; }
+@keyframes wwDuck { from { transform: translateY(0); } to { transform: translateY(105%); } }
+.ww-stars { position: absolute; left: 50%; top: var(--top); width: 0; height: 0; z-index: 6; pointer-events: none; }
+.ww-stars i { position: absolute; left: -4.5cqw; top: -4.5cqw; width: 9cqw; height: 9cqw; background: var(--c); opacity: 0;
+  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); animation: wwStar .5s ease-out .1s forwards; }
+@keyframes wwStar { 0% { opacity: 1; transform: rotate(var(--a)) translateY(0) scale(.4); } 100% { opacity: 0; transform: rotate(var(--a)) translateY(calc(var(--r) * -1)) scale(1.1); } }
+.ww-fx { position: absolute; inset: 0; pointer-events: none; z-index: 8; }
+.ww-fly { position: absolute; display: flex; align-items: center; justify-content: center; box-sizing: border-box; white-space: nowrap; font-family: 'Kid Reader', 'Andika', sans-serif; font-weight: 700;
+  color: #3a2f5b; background: #fff; border-radius: .28em; border: 3px solid #ffd93d; animation: wwFly .46s cubic-bezier(.45,0,.7,.5) forwards; }
+@keyframes wwFly { 0% { transform: translate(0, 0) scale(1); } 45% { transform: translate(calc(var(--dx) * .45), calc(var(--dy) * .45 - 8vmin)) scale(.7) rotate(-8deg); } 100% { transform: translate(var(--dx), var(--dy)) scale(.18) rotate(-20deg); opacity: .6; } }
+
+/* --- wrong: that mole shrugs and ducks, the right card glows (and Ollie says the word again) --- */
+.ww-shrug .ww-mole svg { animation: wwShrug .5s ease-in-out both; }
+@keyframes wwShrug { 25% { transform: rotate(-9deg); } 50% { transform: rotate(8deg) translateY(-4%); } 75% { transform: rotate(-4deg); } 100% { transform: none; } }
+.ww-shrug .ww-card { background: #eee9f8; color: #8f7fc0; }
+.ww-shrug .ww-pop { animation: wwDuck .28s ease-in .55s both; }
+.ww-glow .ww-card { border-color: #ffd93d; box-shadow: 0 0 0 .12em #fff, 0 0 .5em .2em #ffd93d; animation: wwGlow .5s ease-in-out infinite alternate; }
+@keyframes wwGlow { to { transform: scale(1.08); } }
+
+/* --- reduce motion: the moles fade in and out; nothing pops, bonks, bursts or flies --- */
+body.rm .ww-pop { transform: none; animation: wwFadeIn .3s calc(var(--dl, 0ms) + var(--i, 0) * 70ms) both; }
+body.rm .ww-low, body.rm .ww-eo, body.rm .ww-ollie, body.rm .ww-jar, body.rm .ww-hole.ww-new .ww-back, body.rm .ww-hole.ww-new .ww-rim, body.rm .ww-say .ww-spk { animation: none !important; }
+body.rm .ww-bonk .ww-pop, body.rm .ww-down .ww-pop { animation: wwFadeOut .3s both; }
+body.rm .ww-shrug .ww-pop { animation: wwFadeOut .3s .5s both; }
+body.rm .ww-mallet, body.rm .ww-stars, body.rm .ww-fly, body.rm .ww-hee { display: none; }
+body.rm .ww-bonk .ww-mole svg, body.rm .ww-shrug .ww-mole svg { animation: none; }
+body.rm .ww-glow .ww-card { animation: none; }
+body.rm .ww-bonk .ww-card { visibility: visible; }
+@keyframes wwFadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes wwFadeOut { from { opacity: 1; } to { opacity: 0; } }

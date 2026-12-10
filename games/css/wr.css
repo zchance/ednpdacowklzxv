@@ -1,0 +1,121 @@
+/* Spell Race (js/games/wr.js): its selector extras and the race scene. Everything shared by the arcade games (the selector, the HUD, the end
+   screen) is in css/arcade.css with classes ab-...; the screen is "ab ab-play g-wr nopad". The stage is a sky with the race track on top,
+   the picture and the letter slots in the middle and the letter tiles below (beside them on a wide screen). */
+
+/* --- the selector: word samples on the mode buttons, sample pictures, Easy (only the word's letters; the engine's "pick from 4" switch is hidden) --- */
+.g-wr .ab-row .ab-easy { display: none; }
+.g-wr .ab-mode b { font-size: max(26px, 5.4vmin); }
+.g-wr .ab-modes.many .ab-mode b { font-size: max(24px, 4.6vmin); }
+.wr-menu { display: flex; flex-direction: column; align-items: center; gap: 1.6vmin; }
+.wr-ex { display: flex; gap: 2vmin; justify-content: center; }
+.wr-expic { width: max(56px, 10vmin); height: max(56px, 10vmin); background: #fff; border-radius: 2.4vmin; padding: .6vmin; box-sizing: border-box; box-shadow: 0 .6vmin 0 rgba(40,0,80,.3); }
+.wr-easy { margin: 0 auto; }
+.wr-easy.wr-on i { background: #3fc46a; box-shadow: inset 0 0 0 .5vmin #25963f; }
+.wr-easy.wr-on i::after { content: '¹3'; color: #fff; display: block; text-align: center; line-height: max(30px, 5vmin); font-size: max(20px, 3.4vmin); }
+.wr-mi { font-size: max(30px, 6vmin); color: #fff; letter-spacing: .04em; }
+
+/* --- the stage --- */
+.wr-stage { background: linear-gradient(180deg, #78cbff 0%, #b9e7ff 55%, #dff6ff 100%); }
+.wr-scene { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: 'track' 'main' 'tiles';
+  gap: max(6px, 1.6cqh); padding: max(6px, 1.4cqh) max(8px, 2cqw) max(8px, 2cqh); box-sizing: border-box; --ts: clamp(56px, min(15cqw, 13cqh), 104px); }
+@container (min-aspect-ratio: 13 / 10) {
+  .wr-scene { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: 'track track' 'main tiles'; --ts: clamp(56px, min(8.5cqw, 17cqh), 120px); }
+}
+
+/* the track: road, notches (one per letter), the finish line, the checkered flag and Ollie's car */
+.wr-track { grid-area: track; position: relative; container-type: inline-size; --th: clamp(54px, 15cqh, 104px); --cw: calc(var(--th) * 1.55); --fw: calc(var(--th) * .55); height: var(--th); }
+.wr-road { position: absolute; left: 0; right: 0; bottom: 0; height: 34%; border-radius: 99px; background: #5d5a7a; box-shadow: inset 0 -.5vmin 0 rgba(0,0,0,.25); }
+.wr-dash { position: absolute; left: 3%; right: var(--fw); top: 46%; height: 8%; background: repeating-linear-gradient(90deg, rgba(255,255,255,.7) 0 14px, transparent 14px 28px); }
+.wr-notch { position: absolute; top: 50%; width: max(10px, 1.6vmin); height: max(10px, 1.6vmin); margin: calc(max(10px, 1.6vmin) / -2) 0 0 calc(max(10px, 1.6vmin) / -2); border-radius: 50%;
+  left: calc(var(--k) * (100% - var(--cw) - var(--fw)) + var(--cw) * .9); background: rgba(255,255,255,.35); transition: background .2s, box-shadow .2s; }
+.wr-notch.wr-on { background: #ffd93d; box-shadow: 0 0 1.2vmin #ffd93d; }
+.wr-line { position: absolute; top: -10%; bottom: -10%; right: var(--fw); width: max(10px, 1.6vmin); background: repeating-conic-gradient(#fff 0 25%, #3b2f63 0 50%) 0 0 / max(10px, 1.6vmin) max(10px, 1.6vmin); }
+.wr-flag { position: absolute; right: calc(var(--fw) - var(--th) * .5 + max(5px, .8vmin)); bottom: 20%; width: calc(var(--th) * .5); height: 88%; }
+.wr-flag .wr-cloth { transform-box: fill-box; transform-origin: 0 50%; }
+.wr-flag.wr-wave .wr-cloth { animation: wrFlutter .22s ease-in-out 5 alternate; }
+@keyframes wrFlutter { from { transform: skewY(-9deg) scaleX(.9); } to { transform: skewY(9deg) scaleX(1.05); } }
+.wr-car { position: absolute; left: 0; bottom: 6%; width: var(--cw); height: calc(var(--cw) * .6); z-index: 2; pointer-events: none;
+  transform: translateX(calc(var(--p, 0) * (100cqw - var(--cw) - var(--fw)))); transition: transform .35s cubic-bezier(.3,1.35,.5,1); }
+.wr-car svg.art { width: 100%; height: 100%; }
+.wr-pilot { stroke-width: 7; }
+.wr-car.wr-in { animation: wrIn .45s ease-out; }
+@keyframes wrIn { from { transform: translateX(calc(-1.1 * var(--cw))); } to { transform: translateX(0); } }
+.wr-car.wr-zoom { transform: translateX(calc(100cqw - var(--cw) * .8)); transition: transform .42s cubic-bezier(.55,0,.75,1); }
+.wr-car .wr-wheel { transform-box: fill-box; transform-origin: 50% 50%; }
+.wr-car.wr-go .wr-wheel { animation: wrSpin .35s linear; }
+.wr-car.wr-zoom .wr-wheel { animation: wrSpin .2s linear infinite; }
+@keyframes wrSpin { to { transform: rotate(360deg); } }
+.wr-car.wr-hic svg { animation: wrHic .3s; }
+@keyframes wrHic { 30% { transform: translateX(-4%) rotate(-2deg); } 70% { transform: translateX(2%); } }
+.wr-car.wr-sput svg { animation: wrSput .7s; }
+@keyframes wrSput { 15%, 45%, 75% { transform: translate(-2%, 2%) rotate(-3deg); } 30%, 60% { transform: translate(2%, -1%) rotate(2deg); } }
+.wr-car.wr-boost svg { transform-origin: 20% 90%; animation: wrBoost .7s ease-in-out; }
+@keyframes wrBoost { 40% { transform: rotate(-12deg); } 70% { transform: rotate(-6deg); } }
+/* the exhaust flame grows with the streak (x2, x3, x4) */
+.wr-flamew { transform-box: fill-box; transform-origin: 100% 50%; transition: transform .3s; opacity: .55; }
+.wr-car.wr-pw2 .wr-flamew { transform: scale(1.4); opacity: 1; } .wr-car.wr-pw3 .wr-flamew { transform: scale(1.8); opacity: 1; } .wr-car.wr-pw4 .wr-flamew { transform: scale(2.2); opacity: 1; }
+.wr-flame { transform-box: fill-box; transform-origin: 100% 50%; animation: wrFlame .14s ease-in-out infinite alternate; }
+@keyframes wrFlame { to { transform: scaleX(.72); } }
+/* smoke puffs when the car sputters */
+.wr-puff { position: absolute; left: -4%; top: 45%; width: 30%; height: 40%; pointer-events: none; }
+.wr-puff i { position: absolute; width: 40%; aspect-ratio: 1; border-radius: 50%; background: #d8d3ee; opacity: 0; }
+.wr-puff i:nth-child(2) { left: 30%; top: -30%; } .wr-puff i:nth-child(3) { left: -20%; top: 20%; }
+.wr-car.wr-sput .wr-puff i { animation: wrPuff .9s ease-out forwards; }
+.wr-car.wr-sput .wr-puff i:nth-child(2) { animation-delay: .12s; } .wr-car.wr-sput .wr-puff i:nth-child(3) { animation-delay: .24s; }
+@keyframes wrPuff { 0% { opacity: .95; transform: scale(.4); } 100% { opacity: 0; transform: translate(-80%, -60%) scale(1.5); } }
+/* confetti at the finish line (at most 24 pieces) */
+.wr-burst { position: absolute; right: var(--fw); top: 30%; width: 0; height: 0; z-index: 3; pointer-events: none; }
+.wr-burst b { position: absolute; width: max(8px, 1.3vmin); height: max(8px, 1.3vmin); border-radius: 2px; background: var(--c); opacity: 0; animation: wrBurst .75s ease-out forwards; }
+@keyframes wrBurst { 0% { transform: rotate(var(--a)) translateX(0) scale(.6); opacity: 1; } 100% { transform: rotate(var(--a)) translateX(var(--r)) scale(1); opacity: 0; } }
+/* the speed bonus this word would get now */
+.wr-bonus { position: absolute; left: 0; top: 0; z-index: 3; background: #ffd93d; color: #3b2f63; border-radius: 99px; padding: 0 .5em; font-weight: 700; font-size: max(14px, 2.4vmin); box-shadow: 0 .4vmin 0 #d9a800; }
+.wr-bonus.wr-zero { opacity: .45; }
+.ab-stage.away .wr-car { transform: translateX(calc(100cqw + 10px)) !important; transition: transform .55s ease-in; }
+
+/* the picture (tap it to hear the word again) and the letter slots */
+.wr-main { grid-area: main; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; align-items: center; gap: max(6px, 1.6cqh); container-type: size; }
+.wr-card { position: relative; height: 100%; max-height: 100%; aspect-ratio: 1; max-width: 100%; min-height: 0; border: 0; border-radius: 12%; background: #fff; padding: 6%; box-sizing: border-box; cursor: pointer;
+  box-shadow: 0 .8vmin 0 rgba(40,0,80,.25); font: inherit; }
+.wr-card > svg.art { width: 100%; height: 100%; }
+.wr-card.wr-wait { background: rgba(255,255,255,.5); box-shadow: none; }
+.wr-spk { position: absolute; right: 4%; bottom: 4%; width: 18%; aspect-ratio: 1; min-width: 26px; border-radius: 50%; background: #4d96ff; padding: 3%; box-sizing: border-box; display: block; }
+.wr-spk svg { width: 100%; height: 100%; display: block; }
+.wr-slots { display: flex; gap: max(4px, 1.2cqw); justify-content: center; --ss: min(calc((94cqw - (var(--n) - 1) * max(4px, 1.2cqw)) / var(--n)), 22cqh, 84px); }
+.wr-slot { width: var(--ss); height: calc(var(--ss) * 1.15); border-radius: 18%; background: rgba(255,255,255,.75); box-shadow: inset 0 -.5vmin 0 rgba(59,47,99,.18); color: #3b2f63;
+  display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: calc(var(--ss) * .78); line-height: 1; }
+.wr-slot.wr-cur { background: #fff; outline: max(3px, .5vmin) dashed #4d96ff; outline-offset: -.6vmin; }
+.wr-slot.wr-on { background: #fff6c9; animation: wrPop .25s; }
+@keyframes wrPop { 40% { transform: scale(1.18); } }
+.wr-slots.wr-ok .wr-slot { background: #3fc46a; color: #fff; box-shadow: inset 0 -.5vmin 0 #25963f; animation: wrPop .3s; }
+.wr-slots.wr-fix .wr-slot { background: #fff; color: #1d8f50; outline: max(3px, .5vmin) solid #3fc46a; outline-offset: -.5vmin; opacity: 0; animation: wrShow .18s ease-out forwards; animation-delay: calc(var(--i) * .11s); }
+@keyframes wrShow { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+
+/* the letter tiles: big, rounded; a used tile leaves its place empty; a wrong one shakes and bounces back */
+.wr-tiles { grid-area: tiles; display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: max(7px, 1.4cqh); min-height: 0; }
+.wr-tile { width: var(--ts); height: var(--ts); border: 0; border-radius: 22%; padding: 0; background: #ffd93d; color: #3b2f63; font: inherit; font-weight: 700; font-size: calc(var(--ts) * .62); line-height: 1;
+  cursor: pointer; touch-action: manipulation; box-shadow: 0 max(4px, .7vmin) 0 #d9a800; transition: opacity .15s, transform .1s; }
+.wr-tile:active { transform: translateY(max(3px, .5vmin)); box-shadow: 0 max(1px, .2vmin) 0 #d9a800; }
+.wr-tile.wr-used { opacity: 0; pointer-events: none; }
+.wr-tile.wr-no { animation: wrNo .5s ease-out; }
+@keyframes wrNo { 0% { transform: none; } 20% { transform: translateY(-38%) rotate(-10deg); background: #ff8a8f; } 40% { transform: translateY(-26%) rotate(9deg); background: #ff8a8f; } 60% { transform: translateY(-8%) rotate(-5deg); } 80% { transform: translateY(5%); } 100% { transform: none; } }
+.wr-tile.wr-hint { box-shadow: 0 max(4px, .7vmin) 0 #d9a800, 0 0 0 max(4px, .6vmin) #fff, 0 0 2.4vmin #fff; animation: pulse .9s ease-in-out infinite; }
+.wr-fly { position: absolute; inset: 0; pointer-events: none; z-index: 8; }
+.wr-flyl { position: absolute; display: flex; align-items: center; justify-content: center; border-radius: 22%; background: #ffd93d; color: #3b2f63; font-weight: 700; font-size: calc(var(--ts) * .62); line-height: 1;
+  animation: wrFly .3s cubic-bezier(.4,0,.6,1) forwards; }
+@keyframes wrFly { to { transform: translate(var(--dx), var(--dy)) scale(.6); opacity: .3; } }
+
+/* the end screen: a little checkered flag beside "Words right" */
+.wr-endflag { display: inline-block; width: 1em; height: 1.4em; vertical-align: -.2em; margin-right: .2em; }
+
+/* reduce motion: the car stays parked (the notches show the progress), nothing flies, no confetti, no shaking: simple fades */
+body.rm .wr-car { transform: none !important; }
+body.rm .wr-burst, body.rm .wr-fly, body.rm .wr-flyl { display: none; }
+body.rm .wr-tile.wr-used { transition: opacity .2s !important; }
+body.rm .wr-tile.wr-no { animation: wrNoFade .6s !important; }
+@keyframes wrNoFade { 0%, 100% { background: #ffd93d; } 25%, 60% { background: #ff8a8f; } }
+body.rm .wr-slots.wr-fix .wr-slot { animation: wrFade .2s forwards !important; animation-delay: calc(var(--i) * .11s) !important; }
+@keyframes wrFade { from { opacity: 0; } to { opacity: 1; } }
+body.rm .wr-flag.wr-wave { animation: wrGlow .9s !important; }
+@keyframes wrGlow { 0%, 100% { filter: none; } 40% { filter: drop-shadow(0 0 1.4vmin #ffd93d) brightness(1.2); } }
+body.rm .wr-car.wr-sput .wr-puff i { animation: wrPuffFade .9s forwards !important; }
+@keyframes wrPuffFade { 0% { opacity: 0; } 30% { opacity: .9; } 100% { opacity: 0; } }

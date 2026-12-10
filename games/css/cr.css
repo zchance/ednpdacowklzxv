@@ -1,0 +1,76 @@
+/* Coin Rush (js/games/cr.js): its selector coins and its scene (a coin tray, Ollie and his piggy bank). Everything shared by the arcade
+   games (the selector, the HUD, the pad, the end screen) is in css/arcade.css; the screen is "ab ab-play g-cr". The coins are Math Trail's
+   own drawing (LG.mq.D.coin, svg.mq-svg). */
+
+/* --- the selector: the coins of the chosen mode under the mode buttons --- */
+.cr-menucoins { display: flex; justify-content: center; align-items: center; gap: 2vmin; }
+.cr-menucoins i { display: block; width: max(52px, 9vmin); height: max(52px, 9vmin); }
+
+/* --- the scene: a warm shop counter, the answer up top with Ollie and the piggy bank, the tray below --- */
+.cr-scene { background: linear-gradient(180deg, #fff3da 0%, #ffe2b5 38%, #f6c88c 100%); color: #3b2f63; }
+.cr-top { position: absolute; left: 2cqw; right: 2cqw; top: 2cqh; height: 31cqh; display: flex; align-items: center; justify-content: space-between; gap: 2cqw; z-index: 2; }
+.cr-ollie { flex: none; height: 100%; aspect-ratio: 148 / 150; min-width: 56px; min-height: 56px; max-height: 150px; border: 0; padding: 0; background: none; cursor: pointer; touch-action: manipulation; }
+.cr-ollie svg { width: 100%; height: 100%; }
+.cr-ollie:active { transform: scale(.94); }
+.cr-q { flex: 1 1 auto; min-width: 0; display: flex; align-items: baseline; justify-content: center; flex-wrap: wrap; gap: .08em; font-weight: 700; font-size: clamp(34px, min(21cqh, 14cqw), 120px); line-height: 1.05; }
+.cr-ans { display: inline-block; min-width: 1.6em; text-align: center; background: #fffdf4; color: #8f7fc0; border-radius: .22em; padding: 0 .18em; box-shadow: inset 0 -.06em 0 #c9bfee, 0 .05em 0 rgba(120,70,20,.25); }
+.cr-ans.cr-typed { color: #3b2f63; }
+.cr-ans.cr-ok { background: #3fc46a; color: #fff; box-shadow: inset 0 -.06em 0 #25963f; animation: bump .3s; }
+.cr-ans.cr-fix { background: #fff; color: #1d8f50; outline: .08em solid #3fc46a; animation: crShow .25s ease-out var(--d, 0ms) both; }
+.cr-c { font-size: .7em; color: #8a5a33; }
+.cr-dol { flex-basis: 100%; text-align: center; font-size: .36em; color: #1d8f50; min-height: 1.2em; }
+.cr-bank { flex: none; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .5cqh; }
+.cr-pig { height: 68%; aspect-ratio: 120 / 96; transform-origin: 50% 90%; }
+.cr-pig svg { width: 100%; height: 100%; }
+.cr-pig.cr-yum { animation: crYum .55s ease-out .3s; }
+.cr-cnt { font-size: clamp(16px, 7.5cqh, 40px); background: #fff; color: #c42f7c; border-radius: 99px; padding: 0 .55em; box-shadow: 0 .12em 0 rgba(196,47,124,.3); white-space: nowrap; }
+.cr-cnt.cr-bump { animation: bump .35s; }
+.cr-bank.cr-party .cr-pig { animation: crParty .7s ease-in-out; }
+
+/* the tray: a wooden frame with green felt; the coins sit in a grid of one or two rows */
+.cr-tray { position: absolute; left: 2cqw; right: 2cqw; bottom: 2cqh; height: 62cqh; border-radius: 4cqh; z-index: 1;
+  background: radial-gradient(ellipse at 50% 35%, #3aa86b, #23784a 80%); box-shadow: inset 0 0 0 max(6px, 1.6cqh) #b97a3f, inset 0 0 0 max(8px, 2.1cqh) #8a5a33, inset 0 1.6cqh 2.4cqh rgba(0,0,0,.25);
+  display: flex; align-items: center; justify-content: center; overflow: visible; }
+.cr-coins { display: grid; grid-template-columns: repeat(var(--cols, 4), var(--cs)); grid-auto-rows: var(--cs); gap: 1.2cqh 1cqw; align-content: center; justify-content: center;
+  --cs: min(calc(88cqw / var(--cols, 4)), calc(50cqh / var(--rows, 1)), 150px); }
+.cr-coin { position: relative; width: var(--cs); height: var(--cs); }
+.cr-coin svg.mq-svg { filter: drop-shadow(0 .5cqh 0 rgba(0,0,0,.28)); }
+/* they drop in one by one and bounce (presentation only: the answer can be typed at once) */
+.cr-coins.cr-drop .cr-coin { animation: crDrop .6s cubic-bezier(.3,.6,.5,1) both; animation-delay: calc(var(--i, 0) * 75ms); }
+@keyframes crDrop { 0% { transform: translateY(-105cqh) rotate(-30deg); opacity: 1; } 55% { transform: translateY(0) rotate(0); } 70% { transform: translateY(-14%) rotate(6deg); } 84% { transform: translateY(0) rotate(0); } 92% { transform: translateY(-4%); } 100% { transform: none; } }
+/* a right answer: the tray's coins are swept (copies fly to the piggy bank) */
+.cr-tray.cr-swept .cr-coin { opacity: 0; animation: none; }
+.cr-fx { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.cr-gocoin { position: absolute; animation: crSweep .5s cubic-bezier(.5,0,.75,.4) both; animation-delay: calc(var(--i, 0) * 45ms); }
+@keyframes crSweep { 0% { transform: none; } 30% { transform: translate(calc(var(--dx) * .2), calc(var(--dy) * .35 - 4cqh)) scale(.9); } 85% { opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(.22); opacity: 0; } }
+.cr-spark { position: absolute; width: 2.4cqh; height: 2.4cqh; margin: -1.2cqh 0 0 -1.2cqh; border-radius: 50%; background: var(--c); opacity: 0; animation: crSpark .5s ease-out .45s; }
+@keyframes crSpark { 0% { transform: rotate(var(--a)) translateY(0) scale(.4); opacity: 1; } 100% { transform: rotate(var(--a)) translateY(-9cqh) scale(1); opacity: 0; } }
+@keyframes crYum { 30% { transform: scale(1.12, .9); } 60% { transform: scale(.96, 1.06) rotate(-4deg); } 100% { transform: none; } }
+@keyframes crParty { 25% { transform: translateY(-12%) rotate(-8deg); } 50% { transform: none; } 75% { transform: translateY(-8%) rotate(8deg); } }
+/* a wrong answer: the coins wobble, then the running count pops up over each coin in turn */
+.cr-tray.cr-wob .cr-coin { animation: crWob .25s ease-in-out; }
+@keyframes crWob { 20% { transform: rotate(-12deg) translateX(-4%); } 50% { transform: rotate(10deg) translateX(4%); } 80% { transform: rotate(-5deg); } }
+.cr-run { position: absolute; left: 50%; top: -4%; transform: translate(-50%, -50%); z-index: 3; font-size: max(18px, calc(var(--cs) * .36)); line-height: 1; padding: .1em .32em; border-radius: 99px;
+  background: #ffd93d; color: #3b2f63; box-shadow: 0 .12em 0 #d9a800; white-space: nowrap; animation: crRun .28s ease-out var(--d, 0ms) both; }
+.cr-coin:last-child .cr-run { background: #3fc46a; color: #fff; box-shadow: 0 .12em 0 #25963f; }
+@keyframes crRun { 0% { opacity: 0; transform: translate(-50%, -10%) scale(.4); } 70% { opacity: 1; transform: translate(-50%, -60%) scale(1.15); } 100% { opacity: 1; transform: translate(-50%, -50%); } }
+@keyframes crShow { from { opacity: 0; } to { opacity: 1; } }
+@keyframes crFade { from { opacity: 0; } to { opacity: 1; } }
+/* the end: the coins slide off the tray */
+.cr-scene.away .cr-coin { animation: crAway .45s ease-in forwards !important; }
+@keyframes crAway { to { transform: translateY(60cqh) rotate(20deg); opacity: 0; } }
+@keyframes crFadeOut { to { opacity: 0; } }
+/* the end screen: a few coins beside "Totals right" */
+.cr-endc { display: inline-flex; vertical-align: middle; margin-right: .3em; }
+.cr-endc i { display: block; width: 1.1em; height: 1.1em; margin-right: -.25em; animation: pop .4s both; animation-delay: calc(var(--i) * .15s); }
+
+/* small phones in portrait: the answer a little smaller so Ollie, the answer and the bank fit one row */
+@media (orientation: portrait) and (max-width: 420px) { .cr-q { font-size: clamp(30px, min(19cqh, 12cqw), 90px); } }
+
+/* reduce motion: the coins appear without falling; nothing sweeps, wobbles, bounces or sparkles; the counts fade in */
+.cr-coins.cr-fadein .cr-coin { animation: crFade .25s both; }
+body.rm .cr-gocoin, body.rm .cr-spark { display: none; }
+body.rm .cr-tray.cr-wob .cr-coin, body.rm .cr-coins.cr-drop .cr-coin, body.rm .cr-pig.cr-yum, body.rm .cr-bank.cr-party .cr-pig, body.rm .cr-ollie:active { animation: none !important; transform: none !important; }
+body.rm .cr-run { animation: crShow .2s ease-out var(--d, 0ms) both !important; transform: translate(-50%, -50%) !important; }
+body.rm .cr-scene.away .cr-coin { animation: crFadeOut .3s forwards !important; }
+body.rm .cr-endc i { animation: crFade .3s both !important; }

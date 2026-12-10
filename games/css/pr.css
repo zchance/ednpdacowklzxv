@@ -1,0 +1,108 @@
+/* Pair Pop (js/games/pr.js): its mode colours, the selector's little example, and the pond scene with its number bubbles. Everything shared by
+   the arcade games (the selector, the HUD, the end screen) is in css/arcade.css; the screen is "ab ab-play g-pr pr-<mode>". */
+
+/* --- the selector --- */
+.g-pr [data-act="ab-easy"] { display: none; }   /* the engine's "pick from 4" switch: Pair Pop's own Easy switch is in the range box */
+.g-pr .ab-range { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.4vmin; }
+.pr-how { display: flex; align-items: center; justify-content: center; gap: 1.6vmin; flex-wrap: wrap; margin: 0; }
+.pr-mini { display: inline-flex; gap: .6vmin; }
+.pr-mini i { font-style: normal; display: inline-flex; align-items: center; justify-content: center; min-width: 2.2em; height: 2.2em; padding: 0 .2em; box-sizing: border-box; border-radius: 99px; color: #1d3b6a;
+  background: radial-gradient(circle at 32% 28%, #fff 0 12%, #d9f3ff 30%, #9fd8ff 100%); box-shadow: inset 0 0 0 .3vmin #fff; }
+.pr-easy.pr-eon i { background: #3fc46a; box-shadow: inset 0 0 0 .5vmin #25963f; }
+.pr-easy.pr-eon i::after { content: '✓'; color: #fff; display: block; text-align: center; line-height: max(30px, 5vmin); font-size: max(20px, 3.4vmin); }
+.pr-mini i + i { background: radial-gradient(circle at 32% 28%, #fff 0 12%, #ffe4f1 30%, #ffb3d6 100%); }
+
+/* --- the scene: a pond at sunrise (behind everything) --- */
+.g-pr.ab-play { background: linear-gradient(180deg, #ff9a76 0%, #ffc48a 22%, #7fd3e6 46%, #2e9fc4 72%, #1b7aa6 100%); }
+.pr-back { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.pr-sun { position: absolute; left: 50%; top: 6%; width: 34vmin; height: 34vmin; margin-left: -17vmin; border-radius: 50%; background: radial-gradient(circle, #fff6c8 0 40%, rgba(255,230,140,.55) 55%, transparent 70%); }
+.pr-hill { position: absolute; left: -10%; right: -10%; top: 30%; height: 20%; border-radius: 50% 50% 0 0; background: #5fbf8a; opacity: .55; }
+.pr-water { position: absolute; left: 0; right: 0; top: 40%; bottom: 0; background: linear-gradient(180deg, rgba(140,225,245,.85), rgba(30,120,170,.95)); }
+.pr-lily { position: absolute; width: 18vmin; transform: rotate(var(--r)) scale(var(--s)); opacity: .9; }
+.pr-rip { position: absolute; width: 22vmin; height: 6vmin; border-radius: 50%; border: .5vmin solid rgba(255,255,255,.35); animation: prRip 5s ease-out infinite; }
+.pr-rip.pr-r1 { left: 12%; top: 58%; } .pr-rip.pr-r2 { left: 64%; top: 72%; animation-delay: -1.7s; } .pr-rip.pr-r3 { left: 34%; top: 88%; animation-delay: -3.3s; }
+@keyframes prRip { 0% { transform: scale(.4); opacity: 0; } 30% { opacity: 1; } 100% { transform: scale(1.4); opacity: 0; } }
+
+/* --- the stage: Ollie and the sign on top, the board of bubbles below --- */
+.pr-scene { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 1vmin; }
+.pr-top { display: flex; align-items: center; justify-content: center; gap: 2vmin; min-height: 0; padding-top: .6vmin; }
+.pr-owl { flex: none; width: clamp(48px, 13cqh, 110px); height: clamp(48px, 13cqh, 110px); }
+.pr-owl .art { width: 100%; height: 100%; }
+.pr-owl.pr-hop { animation: prHop .5s; } .pr-owl.pr-spin { animation: prSpin .8s; }
+@keyframes prHop { 40% { transform: translateY(-18%) scale(1.06, .95); } }
+@keyframes prSpin { 50% { transform: rotate(180deg) scale(1.1); } 100% { transform: rotate(360deg); } }
+.pr-goal { min-width: 0; max-width: 100%; box-sizing: border-box; font-size: clamp(28px, min(12cqh, 9cqw), 96px); font-weight: 700; line-height: 1.1; white-space: nowrap; color: #1d3b6a; background: #fffdf4; border-radius: .35em; padding: .08em .5em;
+  box-shadow: 0 .12em 0 rgba(20,60,100,.35), inset 0 0 0 .08em #ffd93d; }
+.pr-goal em { font-style: normal; color: #e0459b; }
+.pr-goal.pr-good { background: #e6ffe9; box-shadow: 0 .12em 0 rgba(20,60,100,.35), inset 0 0 0 .08em #3fc46a; } .pr-goal.pr-good em { color: #1d8f50; }
+.pr-goal.pr-fix { background: #fff; box-shadow: 0 .12em 0 rgba(20,60,100,.35), inset 0 0 0 .08em #ff9f43; } .pr-goal.pr-fix em { color: #1d8f50; }
+.pr-goal.pr-yes { animation: bump .3s; } .pr-goal.pr-no { animation: prNo .4s; }
+@keyframes prNo { 25% { transform: rotate(-3deg); } 75% { transform: rotate(3deg); } }
+
+/* the board: 12 bubbles in 3 x 4 (portrait) or 4 x 3 (landscape); Easy: 3 x 3 */
+.pr-grid { position: relative; display: grid; min-height: 0; --cols: 3; --rows: 4; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); }
+@media (orientation: landscape) { .pr-grid.pr-n12 { --cols: 4; --rows: 3; } }
+.pr-grid.pr-n9 { --cols: 3; --rows: 3; }
+.pr-slot { position: relative; display: flex; align-items: center; justify-content: center; min-height: 0; min-width: 0;
+  transform: translate(var(--jx, 0%), var(--jy, 0%)); animation: prBob var(--bd, 3.6s) ease-in-out var(--bl, 0s) infinite alternate; }
+@keyframes prBob { from { transform: translate(var(--jx, 0%), calc(var(--jy, 0%) - 3%)); } to { transform: translate(var(--jx, 0%), calc(var(--jy, 0%) + 3%)); } }
+/* a bubble: at least 56 px, as big as its cell allows */
+.pr-bub { --d: min(calc(100cqw / var(--cols)), calc(78cqh / var(--rows))); width: max(56px, calc(var(--d) * .84)); height: max(56px, calc(var(--d) * .84)); max-width: 98%; max-height: 98%; aspect-ratio: 1;
+  border: 0; padding: 0; font: inherit; font-weight: 700; cursor: pointer; touch-action: manipulation; border-radius: 50%; position: relative; color: #1d3b6a;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 32% 26%, #fff 0 9%, rgba(255,255,255,.75) 14%, var(--b1) 46%, var(--b2) 100%);
+  box-shadow: inset 0 0 0 max(3px, .5vmin) rgba(255,255,255,.85), inset -.6vmin -.9vmin 1.4vmin rgba(0,40,90,.18), 0 .8vmin 1.4vmin rgba(0,40,90,.25);
+  transition: transform .22s ease-in, opacity .22s; }
+.pr-num { font-size: max(26px, calc(var(--d) * .34)); line-height: 1; text-shadow: 0 0 .12em #fff, 0 0 .2em #fff; pointer-events: none; }
+.pr-c0 { --b1: #d9f3ff; --b2: #8fd0ff; } .pr-c1 { --b1: #ffe4f1; --b2: #ffa8d2; } .pr-c2 { --b1: #e8ffd9; --b2: #a8e88a; }
+.pr-c3 { --b1: #fff3c4; --b2: #ffd166; } .pr-c4 { --b1: #efe4ff; --b2: #c3a8ff; } .pr-c5 { --b1: #ffe6d1; --b2: #ffb27a; }
+.pr-grid.pr-w1 .pr-bub { filter: hue-rotate(40deg); } .pr-grid.pr-w2 .pr-bub { filter: hue-rotate(-50deg); }   /* a new wave: new bubble colours */
+.pr-grid.pr-x3 .pr-bub, .pr-grid.pr-x4 .pr-bub { box-shadow: inset 0 0 0 max(3px, .5vmin) #fff7c2, inset -.6vmin -.9vmin 1.4vmin rgba(0,40,90,.18), 0 0 1.6vmin #fff2a8; }   /* a hot streak: the bubbles shine */
+.pr-pips { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; width: 64%; margin-top: 4%; pointer-events: none; }
+.pr-pips b { width: max(6px, calc(var(--d) * .07)); height: max(6px, calc(var(--d) * .07)); border-radius: 50%; background: #1d3b6a; opacity: .7; }
+/* chosen: it puffs up with a ring */
+.pr-bub.pr-on { transform: scale(1.12); box-shadow: 0 0 0 max(5px, .9vmin) #ffd93d, inset 0 0 0 max(3px, .5vmin) #fff, 0 .8vmin 1.6vmin rgba(0,40,90,.3); z-index: 2; }
+.pr-bub:active { transform: scale(.94); }
+/* new bubbles rise in from below; a changed one pops */
+.pr-bub.pr-in { animation: prIn .45s cubic-bezier(.3,1.4,.5,1) var(--in, 0s) backwards; }
+@keyframes prIn { from { transform: translateY(60%) scale(.2); opacity: 0; } }
+.pr-bub.pr-swap { animation: prSwap .4s backwards; }
+@keyframes prSwap { from { transform: scale(.4); opacity: 0; } }
+/* right: the pair flies together and shrinks into the burst */
+.pr-bub.pr-go { animation: none; pointer-events: none; transform: translate(var(--tx, 0px), var(--ty, 0px)) scale(.55); opacity: .2; z-index: 3; }
+.pr-bub.pr-fade { animation: none; pointer-events: none; opacity: 0; transition: opacity .25s; }
+/* wrong: the two bonk into each other and bounce apart; the partner that was needed glows */
+.pr-bub.pr-bonk { animation: prBonk .5s ease-out; box-shadow: 0 0 0 max(5px, .9vmin) #ff7a7a, inset 0 0 0 max(3px, .5vmin) #fff; }
+@keyframes prBonk { 30% { transform: translate(calc(var(--bx, 0px) * -.5), calc(var(--by, 0px) * -.5)) scale(.94, 1.06); } 60% { transform: translate(var(--bx, 0px), var(--by, 0px)); } 100% { transform: none; } }
+.pr-bub.pr-glow { animation: prGlow .5s ease-in-out 3 alternate; box-shadow: 0 0 0 max(6px, 1vmin) #9be15d, 0 0 3vmin #eaffb0, inset 0 0 0 max(3px, .5vmin) #fff; z-index: 2; }
+@keyframes prGlow { to { transform: scale(1.12); } }
+.pr-ghost { position: absolute; right: -14%; top: -14%; min-width: 1.5em; height: 1.5em; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: max(20px, calc(var(--d) * .2));
+  background: rgba(255,255,255,.9); color: #1d8f50; box-shadow: 0 0 0 .18em #9be15d; animation: pop .4s; pointer-events: none; }
+/* the burst: a ring, the target number swelling and droplets */
+.pr-fx { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+.pr-burst { position: absolute; width: 0; height: 0; }
+.pr-ring { position: absolute; left: -9vmin; top: -9vmin; width: 18vmin; height: 18vmin; border-radius: 50%; border: 1vmin solid #fff; opacity: 0; animation: prRing .5s ease-out .15s forwards; }
+@keyframes prRing { 0% { transform: scale(.2); opacity: 1; } 100% { transform: scale(1.3); opacity: 0; } }
+.pr-sum { position: absolute; left: -2em; width: 4em; top: -.6em; text-align: center; font-size: max(34px, 8vmin); line-height: 1.2; color: #fff; text-shadow: 0 .06em 0 #e0459b, 0 0 .3em #ffd93d;
+  opacity: 0; animation: prSum .7s ease-out .15s forwards; }
+@keyframes prSum { 0% { transform: scale(.3); opacity: 0; } 35% { transform: scale(1.2); opacity: 1; } 100% { transform: translateY(-40%) scale(1); opacity: 0; } }
+.pr-burst s { position: absolute; width: 1.6vmin; height: 1.6vmin; margin: -.8vmin; border-radius: 50%; background: var(--c); opacity: 0; animation: prDrop .6s ease-out .15s forwards; }
+@keyframes prDrop { 0% { transform: rotate(var(--a)) translateY(0) scale(1); opacity: 1; } 100% { transform: rotate(var(--a)) translateY(calc(var(--r) * -1)) scale(.3); opacity: 0; } }
+/* the end: the bubbles float up and away */
+.pr-scene.away .pr-slot { animation: prAway .6s ease-in forwards; }
+@keyframes prAway { to { transform: translateY(-120%); opacity: 0; } }
+.pr-endb { display: inline-flex; gap: .3em; margin-right: .3em; vertical-align: middle; }
+.pr-endb i { width: .8em; height: .8em; border-radius: 50%; background: radial-gradient(circle at 32% 26%, #fff 0 12%, var(--b1) 46%, var(--b2) 100%); }
+
+
+/* reduce motion: nothing travels, bobs, bonks or bursts; a pair fades out and the new one fades in */
+body.rm .pr-slot, body.rm .pr-rip { animation: none !important; }
+body.rm .pr-bub { transition: opacity .25s; }
+body.rm .pr-bub.pr-in, body.rm .pr-bub.pr-swap { animation: prFadeIn .35s backwards !important; }
+@keyframes prFadeIn { from { opacity: 0; } }
+body.rm .pr-bub.pr-go { transform: none; }
+body.rm .pr-bub.pr-bonk, body.rm .pr-bub.pr-glow { animation: none !important; transform: none; }
+body.rm .pr-bub.pr-on { transform: none; }
+body.rm .pr-burst, body.rm .pr-ghost { animation: none !important; }
+body.rm .pr-burst s, body.rm .pr-ring { display: none; }
+body.rm .pr-owl { animation: none !important; }

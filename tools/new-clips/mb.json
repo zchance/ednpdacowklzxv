@@ -4,5 +4,9 @@
   "new_mb_sub": "Subtracting!",
   "new_mb_mul": "Multiplying!",
   "new_mb_ready": "Ready, set, go!",
-  "new_mb_best": "A new high score!"
+  "new_mb_best": "A new high score!",
+  "new_mb_div": "Division!",
+  "new_mb_miss": "Missing numbers!",
+  "new_mb_dbl": "Doubles and halves!",
+  "new_mb_mix": "Mix it up!"
 }

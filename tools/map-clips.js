@@ -11,7 +11,13 @@ out.trail = tr;
 for (const [tid, gid] of Object.entries(OWN)) { const o = {}, N = kit.games[gid].newLines; Object.keys(N).filter(k => !/^tone_/.test(k)).forEach(k => { o[`new_am_${tid}_${k}`] = N[k]; }); if (!T[tid].math) T[tid].steps.forEach((s, i) => { o[`new_tr_${tid}_${i + 1}`] = s[0] + (/[?!]$/.test(s[0]) ? ' ' : '! ') + s[1]; }); out[FILE[tid] || tid] = o; }   // a math trail's lesson lines are in trail.json
 /* Math Blast (js/games/mb.js, game mb): its own short lines, tools/new-clips/mb.json */
 if (LG.mb) { const o = {}; Object.keys(LG.mb.NEW).forEach(k => { o['new_mb_' + k] = LG.mb.NEW[k]; }); out.mb = o; }
+/* Ollie's Arcade (js/arcade.js): the engine's own lines, tools/new-clips/arcade.json (each arcade game keeps its own json, written by hand or here) */
+if (LG.arcade) out.arcade = Object.assign({}, LG.arcade.NEW);
 let n = 0, credits = 0;
 for (const [name, o] of Object.entries(out)) { fs.writeFileSync(path.join(__dirname, 'new-clips', name + '.json'), JSON.stringify(o, null, 2) + '\n');
   const miss = Object.keys(o).filter(k => !LG.audioPack[k]); const c = miss.reduce((s, k) => s + Math.max(3, o[k].length * 0.2), 0); n += miss.length; credits += c; console.log(`${name}.json: ${Object.keys(o).length} lines, ${miss.length} not recorded${miss.length ? `, about ${Math.round(c)} credits` : ''}`); }
+/* the other arcade games keep their own hand-written lists (tools/new-clips/<id>.json): checked here, never rewritten */
+if (LG.arcade) LG.arcade.games().map(g => g.id).filter(id => id !== 'mb').forEach(id => { const f = path.join(__dirname, 'new-clips', id + '.json'); if (!fs.existsSync(f)) return;
+  const o = JSON.parse(fs.readFileSync(f, 'utf8')), miss = Object.keys(o).filter(k => !LG.audioPack[k]); const c = miss.reduce((s, k) => s + Math.max(3, o[k].length * 0.2), 0); n += miss.length; credits += c;
+  console.log(`${id}.json: ${Object.keys(o).length} lines, ${miss.length} not recorded${miss.length ? `, about ${Math.round(c)} credits` : ''}`); });
 console.log(`not recorded: ${n} lines, about ${Math.round(credits)} credits`);

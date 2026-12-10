@@ -1,0 +1,99 @@
+/* Clock Dash (js/games/ck.js): a cuckoo clock on the wall, and the four clocks of "Which clock?". Everything shared by the arcade games (the
+   selector, the HUD, the choice pad, the end screen) is in css/arcade.css with classes ab-...; the screen is "ab ab-play g-ck ck-m-<mode>". */
+
+/* --- the wall --- */
+.ab-play.g-ck { background: radial-gradient(circle at 20px 20px, rgba(255,255,255,.06) 3px, transparent 4px) 0 0 / 40px 40px, linear-gradient(180deg, #0f3d4a 0%, #16606b 60%, #1f7a6e 100%); }
+.ck-scene { display: flex; align-items: center; justify-content: center; }
+
+/* --- the cuckoo clock (forward modes). The case is 120 x 172; the face covers 10-110 x 41-141 of it. --- */
+.ck-wallw { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 1cqh; }
+.ck-house { position: relative; height: min(83cqh, 132cqw); aspect-ratio: 120 / 172; }
+.ck-case { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ck-face { position: absolute; left: 8.33%; width: 83.34%; top: 23.84%; height: 58.14%; z-index: 2; }
+.ck-face .mq-svg { display: block; width: 100%; height: 100%; }
+.ck-face.in { animation: ckIn .28s ease-out; }
+@keyframes ckIn { from { transform: scale(.86); opacity: .3; } }
+/* the pendulum swings; faster as the streak grows */
+.ck-pend { transform-box: view-box; transform-origin: 60px 140px; animation: ckSwing 1.3s ease-in-out infinite alternate; }
+.ck-house.x2 .ck-pend { animation-duration: .95s; } .ck-house.x3 .ck-pend { animation-duration: .7s; } .ck-house.x4 .ck-pend { animation-duration: .5s; }
+@keyframes ckSwing { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
+/* the little door opens while Ollie is out */
+.ck-shut { transition: opacity .15s; }
+.ck-house.ck-open .ck-shut { animation: ckDoor .9s; }
+@keyframes ckDoor { 0%, 85% { opacity: 0; } 100% { opacity: 1; } }
+
+/* --- Ollie, the cuckoo: hidden in the door; pops out on a right answer, and waves at a new wave --- */
+.ck-bird { position: absolute; z-index: 3; left: 50%; bottom: 76.7%; width: 30%; pointer-events: none; transform-origin: 50% 100%;
+  transform: translateX(-50%) translateY(45%) scale(.2); opacity: 0; }
+.ck-bird svg { display: block; width: 100%; height: auto; }
+.ck-bird.pop { animation: ckPop .9s cubic-bezier(.3,1.5,.5,1); }
+.ck-bird.wave { animation: ckWave 1.3s ease-in-out; }
+@keyframes ckPop { 0% { opacity: 1; transform: translateX(-50%) translateY(45%) scale(.2); } 25%, 70% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+  45% { transform: translateX(-50%) translateY(-6%) scale(1.06, .95); } 100% { opacity: 0; transform: translateX(-50%) translateY(45%) scale(.2); } }
+@keyframes ckWave { 0% { opacity: 1; transform: translateX(-50%) translateY(45%) scale(.2); } 18%, 82% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1) rotate(0); }
+  35%, 65% { transform: translateX(-50%) translateY(0) scale(1) rotate(-10deg); } 50% { transform: translateX(-50%) translateY(0) scale(1) rotate(10deg); } 100% { opacity: 0; transform: translateX(-50%) translateY(45%) scale(.2); } }
+
+/* --- right: the hands spin a happy full turn; a few sparkles --- */
+.ck-scene .mq-mh, .ck-scene .mq-hh { transform-box: view-box; transform-origin: 50px 50px; }
+.ck-yay .mq-mh { animation: ckSpin .45s cubic-bezier(.3,.1,.3,1); }
+.ck-yay .mq-hh { animation: ckSpin .45s cubic-bezier(.5,.1,.3,1); }
+@keyframes ckSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.ck-fx { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.ck-burst { position: absolute; left: 50%; top: 53%; }
+.ck-burst b { position: absolute; left: 0; top: 0; width: max(10px, 2.4cqh); height: max(10px, 2.4cqh); margin: -.5em; border-radius: 50%; background: var(--c);
+  transform: rotate(var(--a)) translateY(0) scale(.4); animation: ckSpark .55s ease-out forwards; }
+@keyframes ckSpark { to { transform: rotate(var(--a)) translateY(-34cqh) scale(1); opacity: 0; } }
+
+/* --- wrong: the clock wobbles, then the right time shows under it for a moment --- */
+.ck-house.ck-wob { animation: ckWob .45s ease-in-out; transform-origin: 50% 8%; }
+@keyframes ckWob { 20% { transform: rotate(-5deg); } 45% { transform: rotate(4deg); } 70% { transform: rotate(-2deg); } }
+.ck-house.ck-dance { animation: ckHop .6s ease-in-out; }
+@keyframes ckHop { 30% { transform: translateY(-3%) rotate(-3deg); } 60% { transform: translateY(0) rotate(3deg); } }
+.ck-fix { position: absolute; z-index: 5; left: 50%; bottom: 1%; transform: translateX(-50%); white-space: nowrap; font-weight: 700; font-size: clamp(26px, 9cqh, 64px); line-height: 1.1;
+  color: #1d8f50; background: #e6fbe8; border: max(3px, .5vmin) solid #3b2f63; border-radius: .3em; padding: .02em .35em; opacity: 0; pointer-events: none; }
+.ck-fix.on { animation: ckFix 1.1s ease-out forwards; }
+@keyframes ckFix { 0%, 25% { opacity: 0; } 40%, 100% { opacity: 1; } }
+
+/* --- the choice buttons: the right one turns green, a wrong pick fades --- */
+.g-ck .ab-choice { font-size: clamp(32px, 8.4vmin, 88px); font-variant-numeric: tabular-nums; }
+.g-ck .ab-choice.ck-ok { background: #3fc46a; color: #fff; box-shadow: 0 .9vmin 0 #25963f; }
+.g-ck .ab-choice.ck-no { opacity: .4; }
+
+/* --- Which clock?: the digital time on top, four clocks to pick from --- */
+.ck-rev { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; gap: 2cqh; padding: 2cqh 2cqw; }
+.ck-signw { position: relative; flex: none; height: min(22cqh, 34cqw); display: flex; align-items: flex-end; }   /* the sign, and Ollie's slot beside it */
+.ck-sign { position: relative; z-index: 1; height: 100%; }
+.ck-sign .mq-svg { display: block; height: 100%; width: auto; aspect-ratio: 160 / 90; }
+.ck-sign.in { animation: ckIn .28s ease-out; }
+.ck-rev .ck-bird { position: relative; z-index: 0; left: auto; bottom: auto; flex: none; width: auto; height: 80%; aspect-ratio: 148 / 150; transform: translateX(-60%) translateY(20%) scale(.2); }
+.ck-rev .ck-bird svg { height: 100%; width: auto; }
+.ck-rev .ck-bird.pop, .ck-rev .ck-bird.wave { animation: ckPopR .9s cubic-bezier(.3,1.5,.5,1); }
+@keyframes ckPopR { 0% { opacity: 1; transform: translateX(-60%) translateY(20%) scale(.2); } 25%, 70% { opacity: 1; transform: none; } 45% { transform: translateY(-6%) scale(1.06, .95); } 100% { opacity: 0; transform: translateX(-60%) translateY(20%) scale(.2); } }
+.ck-opts { flex: 1; min-height: 0; width: 100%; max-width: 1100px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 2cqmin; }
+@container (min-aspect-ratio: 7 / 5) { .ck-opts { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); } }
+.ck-opt { position: relative; min-width: 56px; min-height: 56px; border: 0; font: inherit; cursor: pointer; border-radius: 3cqmin; background: rgba(255,255,255,.14); box-shadow: 0 .8vmin 0 rgba(0,0,0,.18);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1cqmin; gap: .5cqmin; }
+.ck-opt:active { transform: translateY(.6vmin); }
+.ck-oface { flex: 1; min-height: 0; width: 100%; }
+.ck-oface .mq-svg { display: block; width: 100%; height: 100%; }
+.ck-olab { flex: none; font-weight: 700; font-size: clamp(16px, 4.4cqh, 40px); line-height: 1.1; color: #3b2f63; background: #e6fbe8; border-radius: .3em; padding: 0 .35em; opacity: 0; }
+.ck-opt.ck-yay { background: rgba(63,196,106,.45); outline: max(3px, .6vmin) solid #3fc46a; }
+.ck-opt.ck-show { background: rgba(63,196,106,.35); outline: max(3px, .6vmin) solid #3fc46a; }
+.ck-opt.ck-show .ck-olab, .ck-opt.ck-wob .ck-olab { animation: ckFix 1.1s ease-out forwards; }
+.ck-opt.ck-wob { animation: ckWob .45s ease-in-out; opacity: .75; }
+.ck-opt.ck-wob .ck-olab { color: #c4304d; background: #ffe1e6; }
+
+/* the end screen's little clock */
+.ck-endic svg { width: 1em; height: 1em; vertical-align: -.12em; margin-right: .2em; }
+
+/* --- reduce motion: no spin, no wobble, no swing, no hop, no sparkles; Ollie and the time fade in and out --- */
+body.rm .ck-pend, body.rm .ck-yay .mq-mh, body.rm .ck-yay .mq-hh, body.rm .ck-house.ck-wob, body.rm .ck-house.ck-dance, body.rm .ck-opt.ck-wob { animation: none !important; }
+body.rm .ck-face.in, body.rm .ck-sign.in { animation: ckFade .3s ease-out; }
+body.rm .ck-yay .mq-svg { animation: ckGlow .45s ease-out; }
+body.rm .ck-burst { display: none; }
+body.rm .ck-bird { transform: translateX(-50%); }
+body.rm .ck-rev .ck-bird { transform: none; }
+body.rm .ck-bird.pop, body.rm .ck-bird.wave { animation: ckFadeIO .9s ease-in-out !important; }
+@keyframes ckFade { from { opacity: .2; } }
+@keyframes ckGlow { 40% { opacity: .45; } }
+@keyframes ckFadeIO { 0%, 100% { opacity: 0; } 20%, 75% { opacity: 1; } }

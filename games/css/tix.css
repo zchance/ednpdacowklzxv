@@ -1,0 +1,114 @@
+/* Arcade tickets and the Prize Corner (js/tickets.js) */
+
+/* ---- counters: the hub top bar, the end screens ---- */
+button.count { border: 0; font: inherit; color: inherit; cursor: pointer; }
+.tix-count svg { width: max(30px, 5.6vmin); height: max(30px, 5.6vmin); }
+.hub .tix-count { background: #fff4fa; box-shadow: var(--shadow), inset 0 0 0 .45vmin #ff6fb5; }
+.hub .tix-count:active { transform: translateY(.4vmin); }
+/* a narrow phone held upright: the three counters stack so the top bar still fits */
+@media (orientation: portrait) and (max-width: 560px) {
+  .hub .counters { flex-direction: column; gap: .7vmin; align-items: stretch; }
+  .hub .counters .count { font-size: 17px; padding: 2px 10px 2px 4px; }
+  .hub .counters .count svg { width: 24px; height: 24px; }
+}
+
+/* ---- hub backgrounds bought in the Prize Corner (also the little previews in the shop) ---- */
+.tixbg-plain { background: linear-gradient(#9fd8ff 0%, #d4efff 50%, #fff4cc 100%); }
+.tixbg-candy { background: repeating-linear-gradient(135deg, #ffd6ea 0 4vmin, #fff6c9 4vmin 8vmin); }
+.tixbg-sea { background: radial-gradient(circle at 12% 78%, rgba(255,255,255,.55) 0 1.4vmin, transparent 1.7vmin), radial-gradient(circle at 84% 28%, rgba(255,255,255,.5) 0 1vmin, transparent 1.3vmin),
+  radial-gradient(circle at 58% 64%, rgba(255,255,255,.4) 0 2vmin, transparent 2.3vmin), radial-gradient(circle at 30% 18%, rgba(255,255,255,.45) 0 .8vmin, transparent 1.1vmin), linear-gradient(#8fdcff 0%, #3a9be6 72%, #f2d49b 72%, #e8c282 100%); }
+.tixbg-jungle { background: radial-gradient(ellipse at 0 0, #3fc46a 0 18vmin, transparent 18.5vmin), radial-gradient(ellipse at 100% 0, #2f9e44 0 22vmin, transparent 22.5vmin),
+  radial-gradient(ellipse at 100% 100%, #3fc46a 0 16vmin, transparent 16.5vmin), radial-gradient(ellipse at 0 100%, #2f9e44 0 12vmin, transparent 12.5vmin), linear-gradient(#d8f8c0, #96dc80); }
+.tixbg-space { background: radial-gradient(circle at 12% 20%, #fff 0 .35vmin, transparent .55vmin), radial-gradient(circle at 34% 72%, #fff 0 .3vmin, transparent .5vmin), radial-gradient(circle at 58% 14%, #ffd93d 0 .45vmin, transparent .65vmin),
+  radial-gradient(circle at 78% 58%, #fff 0 .35vmin, transparent .55vmin), radial-gradient(circle at 90% 12%, #fff 0 .25vmin, transparent .45vmin), radial-gradient(circle at 6% 90%, #fff 0 .3vmin, transparent .5vmin),
+  radial-gradient(circle at 86% 92%, #ff8fc7 0 4vmin, transparent 4.2vmin), linear-gradient(#1c1752, #3b2f8f); }
+
+/* ---- the ticket row on an end screen ---- */
+.tix-row { display: flex; align-items: center; justify-content: center; gap: 1.6vmin; flex-wrap: wrap; animation: pop .5s 1s both; }
+.tix-plus { display: flex; align-items: center; gap: .4vmin; font-weight: 700; font-size: max(24px, 4.4vmin); color: #d9367f; background: #fff; border-radius: 99px; padding: .2vmin 1.4vmin .2vmin 1.8vmin; box-shadow: var(--shadow); }
+.tix-plus svg { width: max(34px, 6vmin); height: max(34px, 6vmin); }
+.tix-row .count { color: #3b2f63; }
+.tix-new { background: #ffd93d; color: #3b2f63; border-radius: 99px; padding: .6vmin 1.8vmin; font-weight: 700; font-size: max(15px, 2.6vmin); box-shadow: var(--shadow); }
+.tix-lim { background: #fff; color: #3b2f63; border-radius: 3vmin; padding: 1vmin 2vmin 1.2vmin; box-shadow: var(--shadow); text-align: center; max-width: min(92vw, 640px); animation: pop .5s 1.3s both; }
+.tix-lim p { margin: 0 0 .8vmin; font-weight: 700; font-size: max(15px, 2.5vmin); line-height: 1.2; }
+.tix-sugg { display: flex; gap: 1.8vmin; justify-content: center; }
+.tix-tile { border: 0; border-radius: 2.6vmin; width: max(56px, 11vmin); height: max(56px, 11vmin); padding: 1.1vmin; background: linear-gradient(160deg, var(--a), var(--b)); box-shadow: 0 .7vmin 0 rgba(0,0,0,.2), inset 0 .5vmin 0 rgba(255,255,255,.4); cursor: pointer; }
+.tix-tile:active { transform: translateY(.5vmin); }
+.tix-tile svg { width: 100%; height: 100%; }
+/* the celebration makes room for the tickets (and more for the kind word at the limit) */
+.celebrate.has-tix .cel-main { gap: 1.8vmin; }
+.celebrate.has-tix .sticker-pop { width: min(30vmin, 38vw); height: min(30vmin, 38vw); padding: 3.4vmin; }
+.celebrate.tix-at-lim .sticker-pop { width: min(21vmin, 28vw); height: min(21vmin, 28vw); padding: 2.4vmin; }
+.celebrate.tix-at-lim .cel-stars span { width: 5vmin; height: 5vmin; }
+.celebrate.tix-at-lim .cel-btns .btn.huge { width: max(80px, 13vmin); height: max(80px, 13vmin); padding: 2.6vmin; }
+@media (orientation: portrait) { .celebrate.tix-at-lim .cel-pip { width: 20vmin; height: 20vmin; } }
+/* Math Blast's end screen: the same row, a little smaller */
+.ab-result .tix-row { animation-delay: .6s; }
+.ab-result:has(.tix-lim) { gap: 1.4vmin; }
+.ab-result:has(.tix-lim) .ab-big b { font-size: clamp(44px, 10vmin, 120px); }
+.ab-result:has(.tix-lim) .ab-stats b { font-size: max(20px, 3.6vmin); }
+.ab-result:has(.tix-lim) .ab-btns .btn.huge { width: max(80px, 13vmin); height: max(80px, 13vmin); padding: 2.6vmin; }
+
+/* the tickets flying into the counter (js/tickets.js animate); none with reduced motion */
+.tix-fly { position: fixed; z-index: 40; width: max(30px, 5vmin); height: max(30px, 5vmin); margin: min(-15px, -2.5vmin) 0 0 min(-15px, -2.5vmin); pointer-events: none; animation: tixFly .6s cubic-bezier(.45, -.3, .7, 1) var(--d, 0s) both; }
+.tix-fly svg { width: 100%; height: 100%; display: block; }
+@keyframes tixFly { 0% { transform: translate(0, 0) scale(.5); opacity: 0; } 18% { transform: translate(0, -4vmin) scale(1.15); opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(.7) rotate(340deg); opacity: 1; } }
+body.rm .tix-fly { display: none !important; }
+
+/* ---- the Prize Corner ---- */
+.tix-shop { height: 100%; display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: 1.6vmin; padding: 2vmin 2.6vmin 0; }
+.tix-top { display: flex; align-items: center; gap: 2vmin; }
+.tix-top h1 { flex: 1; margin: 0; text-align: center; font-size: max(26px, 5.2vmin); color: #d9367f; text-shadow: 0 .4vmin 0 #fff; }
+.tix-count.big { font-size: max(24px, 4.6vmin); }
+.tix-tabs { display: flex; gap: 1.4vmin; justify-content: center; }
+.tix-tab { border: 0; border-radius: 3vmin; background: rgba(255,255,255,.7); color: var(--ink); font: inherit; padding: 1vmin 1.6vmin .6vmin; display: flex; flex-direction: column; align-items: center; gap: .3vmin; min-width: max(70px, 14vmin); box-shadow: var(--shadow); cursor: pointer; }
+.tix-tab > span { display: block; width: max(44px, 8vmin); height: max(44px, 8vmin); }
+.tix-tab > span svg { width: 100%; height: 100%; }
+.tix-tab small { font-weight: 700; font-size: max(12px, 2vmin); white-space: nowrap; }
+.tix-tab.on { background: #fff; box-shadow: var(--shadow), inset 0 0 0 .6vmin #ffb800; }
+@media (max-width: 420px) { .tix-tab { min-width: 0; flex: 1; padding: 6px 4px 4px; } .tix-tab small { font-size: 11px; } }
+.tix-grid { overflow-y: auto; -webkit-overflow-scrolling: touch; display: grid; grid-template-columns: repeat(auto-fill, minmax(max(132px, 21vmin), 1fr)); gap: 2vmin; padding: 1vmin .8vmin 3vmin; align-content: start; }
+.tix-card { position: relative; border: 0; border-radius: 3.4vmin; background: #fff; color: var(--ink); font: inherit; box-shadow: var(--shadow); padding: 1.4vmin 1.4vmin 1.2vmin; display: flex; flex-direction: column; align-items: center; gap: .9vmin; cursor: pointer; min-width: 0; }
+.tix-card:active { transform: translateY(.5vmin); }
+.tix-card.wiggle { animation: wiggle .5s; }
+.tix-pic { display: block; width: 100%; aspect-ratio: 1; }
+.tix-pic svg { width: 100%; height: 100%; }
+.tix-card.k-paint .tix-pic, .tix-card.k-deco .tix-pic { padding: 6% 2%; }
+.tix-card.can { box-shadow: var(--shadow), inset 0 0 0 .55vmin #ffd93d; }
+.tix-card.poor { background: #f3f4fa; cursor: default; }
+.tix-card.poor .tix-pic { opacity: .55; filter: grayscale(.35); }
+.tix-card.on { background: #eafff0; box-shadow: var(--shadow), inset 0 0 0 .7vmin #3fc46a; }
+.tix-price { display: flex; align-items: center; gap: .5vmin; font-weight: 700; font-size: max(22px, 3.8vmin); background: #fff4c2; border-radius: 99px; padding: .2vmin 1.8vmin .2vmin .6vmin; }
+.tix-price svg { width: max(30px, 5vmin); height: max(30px, 5vmin); flex: none; }
+.tix-price.need { background: #e6e9f4; color: #5d6386; flex-wrap: wrap; justify-content: center; row-gap: .4vmin; padding-bottom: .9vmin; }
+.tix-price.need small { font-size: .62em; }
+.tix-bar { flex-basis: 100%; height: max(6px, .9vmin); border-radius: 99px; background: linear-gradient(90deg, #ff6fb5 calc(var(--f) * 100%), #cfd4e6 0); }
+.tix-mine { display: flex; align-items: center; gap: .6vmin; min-height: max(36px, 5.6vmin); background: #9aa7c7; color: #fff; border-radius: 99px; padding: .2vmin 2vmin; font-weight: 700; font-size: max(18px, 3.2vmin); }
+.tix-mine svg { width: max(26px, 4.4vmin); height: max(26px, 4.4vmin); }
+.tix-card.on .tix-mine, .tix-card.k-gold.own .tix-mine { background: #3fc46a; }
+.tix-bgprev { display: grid; grid-template-columns: 1fr 1fr; gap: 9%; padding: 12%; width: 100%; height: 100%; border-radius: 2.4vmin; box-shadow: inset 0 0 0 .4vmin rgba(59,47,99,.15); }
+.tix-bgprev i { border-radius: 18%; background: linear-gradient(160deg, #ff8fc7, #d9569c); box-shadow: 0 .4vmin 0 rgba(0,0,0,.18); }
+.tix-bgprev i:nth-child(2) { background: linear-gradient(160deg, #6aa9ff, #2f6fd6); } .tix-bgprev i:nth-child(3) { background: linear-gradient(160deg, #9be15d, #3fae3a); } .tix-bgprev i:nth-child(4) { background: linear-gradient(160deg, #ffb36b, #e0782a); }
+.tix-tab .tix-bgprev { padding: 10%; gap: 10%; border-radius: 1.4vmin; }
+
+/* buying: the question, then "It's yours!" */
+.tix-ask { max-width: min(92vw, 560px); }
+.tix-ask-pic { width: min(36vmin, 56vw); height: min(36vmin, 56vw); margin: 0 auto 1vmin; }
+.tix-ask-pic svg, .tix-yay-pic svg { width: 100%; height: 100%; }
+.tix-ask p { font-size: max(22px, 4vmin); font-weight: 700; margin: 0 0 2vmin; line-height: 1.3; }
+.tix-inl { display: inline-flex; align-items: center; gap: .3vmin; vertical-align: middle; }
+.tix-inl svg { width: 1.5em; height: 1.5em; }
+.tix-yay { overflow: hidden; cursor: pointer; }
+.tix-yay-in { display: flex; flex-direction: column; align-items: center; gap: 2vmin; position: relative; z-index: 1; }
+.tix-yay-pic { width: min(46vmin, 66vw); height: min(46vmin, 66vw); background: #fff; border-radius: 50%; padding: 5vmin; box-shadow: 0 1.4vmin 0 rgba(0,0,0,.12), 0 2vmin 4vmin rgba(40,40,100,.3); animation: stickerIn 1s cubic-bezier(.2, 1.5, .4, 1) both; }
+.tix-yay-pic.k-bg { border-radius: 4vmin; padding: 2vmin; }
+.tix-yay-o { display: flex; align-items: center; gap: 2vmin; }
+.tix-yay-o .cel-pip.small { margin: 0; }
+
+/* ---- the gold sticker book (My Stickers) ---- */
+.book-tab.gold { background: linear-gradient(160deg, #ffd93d, #e09a00); }
+.book-title.gold { color: #b87400; }
+.album.gold { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, minmax(0, 1fr)); background: rgba(255,244,194,.75); }
+@media (orientation: portrait) { .album.gold { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(3, minmax(0, 1fr)); } }
+.slot.got.gold { box-shadow: var(--shadow), 0 0 0 .7vmin #ffd93d; }
+.slot.tix-slot { cursor: pointer; padding: 22%; opacity: .75; }

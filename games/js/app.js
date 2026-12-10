@@ -48,7 +48,7 @@
 
   /* ------------------------------ app state ------------------------------ */
   let screen = 'profiles', G = null, tickBuf = 0, warned = '', lastInput = Date.now();
-  const PARENT = { profiles: null, hub: 'profiles', game: 'hub', mini: 'hub', celebrate: 'hub', levelup: 'hub', stickers: 'hub', parent: 'hub', newplayer: 'profiles', trail: 'hub', mb: 'hub' };
+  const PARENT = { profiles: null, hub: 'profiles', game: 'hub', mini: 'hub', celebrate: 'hub', levelup: 'hub', stickers: 'hub', parent: 'hub', newplayer: 'profiles', trail: 'hub', arcade: 'hub', ab: 'arcade', prize: 'hub' };
 
   function applySettings() {
     const p = S.current(), st = p ? p.settings : {};
@@ -59,13 +59,13 @@
   function nav(s, push = true) {
     if (screen === 'game' && s !== 'game' && s !== 'celebrate' && s !== 'levelup') AU.stop();
     if (screen === 'mini' && s !== 'mini' && LG.kit) LG.kit.stop();
-    if (screen === 'mb' && s !== 'mb' && LG.mb) LG.mb.stop();   // Math Blast (js/games/mb.js): its clock and music stop when it is left
+    if (screen === 'ab' && s !== 'ab' && LG.arcade) LG.arcade.stop();   // an Ollie's Arcade game (js/arcade.js): its clock and music stop when it is left
     screen = s; if (push) history.pushState({ s }, ''); render();
   }
-  window.addEventListener('popstate', () => { const t = PARENT[screen]; if (t) { if (screen === 'mb' && LG.mb) LG.mb.stop(); screen = t; if (t === 'profiles') S.setCurrent(null); AU.stop(); render(); } else history.pushState({ s: screen }, ''); });
+  window.addEventListener('popstate', () => { const t = PARENT[screen]; if (t) { if (screen === 'ab' && LG.arcade) LG.arcade.stop(); screen = t; if (t === 'profiles') S.setCurrent(null); AU.stop(); render(); } else history.pushState({ s: screen }, ''); });
   function render() {
     applySettings(); $ov.innerHTML = '';
-    ({ profiles: rProfiles, hub: rHub, game: rGame, mini: () => LG.kit && LG.kit.render(), celebrate: rCelebrate, levelup: rLevelUp, stickers: rStickers, parent: rParent, newplayer: rNewPlayer, trail: () => LG.trail.render(), mb: () => LG.mb && LG.mb.render() })[screen]();
+    ({ profiles: rProfiles, hub: rHub, game: rGame, mini: () => LG.kit && LG.kit.render(), celebrate: rCelebrate, levelup: rLevelUp, stickers: rStickers, parent: rParent, newplayer: rNewPlayer, trail: () => LG.trail.render(), arcade: () => LG.arcade && LG.arcade.renderHub(), ab: () => LG.arcade && LG.arcade.render(), prize: () => LG.tix && LG.tix.render() })[screen]();
   }
   const sfx = n => AU.sfx(n, !S.current() || S.current().settings.sfx);
   const say = (parts, o) => AU.say(parts, o);
@@ -95,11 +95,12 @@
     const tiles = `<button class="tile trail-tile" data-act="tr-open" style="--a:#ffb800;--b:#e07a00" aria-label="Ollie's Adventure Map"><span class="t-art">${art.icon('trail')}</span><span class="t-label">Ollie's Adventure Map</span></button>` + D.GAMES.filter(g => g.hub !== false).sort((a, b) => (b.top ? 1 : 0) - (a.top ? 1 : 0)).map(g => `<button class="tile ${g.play ? 'play' : 'locked'}" data-act="tile" data-id="${g.id}" style="--a:${g.a};--b:${g.b}" aria-label="${esc(g.name)}">
         <span class="t-art">${art.icon(g.id)}</span><span class="t-label">${esc(g.name)}</span>
         ${g.play ? '' : `<span class="t-lock">${UI.lock}</span><span class="t-soon">Soon</span>`}</button>`).join('');
-    $app.innerHTML = `<section class="hub">
+    const tix = LG.tix && LG.tix.on(p);   // arcade tickets (js/tickets.js): the counter opens the Prize Corner; a background bought there
+    $app.innerHTML = `<section class="hub ${tix ? LG.tix.hubClass(p) : ''}">
       <header class="hub-top">
         <button class="who" data-act="switch" aria-label="Change player"><span class="who-face" style="--bg:${AV_BG[AV.indexOf(p.avatar) % 8]}">${faceOf(p)}</span><span class="who-name">${esc(S.shortName(p))}</span></button>
         <div class="hub-pip"><div class="pip-small">${art.mascot('happy')}</div><div class="bubble sm" id="cap">Hi ${esc(S.shortName(p))}! Pick a game!</div></div>
-        <div class="counters"><span class="count">${star('#ffd93d')}<b>${p.stars}</b></span><span class="count">${art.icon('sticker')}<b>${p.stickers.length}</b></span></div>
+        <div class="counters"><span class="count">${star('#ffd93d')}<b>${p.stars}</b></span><span class="count">${art.icon('sticker')}<b>${p.stickers.length}</b></span>${tix ? `<button class="count tix-count" data-act="tix-shop" aria-label="Prize Corner: ${LG.tix.of(p).n} tickets">${art.icon('ticket')}<b>${LG.tix.of(p).n}</b></button>` : ''}</div>
         <button class="btn round parent-btn" data-act="gate-parent" aria-label="Grown-ups">${UI.grown}</button>
       </header>
       <div class="tiles">${tiles}
@@ -113,10 +114,11 @@
       const el = document.querySelector(`.tile[data-id="${id}"]`); el.classList.remove('wiggle'); void el.offsetWidth; el.classList.add('wiggle');
       sfx('soft'); setCap('Coming soon!'); say([AU.instr({ k: 'game_' + id, t: g.name }), { k: 'coming_soon', t: 'Coming soon!' }]); return;
     }
-    if (id === 'mb' && LG.mb) {                          // Math Blast: its own screen, not a kit game
-      ask(LG.mb.line('title'));
+    if (id === 'arcade' && LG.arcade) return LG.arcade.openHub();   // Ollie's Arcade (js/arcade.js): the screen listing every arcade game
+    if (LG.arcade && LG.arcade.game(id)) {               // an arcade game by its own id (Math Blast 'mb'): its own screen, not a kit game
+      ask(LG.arcade.game(id).lines.title);
       if (limitReached()) return wrapUp();
-      return LG.mb.open();
+      return LG.arcade.open(id);
     }
     if (id !== 'sh' && LG.kit && LG.kit.has(id)) {          // games built on js/kit.js
       ask({ k: 'game_' + id, t: g.name });   // the tile's name: navigation, read on the tile in reading mode
@@ -545,6 +547,7 @@
     const before = S.itemsFor(p.id).length;
     const sticker = S.awardSticker(p), unlocked = S.checkUnlock(p);
     G.sticker = sticker; G.unlocked = unlocked; G.levelDone = S.levelComplete(p, G.level);
+    G.tix = LG.tix ? LG.tix.fromSH(p, G.stars) : null;   // arcade tickets for the round (js/tickets.js)
     nav('celebrate', false);
   }
 
@@ -569,13 +572,14 @@
   function rCelebrate() {
     const p = S.current(), lim = limitReached(), st = G.sticker, bk = LG.art.STICKER_BOOKS, trl = G.trailInfo;
     const bookBanner = st && st.bookDone ? `<div class="bookdone">${st.allDone ? 'Every sticker book is full!' : `Sticker book full! Next: <b>${esc(bk[st.nextBook].name)}</b>`}</div>` : '';
-    $app.innerHTML = `<section class="celebrate"><div class="confetti" aria-hidden="true">${confetti()}</div>
+    $app.innerHTML = `<section class="celebrate${G.tix ? ' has-tix' : ''}${G.tix && G.tix.atLimit && !lim ? ' tix-at-lim' : ''}"><div class="confetti" aria-hidden="true">${confetti()}</div>
       <div class="cel-pip">${art.mascot('cheer')}</div>
       <div class="cel-main">
         <div class="bubble">${trl && !trl.more ? (trl.bubble || (trl.stars >= 2 ? 'Step done!' : 'Good practice!')) : G.check ? 'Great adventure!' : G.unlocked ? 'Level up!' : st.dup ? 'Great job!' : 'You got a sticker!'}</div>
         <div class="sticker-pop"><span class="rays"></span>${art.sticker(st.id)}</div>
         ${bookBanner}
         <div class="cel-stars">${Array.from({ length: Math.min(G.stars, 10) }, (_, i) => `<span style="--i:${i}">${star('#ffd93d')}</span>`).join('')}</div>
+        ${G.tix ? LG.tix.rowHTML(G.tix, lim) : ''}
         ${G.unlocked ? `<div class="levelup-big">${medal(G.unlocked)}<span>${G.unlocked === 'done' ? 'Every level mastered!' : esc(LG.kit.LVN[G.unlocked]) + ' is open'}</span></div>` : ''}
         <div class="cel-btns">${trl && !lim ? LG.trail.celebrateBtns(trl) : G.check ? (G.more ? `<button class="btn huge play-next" data-act="k-chk-next" aria-label="Next adventure" style="--c:#ffb800;--cd:#d98f00"><svg viewBox="0 0 48 48" class="ui"><path d="M14 8l26 16-26 16z" fill="#fff" stroke-width="0"/></svg></button>` : '') : lim ? '' : G.unlocked && G.unlocked !== 'done' ? playNext(G, G.unlocked) : `<button class="btn huge" data-act="again" aria-label="Play again" style="--c:#3fc46a;--cd:#25963f">${UI.again}</button>`}
           <button class="btn huge" data-act="home-final" aria-label="Home" style="--c:#4d96ff;--cd:#2f6fd6">${UI.home}</button></div>
@@ -588,21 +592,23 @@
     if (st.bookDone) cel.push(st.allDone ? { k: 'book_all', t: 'You have every sticker in every book! You are amazing!' } : { k: 'cel_bookdone', t: 'You filled a whole sticker book!' }, ...(st.allDone ? [] : [{ k: 'cel_booknext', t: 'A brand new sticker book is ready!' }, { k: bk[st.nextBook].say, t: bk[st.nextBook].name }]));
     if (G.unlocked) cel = cel.concat(lvlLine(G.mini || 'sh', G.unlocked));
     if (trl) cel = cel.concat(trl.parts);
+    if (G.tix) cel = cel.concat(LG.tix.parts(G.tix, lim));
     if (lim && !G.check) cel.push({ k: 'cel_limit', t: "That's all for today. See you tomorrow!" });
     say(cel);
+    if (G.tix) LG.tix.animate(G.tix);
   }
 
   /* ------------------------------ stickers ------------------------------ */
   let bookView = null;
   function rStickers() {
-    const p = S.current(), bk = LG.art.STICKER_BOOKS, have = new Set(p.stickers), cur = S.currentBook(p), vi = bookView != null ? bookView : cur;
-    const full = b => b.ids.every(id => have.has(id)), b = bk[vi];
-    const tabs = bk.map((x, i) => { const open = i <= cur, n = x.ids.filter(id => have.has(id)).length; return `<button class="book-tab ${i === vi ? 'on' : ''} ${full(x) ? 'full' : ''} ${open ? '' : 'locked'}" data-act="book" data-i="${i}" style="--a:${x.color}" aria-label="${esc(x.name)}"><i>${full(x) ? '★' : open ? n : '?'}</i><span>${open ? esc(x.name) : 'Next book'}</span></button>`; }).join('');
+    const p = S.current(), bk = LG.art.STICKER_BOOKS, have = new Set(p.stickers), cur = S.currentBook(p), vi = bookView != null && (bookView !== 'gold' || (LG.tix && LG.tix.on(p))) ? bookView : cur;
+    const full = b => b.ids.every(id => have.has(id)), gold = vi === 'gold', b = bk[gold ? cur : vi];   // 'gold': the gold stickers bought with tickets (js/tickets.js)
+    const tabs = bk.map((x, i) => { const open = i <= cur, n = x.ids.filter(id => have.has(id)).length; return `<button class="book-tab ${i === vi && !gold ? 'on' : ''} ${full(x) ? 'full' : ''} ${open ? '' : 'locked'}" data-act="book" data-i="${i}" style="--a:${x.color}" aria-label="${esc(x.name)}"><i>${full(x) ? '★' : open ? n : '?'}</i><span>${open ? esc(x.name) : 'Next book'}</span></button>`; }).join('') + (LG.tix ? LG.tix.goldTab(p, gold) : '');
     const open = vi <= cur;
     $app.innerHTML = `<section class="stickers"><header class="g-top"><button class="btn round" data-act="home-final" aria-label="Home" style="--c:#4d96ff;--cd:#2f6fd6">${UI.home}</button><div class="book-tabs">${tabs}</div><div class="count big-count">${art.sticker('star')}<b>${p.stickers.length}</b></div></header>
-      <div class="book-title" style="--a:${b.color}">${open ? esc(b.name) : 'A new sticker book is waiting!'} <small>${b.ids.filter(id => have.has(id)).length}/${b.ids.length}</small>${full(b) && vi === cur && vi < bk.length - 1 ? '<em>Full! Next book is open</em>' : ''}</div>
-      <div class="album">${b.ids.map(id => have.has(id) ? `<button class="slot got" data-act="sticker-tap" data-id="${id}" aria-label="Sticker: ${esc(String(id).replace(/[_-]/g, ' '))}">${art.sticker(id)}</button>` : `<div class="slot"><span>?</span></div>`).join('')}</div></section>`;
-    say({ k: b.say, t: b.name });
+      ${gold ? LG.tix.goldAlbum(p) : `<div class="book-title" style="--a:${b.color}">${open ? esc(b.name) : 'A new sticker book is waiting!'} <small>${b.ids.filter(id => have.has(id)).length}/${b.ids.length}</small>${full(b) && vi === cur && vi < bk.length - 1 ? '<em>Full! Next book is open</em>' : ''}</div>
+      <div class="album">${b.ids.map(id => have.has(id) ? `<button class="slot got" data-act="sticker-tap" data-id="${id}" aria-label="Sticker: ${esc(String(id).replace(/[_-]/g, ' '))}">${art.sticker(id)}</button>` : `<div class="slot"><span>?</span></div>`).join('')}</div>`}</section>`;
+    say(gold ? LG.tix.line('new_tix_gold') : { k: b.say, t: b.name });
   }
 
   function limitReached() { const p = S.current(); return !!p && S.usedToday(p) >= S.limitSec(p); }
@@ -617,10 +623,10 @@
      so a tablet left on the table does not use up the day (the idle reminders stop by then too). */
   ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, () => { lastInput = Date.now(); }, true));
   setInterval(() => {
-    if ((screen !== 'game' && screen !== 'mini' && screen !== 'mb') || document.hidden || Date.now() - lastInput > 90000) return; const p = S.current(); if (!p) return;
+    if ((screen !== 'game' && screen !== 'mini' && screen !== 'ab') || document.hidden || Date.now() - lastInput > 90000) return; const p = S.current(); if (!p) return;
     tickBuf++; p.time[S.today()] = (p.time[S.today()] || 0) + 1;
     /* PROG-005: seconds per game per day (the last 60 days are kept) */
-    const gid = screen === 'game' ? 'sh' : screen === 'mb' ? 'mb' : (LG.kit.state && LG.kit.state.id) || 'sh', gt = p.gtime = p.gtime || {};
+    const gid = screen === 'game' ? 'sh' : screen === 'ab' ? (LG.arcade.current || 'ab') : (LG.kit.state && LG.kit.state.id) || 'sh', gt = p.gtime = p.gtime || {};
     if (!gt[S.today()]) { gt[S.today()] = {}; Object.keys(gt).sort().slice(0, -60).forEach(d => delete gt[d]); }
     gt[S.today()][gid] = (gt[S.today()][gid] || 0) + 1;
     if (tickBuf % 5 === 0) S.save();
@@ -691,7 +697,7 @@
           <label class="row">Sound Hunt level <select data-act="setlevel"><option value="auto" ${p.shHold ? '' : 'selected'}>Automatic (by mastery)</option>${S.LEVELS.filter(l => D.SKILLS.some(x => x.level === l) || l === 'B').map((l, i) => `<option value="${l}" ${p.shHold && S.LEVELS.filter(x => p.unlocked[x]).pop() === l ? 'selected' : ''}>${i === 0 ? 'Beginner only' : 'Up to ' + LG.kit.LVN[l]}</option>`).join('')}</select></label>
           <p class="note">On Automatic the next level opens when a level is mastered. Pick a level here to hold Sound Hunt there, up or down, until you choose Automatic again.</p>
           <div class="row">Start Sound Hunt over at <select data-kreset-lv="sh" aria-label="Start Sound Hunt again at">${S.LEVELS.filter(l => D.SKILLS.some(x => x.level === l) || l === 'B').map(l => `<option value="${l}" ${l === 'B' ? 'selected' : ''}>${esc(LG.kit.LVN[l] || l)}</option>`).join('')}</select> <button class="mini danger" data-act="kreset" data-g="sh">Reset level</button></div></div>
-        ${LG.trail ? LG.trail.parentCard(p) : ''}${LG.mb ? LG.mb.parentCard(p) : ''}${LG.kit ? LG.kit.parentCard(p) : ''}
+        ${LG.trail ? LG.trail.parentCard(p) : ''}${LG.arcade ? LG.arcade.parentCards(p) : ''}${LG.tix ? LG.tix.parentCard(p) : ''}${LG.kit ? LG.kit.parentCard(p) : ''}
         <div class="card-a"><h3>Mix-ups to watch</h3><ul>${conf}</ul></div>
         <div class="card-a"><h3>Play time</h3><p>Today <b>${todayM} min</b> of ${p.settings.dailyMin ? p.settings.dailyMin + (p.extra[S.today()] || 0) : 'no limit'} · last 7 days <b>${week} min</b> · stickers ${p.stickers.length}/${art.STICKER_IDS.length} · stars ${p.stars}</p>
           <button class="mini" data-act="extend">+10 minutes today</button></div>
@@ -775,7 +781,7 @@
         break;
       }
       case 'stickers': bookView = null; nav('stickers'); break;
-      case 'book': { const p = S.current(); const i = Number(t.dataset.i); if (i <= S.currentBook(p)) { bookView = i; render(); } else { sfx('soft'); } break; }
+      case 'book': { const p = S.current(); if (t.dataset.i === 'gold') { bookView = 'gold'; render(); break; } const i = Number(t.dataset.i); if (i <= S.currentBook(p)) { bookView = i; render(); } else { sfx('soft'); } break; }
       case 'sticker-tap': say({ k: 'ok', t: 'Nice sticker!' }); sfx('ok'); break;
       case 'level': closeModal(); startRound(t.dataset.l); break;
       case 'close-modal': closeModal(); break;
@@ -944,7 +950,7 @@
       const worker = async () => {
         while (i < need.length) {
           const u = need[i++];
-          if (!now && (screen === 'game' || screen === 'mini' || screen === 'mb')) { await new Promise(r => setTimeout(r, 1500)); i--; continue; }   // stay out of the way of a game in play
+          if (!now && (screen === 'game' || screen === 'mini' || screen === 'ab')) { await new Promise(r => setTimeout(r, 1500)); i--; continue; }   // stay out of the way of a game in play
           try { const r = await fetch(u, { cache: 'no-cache' }); if (r.status === 200) { await cache.put(new URL(u, location.href).pathname, r); OFF.have++; } else OFF.failed++; } catch (e) { OFF.failed++; if (!navigator.onLine) { i = need.length; } }
           if (OFF.have % 20 === 0) showOffline();
         }
@@ -969,6 +975,7 @@
   function finishMini(res) {
     const p = S.current(); const sticker = S.awardSticker(p);
     G = { mini: res.game, level: res.level, stars: res.stars, sticker, unlocked: res.unlocked, levelDone: false, trailInfo: res.trail && LG.trail ? LG.trail.roundDone(res) : null };
+    G.tix = LG.tix ? LG.tix.fromKit(p, res, G.trailInfo) : null;   // arcade tickets: the game's round, or a trail day once it is over
     nav('celebrate', false);
   }
   /* finishCheck: the end of one game's warm-up check (js/kit.js). Always a happy ending and a sticker; "more" = another game is waiting. */
@@ -977,6 +984,6 @@
     G = { check: true, mini: res.game, level: null, stars: res.stars, sticker, unlocked: null, more: !!res.more };
     nav('celebrate', false);
   }
-  LG.app = { levelUpScreen, shCheckItem, finishCheck, makeScene: (lvl) => makeScene(S.current(), lvl), nav, get G() { return G; }, get screen() { return screen; }, limitReached, wrapUp, burst, toast, finishMini, confirmBox,
+  LG.app = { levelUpScreen, shCheckItem, finishCheck, makeScene: (lvl) => makeScene(S.current(), lvl), nav, get G() { return G; }, get screen() { return screen; }, limitReached, wrapUp, burst, toast, finishMini, confirmBox, tileTap,
     _sh: { startRound, sceneDone, sayAnswer, sayHint } };   // handy for tests
 })(window.LG = window.LG || {});

@@ -1,0 +1,113 @@
+/* Sound Pop (js/games/sp.js): its mode colours and its scene (a sky, picture balloons, the speaker, Ollie and the basket). The shared
+   arcade screens are in css/arcade.css (classes ab-...); the screen is "ab ab-play g-sp". Sizes use the stage's container units, so the
+   round fits on one screen from a phone to a tablet. */
+
+/* --- the selector: Easy here means two balloons (the engine's label says "pick from 4", so it is replaced) --- */
+.g-sp .ab-easy { font-size: 0; }
+.g-sp .ab-easy::after { content: 'Easy: 2 balloons'; font-size: max(18px, 3vmin); }
+.g-sp .sp-desc { max-width: 90vw; text-align: center; }
+
+/* --- the round: a softer evening backdrop behind the HUD, a daytime sky on the stage --- */
+.ab-play.g-sp { background: linear-gradient(180deg, #2b2a7a 0%, #5b3fd0 55%, #b45cd6 100%); }
+.sp-scene { background: linear-gradient(180deg, #7fcfff 0%, #bfe8ff 60%, #e6f7ff 100%); }
+.sp-sky { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.sp-cloud { position: absolute; width: 22cqh; height: 7cqh; border-radius: 99px; background: #fff; opacity: .85; animation: spCloud 40s linear infinite; }
+.sp-cloud::before, .sp-cloud::after { content: ''; position: absolute; background: #fff; border-radius: 50%; }
+.sp-cloud::before { width: 9cqh; height: 9cqh; left: 3cqh; top: -4.5cqh; } .sp-cloud::after { width: 12cqh; height: 12cqh; left: 9cqh; top: -6.5cqh; }
+.sp-cloud.sp-cl1 { top: 14%; left: 6%; } .sp-cloud.sp-cl2 { top: 34%; left: 64%; transform: scale(.75); animation-duration: 55s; animation-delay: -20s; opacity: .7; }
+.sp-cloud.sp-cl3 { top: 58%; left: 30%; transform: scale(.6); animation-duration: 70s; animation-delay: -35s; opacity: .55; }
+@keyframes spCloud { from { translate: -8cqw 0; } 50% { translate: 8cqw 0; } to { translate: -8cqw 0; } }
+.sp-sunny { position: absolute; right: 4cqw; top: 4cqh; width: 13cqh; height: 13cqh; border-radius: 50%; background: radial-gradient(circle at 40% 40%, #fff6b0, #ffd93d 70%); box-shadow: 0 0 4cqh rgba(255,217,61,.7); }
+.sp-hill { position: absolute; left: -10%; right: -10%; bottom: -12cqh; height: 26cqh; border-radius: 50%; background: radial-gradient(ellipse at 50% 0%, #9be15d, #5fb82b 70%); }
+
+/* --- the speaker: hear the sound again (the letter is shown too: "m…" starts with, "…t" ends with) --- */
+.sp-say { position: absolute; left: 50%; top: 2cqh; transform: translateX(-50%); z-index: 4; height: clamp(56px, 15cqh, 110px); min-width: clamp(56px, 15cqh, 110px);
+  border: 0; border-radius: 99px; background: #fff; color: #3b2f63; font: inherit; font-weight: 700; font-size: clamp(28px, 10cqh, 76px); line-height: 1;
+  display: flex; align-items: center; justify-content: center; gap: .15em; padding: 0 .4em 0 .25em; cursor: pointer; box-shadow: 0 .6vmin 0 rgba(40,0,80,.3); }
+.sp-spk { width: 1em; height: 1em; flex: none; }
+.sp-let { white-space: nowrap; min-width: .6em; } .sp-let i { font-style: normal; color: #b0a6d8; }
+.sp-say.sp-ping { animation: spPing .4s ease-out; }
+@keyframes spPing { 40% { transform: translateX(-50%) scale(1.12); } }
+
+/* --- the balloons: a grid (a row of 2 to 4; four make two rows on a tall screen), each as big as the space allows --- */
+.sp-field { position: absolute; left: 2cqw; right: 2cqw; top: calc(clamp(56px, 15cqh, 110px) + 4cqh); bottom: 20cqh; z-index: 2;
+  display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); place-items: center;
+  --cols: 3; --rows: 1; --bw: min(calc(90cqw / var(--cols)), calc(57cqh / var(--rows) / 1.35)); }
+.sp-field.sp-n2 { --cols: 2; } .sp-field.sp-n3 { --cols: 3; } .sp-field.sp-n4 { --cols: 4; }
+@container (max-aspect-ratio: 1 / 1) { .sp-field.sp-n4 { --cols: 2; --rows: 2; } }
+.sp-bal { position: relative; width: var(--bw); height: calc(var(--bw) * 1.35); min-width: 56px; min-height: 56px; border: 0; padding: 0; background: none; cursor: pointer; font: inherit; color: inherit; }
+.sp-field.sp-n3 .sp-bal:nth-child(2), .sp-field.sp-n2 .sp-bal:nth-child(2) { margin-top: -3cqh; }   /* a little stagger */
+.sp-bob { position: absolute; inset: 0; display: block; animation: spBob 2.6s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -.9s); }
+@keyframes spBob { from { transform: translateY(-1.5%) rotate(-2deg); } to { transform: translateY(1.5%) rotate(2deg); } }
+.sp-balart { width: 100%; height: 100%; }
+.sp-balart .sp-bb, .sp-endb .sp-bb { fill: var(--bc); } .sp-balart .sp-bk, .sp-endb .sp-bk { fill: var(--bd); }
+.sp-c0 { --bc: #ff6b6f; --bd: #d94448; } .sp-c1 { --bc: #5aa2ff; --bd: #2f6fd6; } .sp-c2 { --bc: #ffd93d; --bd: #e0b52a; }
+.sp-c3 { --bc: #6fd67a; --bd: #3fa84a; } .sp-c4 { --bc: #c08cff; --bd: #8a5ee0; } .sp-c5 { --bc: #ffa24d; --bd: #e07a1a; }
+/* floating up from below when they come; tappable all the way */
+.sp-bal.sp-rise { animation: spRise .8s cubic-bezier(.2,.85,.3,1.05) backwards; animation-delay: calc(var(--i) * 90ms); }
+@keyframes spRise { from { transform: translateY(75cqh); } 70% { transform: translateY(-2cqh); } to { transform: none; } }
+/* right: the skin bursts and is gone (the picture drops into the basket as its own element) */
+.sp-bal.sp-hit { pointer-events: none; }
+.sp-bal.sp-hit .sp-bob { animation: spBurst .3s ease-out forwards; }
+@keyframes spBurst { 0% { transform: scale(1); opacity: 1; } 40% { transform: scale(1.22); opacity: 1; } 100% { transform: scale(1.4); opacity: 0; } }
+/* wrong: it deflates, wobbles and drifts down, a little puff says "pfft" */
+.sp-pfft { position: absolute; left: 50%; top: 30%; transform: translateX(-50%); font-style: normal; font-weight: 700; font-size: max(18px, 4.5cqh); color: #7a6fa8;
+  background: #fff; border-radius: 99px; padding: 0 .4em; opacity: 0; pointer-events: none; white-space: nowrap; }
+.sp-bal.sp-miss { pointer-events: none; z-index: 1; }
+.sp-bal.sp-miss .sp-bob { animation: spDeflate 1.3s ease-in forwards; transform-origin: 50% 40%; }
+@keyframes spDeflate { 0% { transform: none; } 12% { transform: scale(1.06, .9); } 26% { transform: scale(.86, 1) rotate(-9deg); } 45% { transform: translate(-2cqw, 6cqh) scale(.7) rotate(12deg); }
+  70% { transform: translate(2cqw, 16cqh) scale(.55) rotate(-8deg); opacity: .7; } 100% { transform: translate(0, 24cqh) scale(.48) rotate(6deg); opacity: .45; } }
+.sp-bal.sp-miss .sp-pfft { animation: spPfft .9s ease-out forwards; }
+@keyframes spPfft { 0% { opacity: 0; transform: translate(-50%, 0) scale(.5); } 25% { opacity: 1; transform: translate(-50%, -30%) scale(1.1); } 100% { opacity: 0; transform: translate(-50%, -120%) scale(1); } }
+/* the right one glows while the miss is shown */
+.sp-bal.sp-glow::before { content: ''; position: absolute; left: -6%; right: -6%; top: -4%; height: 80%; border-radius: 50%; background: radial-gradient(circle, rgba(255,240,140,.95) 30%, rgba(255,217,61,0) 70%);
+  animation: spGlow .5s ease-in-out infinite alternate; }
+.sp-bal.sp-glow .sp-bob { animation: none; }
+@keyframes spGlow { from { transform: scale(.92); opacity: .7; } to { transform: scale(1.08); opacity: 1; } }
+
+/* --- the confetti burst, the falling picture --- */
+.sp-fx { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+.sp-burst { position: absolute; width: 0; height: 0; }
+.sp-burst b { position: absolute; left: -.8cqh; top: -.8cqh; width: 1.6cqh; height: 2.6cqh; border-radius: 30%; background: var(--c); opacity: 0;
+  animation: spConf .8s cubic-bezier(.15,.7,.4,1) forwards; }
+.sp-burst b.sp-sq { border-radius: 50%; height: 1.6cqh; }
+@keyframes spConf { 0% { transform: rotate(var(--a)) translateY(0) rotate(0); opacity: 1; } 75% { opacity: 1; } 100% { transform: rotate(var(--a)) translateY(calc(-1 * var(--r))) rotate(var(--t)) translateY(3cqh); opacity: 0; } }
+.sp-ring { position: absolute; left: -9cqh; top: -9cqh; width: 18cqh; height: 18cqh; border-radius: 50%; border: 1cqh solid #fff; opacity: 0; animation: spRing .4s ease-out; }
+@keyframes spRing { from { transform: scale(.3); opacity: 1; } to { transform: scale(1.3); opacity: 0; } }
+.sp-drop { position: absolute; width: var(--w); height: var(--w); margin: calc(var(--w) / -2) 0 0 calc(var(--w) / -2); animation: spDrop .56s cubic-bezier(.55,0,.9,.55) forwards; }
+@keyframes spDrop { to { transform: translate(var(--dx), var(--dy)) scale(.4) rotate(14deg); } }
+
+/* --- Ollie and the basket --- */
+.sp-ollie { position: absolute; left: 3cqw; bottom: 1.5cqh; height: clamp(56px, 22cqh, 170px); aspect-ratio: 148 / 150; z-index: 3; pointer-events: none; }
+.sp-ollie .pip-body { transform-box: fill-box; transform-origin: 50% 90%; }
+.sp-ollie .pip-eyes { animation: spLook 7s ease-in-out infinite; }
+@keyframes spLook { 0%, 30%, 88%, 100% { transform: none; } 38%, 52% { transform: translateX(-4px); } 62%, 78% { transform: translateX(4px); } }
+.sp-ollie.sp-yay .pip-body { animation: spYay .5s ease-out; }
+@keyframes spYay { 30% { transform: translateY(-14px) scale(1.06, .95); } 55% { transform: translateY(-6px) rotate(-6deg); } 75% { transform: rotate(5deg); } }
+.sp-ollie.sp-nope .pip-body { animation: spNope .7s ease-in-out; }
+@keyframes spNope { 15%, 55% { transform: rotate(-9deg); } 35%, 75% { transform: rotate(9deg); } }
+.sp-ollie.sp-spin .pip-body { transform-origin: 50% 55%; animation: spSpin .7s ease-in-out; }
+@keyframes spSpin { 50% { transform: rotate(180deg) scale(1.12); } 100% { transform: rotate(360deg); } }
+.sp-basket { position: absolute; left: 50%; bottom: 1cqh; height: clamp(48px, 17cqh, 130px); aspect-ratio: 120 / 80; transform: translateX(-50%); z-index: 3; pointer-events: none; }
+.sp-basket svg { position: absolute; inset: 0; }
+.sp-in { position: absolute; left: 14%; right: 14%; top: -14%; height: 46%; display: flex; justify-content: center; gap: 4%; }
+.sp-gotpic { display: block; height: 100%; aspect-ratio: 1; transform: rotate(calc((var(--i) - 1) * 12deg)); animation: spIn .3s ease-out; }
+@keyframes spIn { from { opacity: 0; transform: translateY(30%); } }
+.sp-basket.sp-got { animation: spGot .35s ease-out; }
+@keyframes spGot { 40% { transform: translateX(-50%) scale(1.08, .9); } }
+
+/* the end screen's little balloons */
+.sp-endb { display: inline-flex; gap: .2em; margin-right: .3em; vertical-align: middle; } .sp-endb i { width: .8em; height: .85em; display: inline-block; }
+.sp-scene.away .sp-bal { transition: transform .6s ease-in, opacity .6s; transform: translateY(-80cqh); opacity: 0; }
+
+/* --- reduce motion: balloons appear in place (a fade), nothing floats, bursts or falls; a pop is a fade, a miss dims --- */
+body.rm .sp-burst, body.rm .sp-drop { display: none; }
+body.rm .sp-bal.sp-rise { animation: spFadeIn .3s backwards !important; }
+@keyframes spFadeIn { from { opacity: 0; } }
+body.rm .sp-bal.sp-hit .sp-bob { animation: spFadeOut .3s forwards !important; }
+@keyframes spFadeOut { to { opacity: 0; } }
+body.rm .sp-bal.sp-miss .sp-bob { animation: spDim .3s forwards !important; }
+@keyframes spDim { to { opacity: .35; } }
+body.rm .sp-bal.sp-miss .sp-pfft { opacity: 1; transform: translateX(-50%); }
+body.rm .sp-cloud { animation: none !important; }
+body.rm .sp-scene.away .sp-bal { transform: none; }

@@ -371,3 +371,77 @@ Short, bright arcade lines. The mode names and "Ready, set, go!" are said togeth
 | `new_mb_mul` | Multiplying! |
 | `new_mb_ready` | Ready, set, go! |
 | `new_mb_best` | A new high score! |
+
+## Arcade tickets and the Prize Corner (7), added and recorded 2026-12-09
+
+Bright and short. "You earned tickets!" and "New game today! Bonus ticket!" are said on the end screen after "Great job!". "Try a different game for more tickets!", "Welcome to the Prize Corner!" and "Do you want to buy it?" are instructions (quiet in reading mode, where the screen shows them). The list is `tools/new-clips/tix.json`; the words are in `NEW` in `games/js/tickets.js` and `tools/t-tickets.js` checks the two match. Until a line is recorded the device voice says it.
+
+| Key | Words |
+|---|---|
+| `new_tix_earned` | You earned tickets! |
+| `new_tix_bonus` | New game today! Bonus ticket! |
+| `new_tix_try` | Try a different game for more tickets! |
+| `new_tix_welcome` | Welcome to the Prize Corner! |
+| `new_tix_buy` | Do you want to buy it? |
+| `new_tix_yours` | It's yours! |
+| `new_tix_gold` | Gold stickers! |
+
+## Ollie's Arcade and the new Math Blast modes (5), added and recorded 2026-12-09
+
+"Ollie's Arcade!" is said when the arcade screen opens (an instruction: quiet when the child reads the questions). The four Math Blast mode names are said with "Ready, set, go!" at the start of a round, like the first three. Lists: `tools/new-clips/arcade.json` and `tools/new-clips/mb.json` (both written by `node tools/map-clips.js`). Each new arcade game lists its own lines in `tools/new-clips/<id>.json`, keys `new_<id>_<name>`.
+
+| Key | Words |
+|---|---|
+| `new_ab_title` | Ollie's Arcade! |
+| `new_mb_div` | Division! |
+| `new_mb_miss` | Missing numbers! |
+| `new_mb_dbl` | Doubles and halves! |
+| `new_mb_mix` | Mix it up! |
+
+## The eight new Ollie's Arcade games (41), added and recorded 2026-12-09
+
+Each game's name and mode names, said like Math Blast's at the start of a round (Word Whack's and Sound Pop's lines with the instructions, Bigger or Smaller's "how to" line the first time). Lists: `tools/new-clips/<id>.json` for nr, bs, cr, ck, pr, ww, sp, wr (hand-written; `node tools/map-clips.js` checks them). Recorded in Ollie's voice; raw clips kept in the media folder `voice-arcade`.
+
+| Key | Words |
+|---|---|
+| `new_nr_title` | Number Runner! |
+| `new_nr_ba` | Before and after! |
+| `new_nr_skip` | Skip counting! |
+| `new_nr_sum` | Quick sums! |
+| `new_bs_title` | Bigger or Smaller! |
+| `new_bs_dots` | Dots! |
+| `new_bs_n20` | Numbers to twenty! |
+| `new_bs_n100` | Numbers to one hundred! |
+| `new_bs_n1000` | Numbers to one thousand! |
+| `new_bs_sums` | Sums and facts! |
+| `new_bs_how` | The big crocodile eats the bigger one. The baby crocodile eats the smaller one. |
+| `new_cr_title` | Coin Rush |
+| `new_cr_pn` | Pennies and nickels! |
+| `new_cr_dm` | Add dimes! |
+| `new_cr_all` | All four coins! |
+| `new_cr_big` | Big money! |
+| `new_ck_title` | Clock Dash |
+| `new_ck_oh` | O'clock and half past! |
+| `new_ck_qt` | Quarter past and quarter to! |
+| `new_ck_five` | Five minutes! |
+| `new_ck_any` | Any minute! |
+| `new_ck_which` | Which clock shows the time? |
+| `new_pr_title` | Pair Pop! |
+| `new_pr_m20` | Make twenty! |
+| `new_pr_t100` | Make one hundred with tens! |
+| `new_pr_m100` | Make one hundred! |
+| `new_ww_title` | Word Whack! Tap the word I say. |
+| `new_ww_l1` | Level one words! |
+| `new_ww_l2` | Level two words! |
+| `new_ww_l3` | Level three words! |
+| `new_ww_l4` | Level four words! |
+| `new_ww_l5` | Level five words! |
+| `new_sp_title` | Sound Pop! |
+| `new_sp_first` | Pop the picture that starts with the sound! |
+| `new_sp_more` | More balloons! Pop the one that starts with the sound! |
+| `new_sp_last` | Pop the picture that ends with the sound! |
+| `new_wr_title` | Spell Race! |
+| `new_wr_cvc` | Three-letter words! |
+| `new_wr_blend` | Blends! |
+| `new_wr_team` | Vowel teams! |
+| `new_wr_long` | Long words! |

@@ -909,7 +909,8 @@ amw: 'Play with sounds all day: "I spy something that starts with mmm", silly rh
       S.checksFor(p.id, id).slice(-2).forEach(c => L.push(`  Warm-up check ${c.d}: ${plural(c.n, 'question')}, ${c.placed ? (c.applied ? 'placed at ' : 'showed ') + LVN(c.placed) : 'no level change'}`));
       L.push('');
     });
-    if (LG.mb) LG.mb.textLines(p).forEach(x => L.push(x));
+    if (LG.arcade) LG.arcade.textLines(p).forEach(x => L.push(x));   // every Ollie's Arcade game (js/arcade.js)
+    if (LG.tix) LG.tix.textLines(p).forEach(x => L.push(x));
     L.push('Level changes'); S.db.history.filter(h => h.p === p.id).forEach(h => L.push('  ' + histLine(h).replace(/&[a-z]+;/g, ' ').replace(/<[^>]+>/g, '')));
     return L.join('\n');
   }

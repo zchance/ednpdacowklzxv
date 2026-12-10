@@ -189,7 +189,9 @@
   const pic = id => mk(PIC[id]());
 
   /* ---------- Mascot: Ollie the owl (the same owl as in "Little Steps with Ollie"), drawn in this app's outlined style ---------- */
-  function mascot(mood = 'happy') {
+  /* hat: something Ollie wears from the Prize Corner (js/tickets.js draws them in LG.art.HATS). Left out, he wears what the current player
+     chose (LG.art.hat()); null = nothing. It is drawn last, inside the body group, so it moves with him and never covers his eyes or beak. */
+  function mascot(mood = 'happy', hat) {
     const BROWN = '#8a5a3c', DARK = '#7a4d31', WING = '#6e452c', CREAM = '#f3d9b1', BEAK = '#ff9f2e';
     const wings = mood === 'cheer'
       ? `<ellipse cx="9" cy="58" rx="9.5" ry="23" fill="${WING}" transform="rotate(-30 9 58)"/><ellipse cx="111" cy="58" rx="9.5" ry="23" fill="${WING}" transform="rotate(30 111 58)"/>`
@@ -209,12 +211,22 @@
       <path d="M43 90q5 5 10 0M58 99q5 5 10 0M47 111q5 5 10 0M65 113q5 5 10 0" fill="none" stroke="#d9b98a" stroke-width="2.4"/>
       <g class="pip-eyes"><circle cx="43" cy="58" r="17" fill="#fff"/><circle cx="77" cy="58" r="17" fill="#fff"/>
       ${eye(45.5 + gaze[0], 60 + gaze[1], 8.5)}${eye(74.5 + gaze[0], 60 + gaze[1], 8.5)}</g>
-      ${brow}${beak}
+      ${brow}${beak}${wearing(hat)}
       </g>`, '-14 -6 148 150', 'art mascot');
+  }
+
+  function wearing(hat) {
+    const A = LG.art || {}, id = hat !== undefined ? hat : (typeof A.hat === 'function' ? A.hat() : null), f = id && A.HATS && A.HATS[id];
+    return f ? `<g class="pip-hat">${f()}</g>` : '';
   }
 
   /* ---------- Hub tile icons ---------- */
   const ICON = {
+    /* an arcade ticket (js/tickets.js): flat, rounded, pink with a yellow middle, notched sides and a star */
+    ticket: () => `<g transform="rotate(-10 50 50)"><path d="M10 26h80v15a9 9 0 000 18v15H10V59a9 9 0 000-18z" fill="#ff6fb5"/>
+      <rect class="ns" x="25" y="33" width="50" height="34" rx="6" fill="#ffd93d"/>
+      <path class="ns" d="M20 31v38M80 31v38" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="4 5"/>
+      ${star5(50, 51, 14, 6, '#ff6fb5')}</g>`,
     sh: () => `<circle cx="42" cy="42" r="28" fill="#d6efff"/><path d="M66 66l24 24" stroke="#a9744f" stroke-width="11" fill="none"/>
       <circle cx="42" cy="42" r="28" fill="none" stroke-width="6" stroke="${INK}"/>
       <path d="M30 34q-6 8 0 16M38 28q-12 14 0 28M46 24q-18 18 0 36" fill="none" stroke="#ff5a5f" stroke-width="4.5"/><circle class="ns" cx="55" cy="42" r="5" fill="#ff5a5f"/>`,
@@ -257,6 +269,11 @@
       <path d="M50 6c8 6 13 15 15 25H35c2-10 7-19 15-25z" fill="#ff4fa3"/><circle cx="50" cy="45" r="8" fill="#4dd4ff"/></g>
       <path d="M14 16v16M6 24h16" stroke="#3fc46a" stroke-width="6" fill="none"/><path d="M70 86h18" stroke="#4d96ff" stroke-width="6" fill="none"/>
       <path d="M8 66l12 12M20 66L8 78" stroke="#ff5a5f" stroke-width="5.5" fill="none"/>${star5(84, 16, 9, 4, '#ffd93d')}`,
+    /* Ollie's Arcade (js/arcade.js): an arcade cabinet with a screen, a joystick and two buttons */
+    arcade: () => `<path d="M24 8h52l-4 14H28z" fill="#ff4fa3"/><path d="M20 22h60v70H20z" fill="#7b3fe4"/><rect x="28" y="28" width="44" height="30" rx="4" fill="#1f1640"/>
+      <path class="ns" d="M36 50l6-8 6 5 7-10 8 13" fill="none" stroke="#4dd4ff" stroke-width="3"/>${star5(62, 35, 4.5, 2, '#ffd93d')}
+      <path d="M16 62h68v10H16z" fill="#b79bff"/><path d="M38 62V52" fill="none" stroke-width="3.4"/><circle cx="38" cy="50" r="5.5" fill="#ff5a5f"/>
+      <circle cx="56" cy="67" r="3.6" fill="#ffd93d"/><circle cx="67" cy="67" r="3.6" fill="#3fc46a"/><path d="M30 80h40" fill="none" stroke="#b79bff" stroke-width="4"/>`,
     st: () => `<path d="M8 22Q30 12 50 24V86Q30 74 8 84z" fill="#fff"/><path d="M92 22Q70 12 50 24V86Q70 74 92 84z" fill="#fff"/>
       <path d="M50 24V86" fill="none"/><path d="M16 36q16-4 28 4M16 50q16-4 28 4" fill="none" stroke="#c9b6ff" stroke-width="3.4"/>
       ${star5(70, 48, 14, 6, '#ffd93d')}`,

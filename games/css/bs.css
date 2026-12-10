@@ -1,0 +1,119 @@
+/* Bigger or Smaller (js/games/bs.js): the pond scene, the two panels, the crocodile (big for "bigger", baby for "smaller"), Ollie at the
+   side, and the selector's crocodile key. Shared screens are css/arcade.css (ab-...). The screen is "ab ab-play g-bs nopad". */
+
+/* --- the selector --- */
+.g-bs .ab-easy { font-size: 0 !important; }   /* the engine's button says "pick from 4"; here Easy means far apart */
+.g-bs .ab-easy::after { content: 'Easy: far apart'; font-size: max(18px, 3vmin); }
+.bs-how { display: flex; align-items: center; justify-content: center; gap: 2vmin; font-size: max(20px, 3.6vmin); flex-wrap: wrap; }
+.bs-how b { margin-right: 2vmin; }
+.bs-howc { display: block; width: max(84px, 15vmin); aspect-ratio: 200 / 130; }
+.bs-howc.bs-baby { width: max(54px, 9.6vmin); }
+.bs-ops { margin-top: 1.2vmin; }
+
+/* --- the crocodile (also the icon): colours by class; the baby is lighter and wears a bow; worried brows when it shakes its head --- */
+.bs-cb { fill: #4cbf5a; } .bs-cd { fill: #2f9a48; }
+.bs-baby .bs-cb { fill: #86dc7c; } .bs-baby .bs-cd { fill: #5cbf62; }
+.bs-bow { display: none; } .bs-baby .bs-bow { display: inline; }
+.bs-brow { display: none; } .bs-no .bs-brow { display: inline; }
+.bs-jaw { transform-box: view-box; transform-origin: 108px 86px; transform: rotate(-20deg); }
+.bs-endic { display: inline-block; width: 1.6em; height: 1.1em; vertical-align: middle; margin-right: .3em; }
+
+/* --- the pond --- */
+.g-bs .ab-stage.bs-stage { touch-action: none; user-select: none; -webkit-user-select: none; }
+.bs-back { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: linear-gradient(180deg, #2a8fd0 0%, #1a6fa8 48%, #11577f 100%); }
+.bs-rip { position: absolute; width: 30vmin; height: 8vmin; border-radius: 50%; border: .5vmin solid rgba(255,255,255,.18); animation: bsRip 6s ease-in-out infinite; }
+.bs-r1 { left: 8%; top: 70%; } .bs-r2 { left: 62%; top: 52%; animation-delay: -2s; } .bs-r3 { left: 30%; top: 86%; animation-delay: -4s; }
+@keyframes bsRip { 0%, 100% { transform: scale(.7); opacity: .3; } 50% { transform: scale(1.15); opacity: 1; } }
+.bs-pads { position: absolute; left: 0; right: 0; bottom: 0; height: 30cqh; pointer-events: none; z-index: 1; }
+.bs-pad { position: absolute; width: 16cqmin; height: 6.5cqmin; margin-left: -8cqmin; border-radius: 50%; background: conic-gradient(from 60deg, transparent 0 26deg, #3fae5a 26deg); box-shadow: inset 0 -.6cqmin 0 #2b8a44; }
+.bs-pad2 { width: 12cqmin; height: 5cqmin; } .bs-pad3 { width: 10cqmin; height: 4cqmin; }
+.bs-flower { position: absolute; width: 2.6cqmin; height: 2.6cqmin; margin-left: -1.3cqmin; border-radius: 50%; background: #ffd93d;
+  box-shadow: 0 -1.7cqmin 0 .3cqmin #ff8fc1, 1.6cqmin -.4cqmin 0 .3cqmin #ff8fc1, -1.6cqmin -.4cqmin 0 .3cqmin #ff8fc1, 1cqmin 1.3cqmin 0 .3cqmin #ff8fc1, -1cqmin 1.3cqmin 0 .3cqmin #ff8fc1; }
+.bs-flower.bs-new { animation: pop .7s; }
+
+/* --- the scene: the banner, the two panels, the crocodile below them, Ollie at the side --- */
+.bs-scene { position: absolute; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) var(--ch); justify-items: center; padding-top: 1.6cqh; box-sizing: border-box;
+  --cw: min(40cqw, 44cqh); --ch: calc(var(--cw) * .65 + 2cqh); }
+.bs-want { display: flex; align-items: center; gap: 1.6cqmin; padding: .4cqh 4cqmin .4cqh 2cqmin; border-radius: 99px; background: #ff7a1a; box-shadow: 0 .8cqh 0 #c4560a, 0 0 0 .6cqmin #fff;
+  font-size: clamp(24px, min(7.5cqw, 8cqh), 64px); color: #fff; z-index: 2; }
+.bs-want.bs-wsmall { background: #2f9bff; box-shadow: 0 .8cqh 0 #1c6fd0, 0 0 0 .6cqmin #fff; }
+.bs-want b { text-shadow: 0 .3cqh 0 rgba(0,0,0,.25); letter-spacing: .02em; }
+.bs-wicon { width: 1.9em; height: 1.05em; flex: none; }
+.bs-want.bs-flip { animation: bsFlip .45s ease-out; }
+@keyframes bsFlip { 0% { transform: scale(.6) rotate(-6deg); } 60% { transform: scale(1.15) rotate(3deg); } 100% { transform: none; } }
+
+.bs-pair { position: relative; width: 100%; max-width: 1100px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 5cqw; padding: 2.4cqh 3cqw 1cqh; box-sizing: border-box; min-height: 0; z-index: 2; }
+.bs-panel { position: relative; container-type: size; min-width: 0; min-height: 56px; margin: 0; padding: 5%; border: 0; box-sizing: border-box; font: inherit; font-weight: 700; color: #3b2f63; cursor: pointer;
+  background: #fffdf4; border-radius: 4cqmin; box-shadow: 0 1.2cqh 0 #b9b1df; display: flex; align-items: center; justify-content: center; overflow: hidden;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform .08s, opacity .2s; }
+.bs-panel:active { transform: translateY(.8cqh) scale(.98); }
+.bs-panel.bs-wait { background: rgba(255,255,255,.22); box-shadow: none; cursor: default; }
+.bs-dots { display: block; width: 100%; height: 100%; }
+.bs-num { font-size: min(var(--fs, 60cqw), 50cqh); line-height: 1; white-space: nowrap; }
+/* a new pair slides in; the eaten panel shrinks into the crocodile's mouth */
+.bs-panel.bs-in { animation: bsIn .3s cubic-bezier(.3,1.4,.5,1) backwards; }
+.bs-R.bs-in { animation-delay: .05s; }
+@keyframes bsIn { from { transform: translateX(45%) scale(.8); opacity: 0; } }
+.bs-L.bs-eat { animation: bsEatL .3s ease-in forwards; } .bs-R.bs-eat { animation: bsEatR .3s ease-in forwards; }
+@keyframes bsEatL { to { transform: translate(30%, 70%) scale(.08) rotate(25deg); opacity: 0; } }
+@keyframes bsEatR { to { transform: translate(-30%, 70%) scale(.08) rotate(-25deg); opacity: 0; } }
+.bs-panel.bs-dim { opacity: .5; }
+/* wrong: the right panel flashes green, the picked one dims, a sign between them shows how they compare */
+.bs-panel.bs-flash { box-shadow: 0 0 0 1.4cqmin #3fc46a, 0 1.2cqh 0 #25963f; animation: bsFlash .3s ease-in-out 4 alternate; }
+@keyframes bsFlash { to { background: #c9f7d6; } }
+.bs-panel.bs-nope { opacity: .45; filter: grayscale(.7); }
+.bs-cmp { position: absolute; left: 50%; top: 52%; width: clamp(52px, 12cqmin, 100px); height: clamp(52px, 12cqmin, 100px); border-radius: 50%; background: #fff; color: #1d8f50;
+  font-size: clamp(36px, 9cqmin, 76px); font-weight: 700; line-height: 1; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 .6cqmin #3fc46a, 0 .8cqh 0 rgba(0,0,0,.2);
+  opacity: 0; transform: translate(-50%, -50%) scale(.4); transition: transform .2s cubic-bezier(.3,1.6,.5,1), opacity .15s; pointer-events: none; z-index: 3; }
+.bs-cmp.bs-on { opacity: 1; transform: translate(-50%, -50%); }
+
+/* the crocodile: breathes, lunges and chomps (right), shakes its head (wrong), glows with the streak */
+.bs-croc { position: absolute; left: 50%; bottom: 1.2cqh; width: var(--cw); margin-left: calc(var(--cw) / -2); aspect-ratio: 200 / 130; z-index: 3; pointer-events: none; }
+.bs-crocsz { width: 100%; height: 100%; transform-origin: 50% 100%; transition: transform .35s cubic-bezier(.3,1.5,.5,1); }
+.bs-crocsz.bs-baby { transform: scale(.62); }
+.bs-crocart { width: 100%; height: 100%; transform-origin: 50% 80%; animation: bsBreathe 2.4s ease-in-out infinite; }
+@keyframes bsBreathe { 50% { transform: scale(1.025, .975); } }
+.bs-croc.bs-eatL { animation: bsLungeL .5s ease-out; } .bs-croc.bs-eatR { animation: bsLungeR .5s ease-out; }
+@keyframes bsLungeL { 35% { transform: translate(-20cqw, -24cqh); } 100% { transform: none; } }
+@keyframes bsLungeR { 35% { transform: translate(20cqw, -24cqh); } 100% { transform: none; } }
+.bs-croc.bs-eatL .bs-crocart { animation: bsFaceL .5s; }
+@keyframes bsFaceL { from, to { transform: scaleX(-1); } }
+.bs-croc.bs-eatL .bs-jaw, .bs-croc.bs-eatR .bs-jaw { animation: bsChomp .5s ease-in-out; }
+@keyframes bsChomp { 0% { transform: rotate(-20deg); } 28% { transform: rotate(-34deg); } 42% { transform: rotate(0deg); } 58% { transform: rotate(-7deg); } 72% { transform: rotate(0deg); } 100% { transform: rotate(-20deg); } }
+.bs-croc.bs-no .bs-crocart { animation: bsShake .6s ease-in-out; }
+@keyframes bsShake { 15%, 55% { transform: rotate(-7deg); } 35%, 75% { transform: rotate(7deg); } }
+.bs-croc.bs-pw2 .bs-crocart { filter: drop-shadow(0 0 1.2cqmin #ffd93d); }
+.bs-croc.bs-pw3 .bs-crocart { filter: drop-shadow(0 0 1.6cqmin #ff9f43); }
+.bs-croc.bs-pw4 .bs-crocart { filter: drop-shadow(0 0 2cqmin #ff4fa3) drop-shadow(0 0 .8cqmin #ffd93d); }
+
+/* Ollie cheers from the side */
+.bs-ollie { position: absolute; left: 2cqw; bottom: 1cqh; height: min(22cqh, 19cqw); aspect-ratio: 148 / 150; z-index: 3; pointer-events: none; }
+.bs-ollie .pip-body { transform-box: fill-box; transform-origin: 50% 90%; }
+.bs-ollie.bs-hop .pip-body { animation: bsHop .5s ease-out; }
+@keyframes bsHop { 30% { transform: translateY(-14px) scale(1.06, .95); } 55% { transform: translateY(-6px) rotate(-6deg); } 75% { transform: rotate(5deg); } }
+.bs-ollie.bs-spin .pip-body { transform-origin: 50% 55%; animation: bsSpin .7s ease-in-out; }
+@keyframes bsSpin { 50% { transform: rotate(180deg) scale(1.12); } 100% { transform: rotate(360deg); } }
+
+/* the chomp: a little burst (at most 40 bits) and "Gulp!" */
+.bs-fx { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+.bs-burst { position: absolute; top: 56%; left: 32%; } .bs-burst.bs-bR { left: 68%; }
+.bs-burst b { position: absolute; width: 2.2cqmin; height: 2.2cqmin; margin: -1.1cqmin 0 0 -1.1cqmin; border-radius: 50%; background: var(--c); animation: bsSpark .55s ease-out forwards; }
+@keyframes bsSpark { from { transform: rotate(var(--a)) translateY(0) scale(1); opacity: 1; } to { transform: rotate(var(--a)) translateY(calc(-1 * var(--r))) scale(.3); opacity: 0; } }
+.bs-gulp { position: absolute; bottom: calc(var(--ch) - 1cqh); left: 50%; font-size: clamp(22px, 6cqmin, 48px); font-weight: 700; color: #fff; background: #ff4fa3; border-radius: 99px; padding: 0 .5em;
+  box-shadow: 0 .5cqh 0 #c42f7c; animation: bsGulp .8s ease-out forwards; white-space: nowrap; }
+.bs-gulp.bs-gL { left: 36%; } .bs-gulp.bs-gR { left: 64%; }
+@keyframes bsGulp { 0% { transform: translateX(-50%) scale(.3); opacity: 0; } 30% { transform: translateX(-50%) scale(1.15); opacity: 1; } 75% { opacity: 1; } 100% { transform: translateX(-50%) translateY(-30%); opacity: 0; } }
+
+/* reduce motion: nothing travels, flies or shakes; panels fade in and out, the crocodile just closes its mouth, "Gulp!" fades */
+@keyframes bsFadeIn { from { opacity: 0; } }
+@keyframes bsFadeOut { to { opacity: 0; } }
+@keyframes bsFadeInOut { 0%, 100% { opacity: 0; } 20%, 70% { opacity: 1; } }
+body.rm .bs-burst b, body.rm .bs-rip { display: none; }
+body.rm .bs-croc, body.rm .bs-crocart, body.rm .bs-croc .bs-jaw, body.rm .bs-ollie .pip-body { animation: none !important; }
+body.rm .bs-croc.bs-eatL .bs-jaw, body.rm .bs-croc.bs-eatR .bs-jaw { transform: none; }
+body.rm .bs-panel.bs-eat { animation: bsFadeOut .3s forwards !important; }
+body.rm .bs-panel.bs-in { animation: bsFadeIn .25s backwards !important; }
+body.rm .bs-panel.bs-flash { animation: none !important; background: #c9f7d6; }
+body.rm .bs-gulp { animation: bsFadeInOut .8s forwards !important; transform: translateX(-50%); }
+body.rm .bs-want.bs-flip { animation: bsFadeIn .3s !important; }
+body.rm .bs-crocsz { transition: none; }

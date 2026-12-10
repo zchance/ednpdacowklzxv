@@ -36,9 +36,11 @@
     { id: 'mt', name: 'Make Ten', a: '#ffd23d', b: '#e0a800', play: true },
     { id: 'cd', name: 'Clock Detective', a: '#6fa8ff', b: '#4a74d9', play: true },
     { id: 'spy', name: 'Shape Spy', a: '#ff9bd0', b: '#d9569c', play: true },
-    /* Math Blast (js/games/mb.js): an arcade drill of + − × facts with its own screen (not a kit game, not in the warm-up check or the game summary).
-       top: its tile sits beside the Adventure Map tile in the hub's first row. */
-    { id: 'mb', name: 'Math Blast', a: '#ff4fa3', b: '#7b3fe4', play: true, top: true },
+    /* Ollie's Arcade (js/arcade.js, D44): one hub tile that opens the arcade screen listing every arcade game (Math Blast first).
+       top: its tile sits beside the Adventure Map tile in the hub's first row. Each arcade game keeps its own name; it is not a kit game. */
+    { id: 'arcade', name: "Ollie's Arcade", a: '#ff4fa3', b: '#7b3fe4', play: true, top: true },
+    /* Math Blast (js/games/mb.js): the first arcade game, played from Ollie's Arcade (no tile of its own: hub: false; not in the warm-up check or the game summary) */
+    { id: 'mb', name: 'Math Blast', a: '#ff4fa3', b: '#7b3fe4', play: true, hub: false },
     /* Number Nook has no tile of its own on the hub (hub: false). It was made for the math trails of Ollie's Adventure Map, which now stand on their own
        (js/map/ls.js, js/map/mt.js) and no longer play it: nothing starts it any more. */
     { id: 'nn', name: 'Number Nook', a: '#ffb800', b: '#e07a00', play: true, hub: false },

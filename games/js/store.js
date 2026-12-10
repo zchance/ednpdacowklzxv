@@ -25,7 +25,11 @@
   function tidy(d) {
     d.profiles.forEach(p => {
       p.unlocked = Object.assign({ B: true, K: false, '1': false, '2': false, '3': false }, p.unlocked || {});
-      p.settings = Object.assign({ slow: false, sfx: true, reduceMotion: false, dailyMin: 20, bigText: false, withAdult: false, moreTime: false, readSelf: false }, p.settings || {});
+      p.settings = Object.assign({ slow: false, sfx: true, reduceMotion: false, dailyMin: 20, bigText: false, withAdult: false, moreTime: false, readSelf: false, tickets: true, tixMax: 3 }, p.settings || {});
+      /* Ollie's Arcade (js/arcade.js, D44): each arcade game is saved in p.arcade[id]; Math Blast's older p.mb is moved there as it is */
+      p.arcade = p.arcade && typeof p.arcade === 'object' && !Array.isArray(p.arcade) ? p.arcade : {};
+      if (p.mb && typeof p.mb === 'object') { if (!p.arcade.mb) p.arcade.mb = p.mb; delete p.mb; }
+      p.tix = normTix(p.tix);   // arcade tickets and the Prize Corner (js/tickets.js); a profile from before tickets starts at 0 with nothing bought
       p.overrides = p.overrides || {}; p.time = p.time || {}; p.extra = p.extra || {}; p.stickers = p.stickers || [];
       p.pronouns = PRON[p.pronouns] ? p.pronouns : null;   // 'she' or 'he'; null until a grown-up picks (then the name is used instead)
       p.sayAs = typeof p.sayAs === 'string' ? p.sayAs : '';   // how the device voice should say the name, e.g. a nickname said as a word
@@ -36,6 +40,16 @@
     d.checks = Array.isArray(d.checks) ? d.checks : [];   // results of warm-up (placement) checks, newest last
     d.mastery = Object.assign({ acc: 0, items: 20, days: 2 }, d.mastery || {});   // acc 0 = each game's own default (85%, Clock Detective 90%)
     return d;
+  }
+  /* Arcade tickets (js/tickets.js): n = tickets to spend, got = all ever earned, spent = all ever spent, days = { 'YYYY-MM-DD': { game: plays } }
+     (the last 14 days), own = prize ids bought, wear = the prize chosen for each slot (hat, paint, deco, bg), log = the last 30 grown-up changes and buys. */
+  function normTix(t) {
+    t = t && typeof t === 'object' ? t : {};
+    const num = v => (Number.isFinite(+v) && +v > 0 ? Math.floor(+v) : 0), days = {}, wear = {};
+    if (t.days && typeof t.days === 'object') Object.keys(t.days).filter(d => /^\d{4}-\d\d-\d\d$/.test(d)).sort().slice(-14).forEach(d => { const o = t.days[d], c = {}; if (o && typeof o === 'object') Object.keys(o).forEach(k => { const v = num(o[k]); if (v) c[k] = v; }); days[d] = c; });
+    const own = Array.isArray(t.own) ? [...new Set(t.own.filter(x => typeof x === 'string'))] : [];
+    ['hat', 'paint', 'deco', 'bg'].forEach(k => { const w = t.wear && t.wear[k]; wear[k] = typeof w === 'string' && own.includes(w) ? w : null; });
+    return { n: num(t.n), got: num(t.got), spent: num(t.spent), days, own, wear, log: Array.isArray(t.log) ? t.log.filter(x => x && typeof x === 'object').slice(-30) : [] };
   }
   /* Pronouns for the player, chosen in setup. They / them is never used for one player: when no pronoun is set, the name is said instead. */
   const PRON = {
@@ -59,6 +73,7 @@
   const scored = its => its.filter(i => i.ft || isMiss(i));
   const days = its => new Set(its.map(i => i.d)).size;
   const S = {
+    normTix,
     get db() { return db; },
     save, today, SESSION,
     reset() { db = tidy(fresh()); save(); },
@@ -72,7 +87,8 @@
         avatar: avatar || 'cat', created: today(), pronouns: PRON[pronouns] ? pronouns : null, sayAs: (sayAs || '').trim().slice(0, 40), callBy: 'nick', clips: {}, photo: photo || '',
         unlocked: { B: true, K: level === 'K', '1': false, '2': false, '3': false }, startLevel: level || 'B',
         stickers: [], stars: 0, time: {}, extra: {}, overrides: {},
-        settings: { slow: false, sfx: true, reduceMotion: false, dailyMin: 20, bigText: false, withAdult: false, moreTime: false, readSelf: false },
+        settings: { slow: false, sfx: true, reduceMotion: false, dailyMin: 20, bigText: false, withAdult: false, moreTime: false, readSelf: false, tickets: true, tixMax: 3 },
+        tix: normTix(null),
       };
       db.profiles.push(p); db.current = p.id; save(); return p;
     },

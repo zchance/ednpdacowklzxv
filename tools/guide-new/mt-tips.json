@@ -1,0 +1,15 @@
+{
+  "amm:buildtf": "Use an egg carton cut down to ten cups: say a number and let your child put that many beans in, five on top first.",
+  "amm:buildbond": "Say \"ten in all, six are here\", put six beans in a ten-cup carton and let your child add the missing part, then say both parts.",
+  "amm:buildadd": "Put four beans in a ten-cup carton, then ask your child to put in three more and say the whole sum: \"four plus three is seven\".",
+  "amm:buildteen": "Fill a ten-cup carton, then put a few beans in a second one: \"ten and four make fourteen\". Try other teen numbers.",
+  "amm:ord20": "Pick four number cards up to twenty and ask your child to put them in order, smallest first, then read them aloud.",
+  "amm:buildmaketen": "For 9 + 4, put nine beans in a ten-cup carton, move one of the four to fill it, then count on: \"ten, eleven, twelve, thirteen\".",
+  "amm:buildbond20": "Say \"fifteen in all, eight are here\" with two ten-cup cartons; your child adds the missing part and says the two parts.",
+  "amm:ordlen": "Lay three or four pencils, spoons or ribbons side by side from the same edge and put them in order, shortest first.",
+  "amm:sortsides": "Cut paper shapes and sort them by counting sides: three sides in one pile, four sides in another.",
+  "amm:ordnum100": "Write four two-digit numbers on cards and put them in order, smallest first: look at the tens first, then the ones.",
+  "amm:sortcmp": "Pick a number such as 50 and sort number cards into \"more than 50\" and \"less than 50\" piles, saying why for each one.",
+  "amm:ordtime": "Talk through a morning with times: wake up at seven, breakfast at eight, the park at ten. Put the times in order, earliest first.",
+  "amm:sortcoin": "Sort a handful of coins into \"ten cents or more\" (dimes, quarters) and \"less than ten cents\" (pennies, nickels)."
+}

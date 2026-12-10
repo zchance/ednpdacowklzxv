@@ -55,7 +55,7 @@
     const lv = def.level || 'K', list = def.skills.map(s => ({ id: s.id, label: s.label })), SK = { B: list, K: list }, F = {};   // the kit wants Beginner and Kindergarten in every game; the map always plays K
     def.skills.forEach(s => { F[s.id] = s.make; });
     LG.kit.register({
-      id: def.id, how: [def.how], skills: SK, total: 6, newLines: def.newLines, pair2: def.pair2 !== false,
+      id: def.id, how: [def.how], readHow: 'Read the question, then tap the answer.', skills: SK, total: 6, newLines: def.newLines, pair2: def.pair2 !== false,   // readHow: the how-to in reading mode (js/kit.js)
       make(l, c) { const sk = c.skill && F[c.skill] ? c.skill : c.pick(SK[lv]).id; const it = F[sk](c); it.skill = sk; return it; },
       check(it) {
         if (it.hx) return it.check();   // a hands-on question checks itself

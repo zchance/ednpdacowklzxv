@@ -3178,4 +3178,14 @@
   A.wb_where = 'audio/wb_where.mp3';
   A.wb_which = 'audio/wb_which.mp3';
   A.wb_without = 'audio/wb_without.mp3';
+  A.new_tr_to_intro = 'audio/new_tr_to_intro.mp3';
+  A.new_tr_to_pass = 'audio/new_tr_to_pass.mp3';
+  A.new_tr_to_fail = 'audio/new_tr_to_fail.mp3';
+  A.new_am_mt2_hc_tap = 'audio/new_am_mt2_hc_tap.mp3';
+  A.new_am_mt2_one_more = 'audio/new_am_mt2_one_more.mp3';
+  A.new_am_mt2_one_less = 'audio/new_am_mt2_one_less.mp3';
+  A.new_am_mt2_hc_row_clue = 'audio/new_am_mt2_hc_row_clue.mp3';
+  A.new_am_mt2_hc_down = 'audio/new_am_mt2_hc_down.mp3';
+  A.new_am_mt2_hc_side = 'audio/new_am_mt2_hc_side.mp3';
+  A.new_am_mt2_hc_miss_clue = 'audio/new_am_mt2_hc_miss_clue.mp3';
 })(window.LG = window.LG || {});

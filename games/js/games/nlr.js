@@ -116,7 +116,7 @@
       it.cur = i; movePip(i); paint(it); api.sfx('pop');
       const n = Math.abs(it.cur - it.p); api.setCap(n ? String(n) : it.caption);
       if (!n) return api.armIdle();
-      return api.say([num(n)].concat(hereTip(api) ? [HERE] : [])).then(ok => { if (ok && alive(it, api)) api.armIdle(); });
+      return api.say([num(n)].concat(hereTip(api) ? [LG.audio.instr(HERE)] : [])).then(ok => { if (ok && alive(it, api)) api.armIdle(); });
     }
     if (i === it.x) {                                                // she knows where Ollie lands: accept it, then hop it out and count
       it.busy = true; K.lock = true; goHome(it); api.setMood('cheer');

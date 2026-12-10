@@ -29,7 +29,8 @@
   /* a made-up rhyme to show the grown-up what counts ("zat"); the few that would be real words get another first letter */
   const SILLY = { ap: 'vap', en: 'ven', ig: 'vig' };
   const silly = r => SILLY[r] || 'z' + r;
-  const N = w => ({ k: 'name_' + w, t: w });
+  /* a word to judge by ear: in reading mode (js/audio.js) Ollie still says it inside a question (hear: true); the instruction words are read */
+  const N = w => ({ k: 'name_' + w, t: w, hear: true });
   const pic = w => LG.art.pic(w);
   const ends = r => (LG.audioPack['rt_end_' + r] ? [{ k: 'rt_end_' + r, t: `It ends with -${r}.` }] : []);
   const card = (w, ok) => ({ id: w, label: w, html: pic(w), hear: [N(w)], ok });
@@ -161,7 +162,7 @@
   /* poems: [id, line one, line two stem, right word, rhymes but makes no sense, does not rhyme]. The last word must never be the more sensible ending. */
   const CP = { 2: [['c1', 'I saw a fox', 'hiding in a', 'box', 'socks', 'bear'], ['c2', 'The cat sat down', 'and wore a', 'crown', 'clown', 'hat'], ['c3', 'The sun is high', 'up in the', 'sky', 'fly', 'tree'], ['c4', 'I like to play', 'on a sunny', 'day', 'hay', 'night'], ['c5', 'The pig is big', 'and wears a', 'wig', 'jig', 'hat'], ['c6', 'We went to the lake', 'and ate some', 'cake', 'bake', 'fish'], ['c7', 'A bird can sing', 'and flap its', 'wing', 'king', 'tail']], 3: [['d1', 'I lost my mitten', 'and found my sleepy', 'kitten', 'bitten', 'puppy'], ['d2', 'The puppy is snappy', 'and his tail is', 'happy', 'sappy', 'green'], ['d3', 'We ate our dinner', 'and the cook was a', 'winner', 'thinner', 'chef'], ['d4', 'The princess in the tower', 'picked a pretty', 'flower', 'shower', 'rose'], ['d5', 'We had such nice weather', 'and we played all day', 'together', 'feather', 'long']] };
 
-  const WK = w => { const P = LG.audioPack; return { k: P['name_' + w] ? 'name_' + w : P['sw_w_' + w] ? 'sw_w_' + w : 'rw_' + w, t: w }; };
+  const WK = w => { const P = LG.audioPack; return { k: P['name_' + w] ? 'name_' + w : P['sw_w_' + w] ? 'sw_w_' + w : 'rw_' + w, t: w, hear: true }; };
   const safePic = w => { try { return LG.art.pic(w) || ''; } catch (e) { return ''; } };
   const wordHTML = (w, withPic) => { const p = withPic && safePic(w); return p ? `<span class="rt-pw"><span class="rt-pwp">${p}</span><b>${w}</b></span>` : `<span class="rt-word">${w}</span>`; };
   const wcard = (w, ok, withPic) => ({ id: w, label: w, html: wordHTML(w, withPic), hear: [WK(w)], ok });
@@ -262,7 +263,8 @@
     const cards = c.shuffle([ans, nons, non]).map(w => wcard(w, w === ans, false));
     return {
       key: 'poem:' + id, type: 'poem', skill: lv === '2' ? 'couplet' : 'poem', answer: ans, cards, cls: 'n3 rt-pick rt-print rt-poem',
-      caption: line, prompt: [clip, { k: 'rt_poem', t: 'Finish the poem. Tap the word that rhymes and makes sense.' }], promptShort: [clip],
+      caption: line, readCap: `${line} Tap the word that rhymes and makes sense.`,   // reading mode (js/kit.js): the instruction Ollie no longer says
+      prompt: [clip, { k: 'rt_poem', t: 'Finish the poem. Tap the word that rhymes and makes sense.' }], promptShort: [clip],
       target: `<span class="rt-poemq">${l1}<br>${l2} ___</span>`,
       right: () => ({ caption: `Yes! ${l1}, ${l2} ${ans}.`, parts: [{ k: 'fb_yes', t: 'Yes!' }, clip, WK(ans)] }),
       wrong: cd => cd.id === nons ? { caption: `${cd.id} rhymes, but that doesn't make sense.`, parts: [WK(cd.id), { k: 'rt_nosense', t: "rhymes, but that doesn't make sense." }, { k: 'fb_try', t: "Let's try another one." }] }

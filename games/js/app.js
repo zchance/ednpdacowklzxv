@@ -68,6 +68,10 @@
   }
   const sfx = n => AU.sfx(n, !S.current() || S.current().settings.sfx);
   const say = (parts, o) => AU.say(parts, o);
+  /* "Child reads the questions" (p.settings.readSelf, js/audio.js): instructions are marked { instr: true } and keep only their content
+     sounds (the speech sound hunted for, a word to judge by ear); the words are on screen. */
+  const ask = (parts, o) => AU.say(parts, Object.assign({}, o, { instr: true }));
+  const reading = () => !!AU.readSelf();
   function toast(text, ms = 1800) {
     const t = document.createElement('div'); t.className = 'toast'; t.textContent = text; $ov.appendChild(t); setTimeout(() => t.remove(), ms);
   }
@@ -106,14 +110,14 @@
     const g = D.GAMES.find(x => x.id === id);
     if (!g.play) {
       const el = document.querySelector(`.tile[data-id="${id}"]`); el.classList.remove('wiggle'); void el.offsetWidth; el.classList.add('wiggle');
-      sfx('soft'); setCap('Coming soon!'); say([{ k: 'game_' + id, t: g.name }, { k: 'coming_soon', t: 'Coming soon!' }]); return;
+      sfx('soft'); setCap('Coming soon!'); say([AU.instr({ k: 'game_' + id, t: g.name }), { k: 'coming_soon', t: 'Coming soon!' }]); return;
     }
     if (id !== 'sh' && LG.kit && LG.kit.has(id)) {          // games built on js/kit.js
-      say({ k: 'game_' + id, t: g.name });
+      ask({ k: 'game_' + id, t: g.name });   // the tile's name: navigation, read on the tile in reading mode
       if (limitReached()) return wrapUp();
       return LG.kit.open(id);
     }
-    say({ k: 'game_sh', t: 'Sound Hunt' });
+    ask({ k: 'game_sh', t: 'Sound Hunt' });
     if (limitReached()) return wrapUp();
     const p = S.current();
     const up = S.checkUnlock(p);   // progress from earlier play can open a level the first time she comes back
@@ -178,7 +182,7 @@
 
   /* ---- word hunts (1st-3rd grade): printed words instead of pictures ---- */
   const wclip = w => { const P = LG.audioPack; for (const p of ['wb_w_', 'name_', 'rw_', 'sw_w_', 'w_']) if (P[p + w]) return { k: p + w, t: w }; return { k: 'wb_w_' + w, t: w }; };
-  const sndParts = sc => (sc.sk.say[sc.target] || []).map(k => ({ k, t: sc.target }));
+  const sndParts = sc => (sc.sk.say[sc.target] || []).map(k => ({ k, t: sc.target, hear: true }));   // the sound hunted for: heard in reading mode too
   const wCard = id => ({ id, name: id });
   const getCard = id => (G && G.scene && G.scene.word ? wCard(id) : art.PICS.find(x => x.id === id));
   function makeWordScene(sk, logSkill) {
@@ -199,6 +203,7 @@
     else if (K === 'syl') head = [{ k: 'sh_syl' + sc.target, t: `Find words with ${sc.target} syllables` }];
     else if (K === 'soft') head = [{ k: sc.target === 'c' ? 'sh_softc' : 'sh_softg', t: 'Find words where the letter says' }].concat(snd);
     else head = [{ k: 'sh_findw', t: 'Find words with the sound' }].concat(snd);
+    head[0] = AU.instr(head[0]);   // "Find words with": an instruction (js/audio.js), so the clue at hint 2 says only the sound and the model
     return withModel ? head.concat([{ k: 'like', t: 'like' }, wclip(sc.model.id)]) : head;
   }
   function wordCaption(sc, withModel) {
@@ -250,14 +255,14 @@
   function promptParts(sc, withModel = true) {
     if (sc.word) return wordPrompt(sc, withModel);
     const end = sc.mode === 'fin';
-    const parts = [{ k: end ? 'prompt_end' : 'prompt_start', t: end ? 'Find things that end with' : 'Find things that start with' }, { k: 'ph_' + sc.target, t: D.SOUNDS[sc.target].tts }];
+    const parts = [AU.instr({ k: end ? 'prompt_end' : 'prompt_start', t: end ? 'Find things that end with' : 'Find things that start with' }), { k: 'ph_' + sc.target, t: D.SOUNDS[sc.target].tts }];
     if (withModel) parts.push({ k: 'like', t: 'like' }, { k: 'name_' + sc.model.id, t: sc.model.name });
     return parts;
   }
   function promptScene(withModel) {
     const sc = G.scene; if (!sc || screen !== 'game') return;
     setGCap(sc.word ? wordCaption(sc, withModel) : `Find things that ${sc.mode === 'fin' ? 'end' : 'start'} with /${sc.target}/ ${withModel ? ' like ' + sc.model.name : ''}`);
-    pulse('.target'); say(promptParts(sc, withModel)).then(() => armIdle());
+    pulse('.target'); if (reading()) pulse('#gcap'); ask(promptParts(sc, withModel)).then(() => armIdle());
   }
   function setGCap(t) { const c = document.getElementById('gcap'); if (c) { c.textContent = t; } }
   function setMood(m) { const el = document.querySelector('.g-target .pip'); if (el) { el.innerHTML = art.mascot(m); el.classList.remove('hop'); void el.offsetWidth; if (m === 'cheer') el.classList.add('hop'); } }
@@ -330,11 +335,11 @@
       setTimeout(() => { hand.classList.remove('go'); hand.hidden = true; }, 2300);
     }
     setMood('cheer');
-    if (sc.word) { setGCap(wordCaption(sc, true)); pulse('.target'); say(promptParts(sc, true)).then(() => { if (G && screen === 'game') { setMood('happy'); armIdle(); } }); return; }
+    if (sc.word) { setGCap(wordCaption(sc, true)); pulse('.target'); ask(promptParts(sc, true)).then(() => { if (G && screen === 'game') { setMood('happy'); armIdle(); } }); return; }
     const end = sc.mode === 'fin';
     setGCap(`Tap the picture that ${end ? 'ends' : 'starts'} with /${sc.target}/ like ${sc.model.name}`);
     pulse('.target');
-    say([
+    ask([
       { k: end ? 'tap_end' : 'tap_start', t: end ? 'Tap the picture that ends with' : 'Tap the picture that starts with' },
       { k: 'ph_' + sc.target, t: D.SOUNDS[sc.target].tts },
       { k: 'like', t: 'like' },
@@ -425,7 +430,7 @@
     const sc = st.sc, snd = { k: 'ph_' + sc.target, t: (D.SOUNDS[sc.target] || {}).tts || sc.target };
     if (st.kind === 'real') return [REAL, snd, { k: 'like', t: 'like' }, { k: 'name_' + sc.model.id, t: sc.model.name }];
     if (st.kind === 'read') return [READW];
-    return [{ k: 'name_' + st.pic.id, t: st.pic.name }, SAYQ[sc.mode]];
+    return [{ k: 'name_' + st.pic.id, t: st.pic.name, hear: true }, SAYQ[sc.mode]];   // the picture's word is the thing to listen to
   }
   function sayCaption(st) {
     const sc = st.sc;
@@ -433,7 +438,7 @@
     if (st.kind === 'read') return 'Read this word out loud.';
     return `${st.pic.name}. What sound does it ${sc.mode === 'fin' ? 'end' : 'start'} with? Say the sound.`;
   }
-  function promptSay(slow) { const st = G && G.say; if (!st || screen !== 'game') return; setGCap(sayCaption(st)); pulse('.target'); return say(sayParts(st), slow ? { slow: true } : undefined); }
+  function promptSay(slow) { const st = G && G.say; if (!st || screen !== 'game') return; setGCap(sayCaption(st)); pulse('.target'); if (reading()) pulse('#gcap'); return ask(sayParts(st), slow ? { slow: true } : undefined); }
   function drawSay() {
     const st = G.say, sc = st.sc, end = sc.mode === 'fin', L = sc.word ? '' : (D.SOUNDS[sc.target].letters ? 'c or k' : sc.target);
     const ask = st.kind === 'real' ? `Grown-up: tick when something that starts with /${sc.target}/ is found. The round arrow skips it.`
@@ -463,7 +468,7 @@
     st.hint = Math.min(3, st.hint + 1); if (requested) st.hintReq = true; setMood('think'); sfx('hint');
     if (st.hint === 1) return promptSay(true);
     if (st.kind === 'read') {   // a word to read: the sound it is about first, then Ollie reads it and she echoes
-      if (st.hint === 2) { setGCap('Look at each letter. Say the sounds, then the word.'); return say(sndParts(sc).length ? sndParts(sc) : [READW], { slow: true }); }
+      if (st.hint === 2) { setGCap('Look at each letter. Say the sounds, then the word.'); return say(sndParts(sc).length ? sndParts(sc) : [AU.instr(READW)], { slow: true }); }
       setGCap(`${st.pic.id}. Say it with me!`); return say([wclip(st.pic.id), { k: 'sw_echo', t: 'Say it with me!' }]);
     }
     if (st.hint === 2) { setGCap(`${stretch(st.pic.name, sc.target, sc.mode)}. Listen to the ${sc.mode === 'fin' ? 'end' : 'start'}.`); return say([{ k: 'stretch_' + st.pic.id, t: st.pic.name }, SAYCLUE[sc.mode]], { slow: true }); }
@@ -505,7 +510,7 @@
     setMood('think'); sfx('hint');
     let p;
     if (G.hint === 1) {            // (1) replay the target sound and model word
-      setGCap(`Listen again: /${sc.target}/ like ${sc.model.name}`); pulse('.target'); p = say(promptParts(sc, true), { slow: true });
+      setGCap(`Listen again: /${sc.target}/ like ${sc.model.name}`); pulse('.target'); p = ask(promptParts(sc, true), { slow: true });
     } else if (G.hint === 2) {     // (2) the clue: one card that does NOT match goes away and the sound is said again. No matching card is lit: at Beginner that was the whole answer.
       const wrongs = shuffle(sc.cards.filter(c => !sc.matches.includes(c.id)).map(c => cardEl(c.id)).filter(e => e && !e.classList.contains('gone')));
       if (wrongs.length > 1) wrongs[0].classList.add('gone');
@@ -690,6 +695,8 @@
           <label class="row"><input type="checkbox" data-set="reduceMotion" ${p.settings.reduceMotion ? 'checked' : ''}> Reduce motion and animation</label>
           <label class="row"><input type="checkbox" data-set="bigText" ${p.settings.bigText ? 'checked' : ''}> Bigger text</label>
           <label class="row"><input type="checkbox" data-set="moreTime" ${p.settings.moreTime ? 'checked' : ''}> More time: wait twice as long before a question is repeated</label>
+          <label class="row"><input type="checkbox" data-set="readSelf" ${p.settings.readSelf ? 'checked' : ''}> Child reads the questions (Ollie stays quiet)</label>
+          <p class="note">${esc(S.shortName(p))} reads every question and instruction from the screen. Ollie still cheers, still says what was picked, still plays the sounds a question is about (a speech sound, a word to listen to), and still reads a card aloud when its speaker is tapped.</p>
           <label class="row"><input type="checkbox" data-set="withAdult" ${p.settings.withAdult ? 'checked' : ''}> A grown-up is playing along</label>
           <p class="note">With a grown-up playing along, some questions ask ${esc(S.shortName(p))} to say or read the answer out loud, and you tap the tick (you heard it) or the round arrow (try again). These are the questions that cannot be guessed. Turn it off when ${esc(S.shortName(p))} plays alone and every question goes back to tapping.</p>
           <label class="row">Daily play limit <select data-set="dailyMin">${[0, 10, 15, 20, 30, 45, 60].map(m => `<option value="${m}" ${p.settings.dailyMin === m ? 'selected' : ''}>${m ? m + ' minutes' : 'No limit'}</option>`).join('')}</select></label></div>
@@ -752,13 +759,13 @@
     const t = e.target.closest('[data-act]'); if (!t) return; const act = t.dataset.act;
     const p = S.current();
     switch (act) {
-      case 'pick': S.setCurrent(t.dataset.id); nav('hub'); say([{ k: 'hi', t: 'Hi' }, S.namePart(S.current()), { k: 'pick_a_game', t: 'Pick a game!' }]); break;
+      case 'pick': S.setCurrent(t.dataset.id); nav('hub'); say([{ k: 'hi', t: 'Hi' }, S.namePart(S.current()), AU.instr({ k: 'pick_a_game', t: 'Pick a game!' })]); break;   // reading mode: the greeting stays, "Pick a game!" is read
       case 'gate-new': openGate(() => nav('newplayer')); break;
       case 'gate-parent': openGate(() => { parentPid = S.db.current; nav('parent'); }); break;
       case 'switch': S.setCurrent(null); nav('profiles'); break;
       case 'tile': tileTap(t.dataset.id); break;
       case 'stories': {
-        if (S.db.storiesGate) { e.preventDefault(); openGate(() => { location.href = STORIES_URL; }); } else { say({ k: 'stories', t: 'Stories' }); }
+        if (S.db.storiesGate) { e.preventDefault(); openGate(() => { location.href = STORIES_URL; }); } else { ask({ k: 'stories', t: 'Stories' }); }
         break;
       }
       case 'stickers': bookView = null; nav('stickers'); break;

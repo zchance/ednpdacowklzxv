@@ -96,6 +96,7 @@ svg.ui { display: block; width: 100%; height: 100%; stroke: #fff; stroke-linecap
 .wframe i.on { background: #ffd93d; border-color: #e0a800; }
 .mdl { grid-area: mdl; width: 11vmin; height: 11vmin; }
 .target.pulse { animation: pulse .8s ease-in-out 2; }
+.bubble.pulse { animation: pulse .8s ease-in-out 2; }   /* reading mode: the caption is the question, and "hear it again" points to it */
 .cards { display: grid; gap: 2.4vmin; min-height: 0; }
 .game.n4 .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); }
 .game.n6 .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); }

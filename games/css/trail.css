@@ -54,6 +54,13 @@
 .tr-stops b { color: var(--k); font-size: max(15px, 2.3vmin); } .tr-stops small { font-size: max(12px, 1.7vmin); opacity: .75; }
 .tr-arr { color: #b8b0d8; font-size: max(20px, 3.4vmin); }
 .tr-go { width: max(96px, 14vmin); height: max(96px, 14vmin); }
+/* "I know this! Take the challenge" (test-out): a wide button with a trophy under the day stones, as big as the trail's play button */
+.btn.huge.tr-test { justify-self: center; display: flex; align-items: center; gap: 2vmin; padding: 1.2vmin 5vmin 1.2vmin 3vmin; width: auto; height: auto; min-height: max(72px, 11vmin); border-radius: 99px; }
+.tr-test .ui { width: max(44px, 7vmin); height: max(44px, 7vmin); }
+.tr-test .ui path { stroke: #3b2f63; }
+.tr-test span { display: flex; flex-direction: column; align-items: flex-start; color: #fff; text-shadow: 0 .15em 0 rgba(0,0,0,.2); }
+.tr-test b { font-size: max(22px, 4vmin); line-height: 1.05; } .tr-test small { font-size: max(15px, 2.4vmin); font-weight: 700; }
+.tr-tested h4 { margin: 1.2em 0 .3em; } .tr-tested ul { margin: 0; padding-left: 1.2em; }
 
 /* celebration after the last round of a step */
 .cel-btns:has(.tr-result) { flex-wrap: wrap; justify-content: center; }
@@ -127,3 +134,7 @@
 .tr-guide .tg-all > summary { font-weight: 700; color: #3b2f63; }
 .tr-guide .tg-week { margin: 0 0 0 .6em; border-top: 1px solid #e6e0f5; }
 .tr-guide .tg-week > summary { font-weight: 600; }
+/* "Child reads the questions" (grown-up setting): the map and trail lines Ollie no longer says, shown over the top of the map */
+.trail { position: relative; }
+.tr-cap { position: absolute; z-index: 5; top: 13vmin; left: 0; right: 0; margin-inline: auto; width: fit-content; max-width: 80vw; pointer-events: none; }
+.tr-cap[hidden] { display: none; }

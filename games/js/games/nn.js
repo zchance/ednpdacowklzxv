@@ -212,7 +212,7 @@
   };
   const F = { find, words, same, length, ruler, graph, cmp100, bars };
   LG.kit.register({
-    id: 'nn', how: [L('how')], skills: SKILLS, total: 6, newLines: NEW,
+    id: 'nn', how: [L('how')], readHow: 'Read the question, then tap the answer.', skills: SKILLS, total: 6, newLines: NEW,
     make(lv, c) { const sk = c.skill && SKILLS[lv].some(s => s.id === c.skill) ? c.skill : c.pick(SKILLS[lv]).id; const it = F[sk](c); it.skill = sk;
       if (it.board) { const b = it.board; it.board = (i, k) => `<div class="nn-board">${b(i, k)}</div>`; }   // the picture and the cards share one grid cell
       return it; },

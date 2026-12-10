@@ -141,7 +141,9 @@
     return shuf(c, out);
   }
   const SIZE = { B: 3, K: 5, 1: 6, 2: 7, 3: 8 };
-  const clue = e => [P('wb_change', 'Change'), wp(J(e.from)), P('wb_to', 'to'), wp(J(e.to))];
+  /* the new word is never printed, so it is heard even in reading mode (hear: true, js/audio.js); "Change cat to" is read on screen */
+  const toW = e => Object.assign(wp(J(e.to)), { hear: true });
+  const clue = e => [P('wb_change', 'Change'), wp(J(e.from)), P('wb_to', 'to'), toW(e)];
   const MEAN = { un: b => [[P('wb_not', 'not'), wp(b)], [wp(b)], 'not ' + b, b], re: b => [[wp(b), wp('again')], [P('wb_not', 'not'), wp(b)], b + ' again', 'not ' + b], less: b => [[P('wb_without', 'without'), wp(b)], [P('wb_fullof', 'full of'), wp(b)], 'without ' + b, 'full of ' + b], ful: b => [[P('wb_fullof', 'full of'), wp(b)], [P('wb_without', 'without'), wp(b)], 'full of ' + b, 'without ' + b] };
   const selId = e => e.type === 'insert' ? 'g' + e.at : 's' + e.i;
   const tid = u => 't:' + u;
@@ -165,7 +167,7 @@
   /* a longer word part by part (jump, ed / rain, coat) */
   const chunks = units => (units.length > 1 && units.every(u => TILESND[u] || (u.length === 1 && usnd(u)) || REAL.has(u)) ? units.map(u => (TILESND[u] ? P(TILESND[u], u) : u.length === 1 ? letterClip(u) : wp(u))) : null);
   /* WB-019 step 1: the target slowly, sound by sound when the clips exist, then whole */
-  const slow = e => (segs(e.to) || chunks(e.to) || []).concat([wp(J(e.to))]);
+  const slow = e => (segs(e.to) || chunks(e.to) || []).concat([toW(e)]);
   /* step 2 once the place is known: "hat starts with h" / "dogs ends with s". The sound, not the tile. */
   function soundClue(e, sk) {
     if (sk === 'kmid' || (sk === 'silente' && e.unit === 'e')) return null;
@@ -273,7 +275,7 @@
       if (was || it.built) return api.armIdle();
       if (id === selId(e)) {
         it.sel = id; it.stage = 'tile'; api.sfx('pop'); paintSel(it);
-        api.setCap('Now pick the new tile.'); return api.say([P('wb_nowtap', 'Now pick the new tile.')]).then(arm);
+        api.setCap('Now pick the new tile.'); return api.say([P('wb_nowtap', 'Now pick the new tile.')], { instr: true }).then(arm);
       }
       /* Beginner never has to choose the place, so a tap on another tile there is only told "that one stays", not scored. */
       if (it.lv === 'B') { api.sfx('pop'); api.setCap('That one stays the same.'); return api.say([P('wb_stays', 'That one stays the same.')]).then(arm); }
@@ -281,7 +283,7 @@
     }
     if (id.slice(0, 2) !== 't:' || (el && el.classList.contains('gone'))) return api.armIdle();
     const u = id.slice(2);
-    if (!it.sel) { api.setCap('First choose the tile to change.'); api.say([P('wb_pick', 'Tap the tile you want to change.')]).then(arm); document.querySelectorAll('.wb-slot').forEach(x => { x.classList.remove('idle-pulse'); void x.offsetWidth; x.classList.add('idle-pulse'); }); return; }
+    if (!it.sel) { api.setCap('First choose the tile to change.'); api.say([P('wb_pick', 'Tap the tile you want to change.')], { instr: true }).then(arm); document.querySelectorAll('.wb-slot').forEach(x => { x.classList.remove('idle-pulse'); void x.offsetWidth; x.classList.add('idle-pulse'); }); return; }
     const res = apply(it.cur, e, u), word = J(res);
     if (u === e.unit) {
       const mean = !!(e.aff && it.lv === '3');
@@ -296,7 +298,7 @@
         const t = document.querySelector('.wb-tiles'); if (t) t.innerHTML = it.cards.map(tileHTML).join('');
         const parts = [P('wb_does', 'Does'), wp(word), P('wb_mean', 'mean')].concat(it.cards[0].hear, [P('wb_or', 'or')], it.cards[1].hear);
         it.prompt = parts; it.promptShort = parts; it.caption = `Does ${word} mean "${it.cards[0].label}" or "${it.cards[1].label}"?`;
-        api.setCap(it.caption); api.sfx('pop'); return api.say(parts).then(arm);
+        api.setCap(it.caption); api.sfx('pop'); return api.say(parts, { instr: true }).then(arm);
       }
       return api.right(el, { caption: `Yes! You made ${word}.`, parts: [P('fb_yes', 'Yes!'), P('wb_made', 'You made'), wp(word)] });
     }
@@ -351,7 +353,7 @@
       if (id[0] === 's') { if (was) return api.armIdle(); it.sel = id; it.here = null; it.stage = 'tile'; api.sfx('pop'); paintSel(it); return api.armIdle(); }
       if (id.slice(0, 2) !== 't:') return api.armIdle();
       const u = id.slice(2), el = api.el(id);
-      if (!it.sel) { api.setCap('First choose the tile to change.'); return api.say([P('wb_pick', 'Tap the tile you want to change.')]).then(ok => { if (ok) api.armIdle(); }); }
+      if (!it.sel) { api.setCap('First choose the tile to change.'); return api.say([P('wb_pick', 'Tap the tile you want to change.')], { instr: true }).then(ok => { if (ok) api.armIdle(); }); }
       const i = +it.sel.slice(1), res = put(w, i, u), word = J(res), k = word === J(w) ? 'same' : madeUp(res) ? 'non' : kind(word) === 'real' ? 'real' : kind(word) === 'maybe' ? 'maybe' : 'odd';
       const back = ok => { if (api.K && api.K.item === it && !it.fin) { it.sel = null; it.here = null; if (!revert(it)) repaint(it); if (ok) api.armIdle(); } };
       const soft = (cap, parts) => { api.sfx('pop'); api.setCap(cap); api.say(parts).then(back); };   // not an answer: nothing is scored

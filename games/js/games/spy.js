@@ -232,7 +232,7 @@
           } else {   // the last mark is not numbered and its number is not said: "How many?" is hers to count
             it.phase = 2; it.answer = 'n' + n; api.K.hint = Math.min(api.K.hint, 1);
             const ns = q$('.spy-nums'); if (ns) ns.hidden = false;
-            api.setCap(HM.t); api.say([HM]).then(ok => { if (ok) api.armIdle(); });
+            api.setCap(HM.t); api.say([HM], { instr: true }).then(ok => { if (ok) api.armIdle(); });
           }
           return;
         }
@@ -617,7 +617,7 @@
         const y = y0 + cell * it.rows; let sq = ''; for (let j = 0; j < k; j++) sq += `<rect x="${(x0 + cell * j + 1).toFixed(2)}" y="${(y + 1).toFixed(2)}" width="${(cell - 2).toFixed(2)}" height="${(cell - 2).toFixed(2)}" rx="2" fill="${COLORS[it.rows % COLORS.length]}" stroke="#3b2f63" stroke-width="1.2"/>`;
         g.insertAdjacentHTML('beforeend', sq); it.rows++; api.sfx('pop'); api.setCap(`${it.rows} ${it.rows === 1 ? 'row' : 'rows'}`);
         if (it.rows === r) { it.phase = 2; api.K.hint = Math.min(api.K.hint, 1);
-          api.say([num(r), { k: 'spy_rowsof', t: 'rows of' }, num(k)]).then(() => { const n = document.querySelector('.spy-nums'); if (n) n.hidden = false; api.setCap(`${r} rows of ${k}. How many squares in all?`); return api.say([{ k: 'spy_hm_squares', t: 'How many squares in all?' }]); }).then(ok => { if (ok) api.armIdle(); });
+          api.say([num(r), { k: 'spy_rowsof', t: 'rows of' }, num(k)]).then(() => { const n = document.querySelector('.spy-nums'); if (n) n.hidden = false; api.setCap(`${r} rows of ${k}. How many squares in all?`); return api.say([{ k: 'spy_hm_squares', t: 'How many squares in all?' }], { instr: true }); }).then(ok => { if (ok) api.armIdle(); });
         } else api.say([num(it.rows)]).then(ok => { if (ok) api.armIdle(); });
       },
       tap(id, api) {
@@ -715,7 +715,7 @@
   };
   LG.kit.register({
     id: 'spy',
-    how: [{ k: 'spy_how_ollie', t: 'Look closely, and tap the shape Ollie says.' }],
+    how: [{ k: 'spy_how_ollie', t: 'Look closely, and tap the shape Ollie says.' }], readHow: 'Look closely. Read the question, then tap the shape.',
     shuffle: a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; },
     skills: SKILLS, total: lv => (lv === 'B' ? 6 : 7), newLines: NEW,
     make(lv, c) {

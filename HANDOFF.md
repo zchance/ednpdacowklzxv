@@ -1,6 +1,6 @@
 # Ollie's Playground: Handoff
 
-**Last updated:** 2026-12-09 · **Live version:** `pip-v47` (see `git log` for HEAD)
+**Last updated:** 2026-12-09 · **Live version:** `pip-v49` (see `git log` for HEAD)
 
 **Purpose:** the one document to read to resume this project cold.
 
@@ -52,7 +52,7 @@ Ten learning games for one young child (reading and early math, levels Beginner,
 | D9 | **Card piles appear only on the who / where / when skills.** Choosing cards is never scored; one picture question about the built sentence is. The shared kit was not changed to swap in another skill for a round. | The other skills cannot be honestly tested by a "who, where or which picture" question. | 2026-12-07 |
 | D10 | **The Sound Hunt grown-up step is opt-in** and comes after the second hunt; the grown-up taps whether she said it right. | Speech is the weak spot, and only a person can judge it. | 2026-12-07 |
 | D11 | **"In" is drawn in two layers (back of the thing, the animal, front of the thing); a box an animal stands "on" is drawn shut.** Detail and checks in `QA_LEDGER.md` (QA-1). | Owner reported that "in the box" pictures showed the animal behind the box. A picture must match the word being taught. | 2026-12-07 |
-| D12 | **Test-out challenges and the hundred chart were left out.** | Not asked for in the 2026-12-07 batch; candidates for a later one. | 2026-12-07 |
+| D12 | ~~**Test-out challenges and the hundred chart were left out.**~~ Superseded by D37 and D38. | Not asked for in the 2026-12-07 batch; candidates for a later one. | 2026-12-07 |
 | D13 | **Corrections go in `QA_LEDGER.md`; proof goes in `tools/qa-evidence/`; this handoff sits at the repo root.** | The working copy is a sparse clone that only holds `games/`, `tools/` and root files. | 2026-12-07 |
 | D14 | **On-screen checks are done by the main session, not by helper agents.** Helpers write code and run the Node tests. | The owner declined browser use by helper agents. | 2026-12-07 |
 | D15 | **Player setup collects a name, an optional "say it as" spelling, a picture (drawn animal or uploaded photo) and pronouns (she / her or he / him).** They / them is used only for plural, never for one player. Pronouns are stored now for future use; with none set, the name is used instead. | Owner's request; the voice can then talk about the child naturally, and the device voice can say a nickname as a word. | 2026-12-07 |
@@ -76,6 +76,10 @@ Ten learning games for one young child (reading and early math, levels Beginner,
 | D33 | **The five non-math trails are 24 weeks; Math Trail 2 (2nd grade, 36 weeks, game `amn`, `games/js/map/mt2.js`) is added**, placed on the map at [60, 86] where no label overlaps. | Owner chose "That plus 2nd-grade math" for depth. | 2026-12-09 |
 | D34 | **A picture the painter fails twice changes the scene or the question (QA-3 item 7), never a third blind repaint.** Applied: frog life cycle dropped from Discover the World (tadpole, frog eggs); thumb → thread, net → dropped, peel → banana slices, nut → dropped (mop in the reading list); rough group is the pine cone alone; the clay tool card is drawn, not painted; cord → the outlet picture; the taped book → the girl reading the book again; the firefighter is one side-view picture shared by Healthy & Safe and Discover the World (`h_firefighter`). | FLUX schnell could not draw those cleanly (fins on tadpoles, brains for nuts, text on helmets). | 2026-12-09 |
 | D35 | **Feelings & Friends object pictures use the plain single-object style** via `_style_f_` in `tools/map-art/feel.json` (`render.py` takes `_style_<prefix>` per id prefix). | The list's cartoon-character style kept adding faces and puppies to objects. | 2026-12-09 |
+| D36 | **"Child reads the questions (Ollie stays quiet)" grown-up setting** (`p.settings.readSelf`). Instruction speech is flagged `{instr:true}` and filtered in `A.say`; only content sounds (`ph_*`, `tone_*`, parts flagged `hear`) still play. Cheers, feedback and card speakers keep speaking; captions carry the instruction. Test `tools/t-readself.js`. | Owner: the child must read the instructions, while Ollie may still encourage, and cards can still be read aloud because a picture alone may not be clear. | 2026-12-09 |
+| D37 | **Hundred chart in Math Trail 2**: skills `hcfind`, `hcmore`, `hcby10`, `hcmiss` in `games/js/map/mt2.js`, used in weeks 1, 6, 8, 9 and review days. | Original requirements MT-011/MT-017. | 2026-12-09 |
+| D38 | **"I know this!" test-out on trails**: on the next week to do (no day done, once per day, grown-up switch `p.settings.testOut`), 12 questions from the week's own skills with no hints; 10 or more right passes all five days (3 stars for 12/12). Not counted in mastery; tries kept in `p.trail.tests`, passes in `p.trail.tested` and history `by:'testout'`. Test `tools/t-testout.js`. | Original requirements SKIP-001..034 (placement already existed for the classic games). | 2026-12-09 |
+| D39 | **After a day: Next lesson, Map, Home.** Next lesson goes to the next day still to do, else the next week's lesson card. The Map button and the home screen's Adventure Map tile always open the whole map (they clear the remembered trail). | Owner: the old button returned to the last trail instead of the map, and the next day had to be found by hand. | 2026-12-09 |
 
 ## 4. Architecture in brief
 

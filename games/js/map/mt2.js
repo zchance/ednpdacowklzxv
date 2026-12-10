@@ -31,6 +31,9 @@
     hours_q: 'How many hours?', hours: 'hours.', ends_at: 'It ends at', hour60: 'One hour is sixty minutes.', hrs_is: 'hours is how many minutes?', mins_is: 'minutes is how many hours?',
     order_time: 'Put them in order, from earliest to latest.',
     curved_q: 'Does it have a curved face? Put each one in its place.', flat_only: 'only flat faces', curved: 'a curved face', key_is: 'Each picture stands for', jug_order: 'Put the jugs in order, from least to most water.',
+    /* the hundred chart */
+    hc_tap: 'Tap it on the chart.', one_more: 'one more than', one_less: 'one less than', hc_row_clue: 'Find the right row first. Then look along the row.',
+    hc_down: 'Ten more is one row down. Ten less is one row up.', hc_side: 'One more is the next square. One less is the one before.', hc_miss_clue: 'Look at the numbers next to it, above it and below it.',
   };
   const L = k => ({ k: 'new_am_mt2_' + k, t: NEW[k] });
   /* lines Little Steps and Math Trail list for recording: the same words are not recorded twice */
@@ -145,6 +148,72 @@
     };
     return it;
   }
+
+  /* ----- the hundred chart: 1 to 100 in ten rows of ten, drawn exactly -----
+     A square is 100 by 100; the number n sits in row rowOf(n) and column colOf(n). The rows of ten take turns with a pale blue tint, and the
+     tens column (10, 20 ... 100) is pale yellow. hcInner(o) draws o.r0..o.r1 rows and o.c0..o.c1 columns (the whole chart when left out):
+       hide   numbers drawn as blank grey squares;   q  the square drawn '?' (dashed);   mark  a square with a thick pink ring;   lit  squares tinted blue
+       band   { col } or { row }: a column or a row tinted green (the clue);   bad  a wrong tap (pink);   found  the right tap (green)
+       show   the answer at hint 3 (gold, its ring pulses);   arrow  [from, to]: an arrow from one square to the other;   tap  every square is a button
+     For the tests: <g class="hc-chart" data-r0 data-c0>, then one <g class="hc-cell[ hc-<state>]" data-n> per square: its rect, then its text.
+     Styles of its own (the board is one big chart, not a stage above cards) are added once to the page by hcStyle(). */
+  const HC = 100, INK_HC = '#3b2f63', rowOf = n => Math.floor((n - 1) / 10), colOf = n => (n - 1) % 10;
+  const HC_FILL = { found: '#9be15d', show: '#fff1a8', bad: '#ffc9d6', mark: '#ffe3ef', lit: '#bfe0ff', q: '#ffffff', hid: '#dcdce8', band: '#d3f4c4' };
+  const hcCenter = n => [colOf(n) * HC + HC / 2, rowOf(n) * HC + HC / 2];
+  function hcInner(o) {
+    const r0 = o.r0 || 0, r1 = o.r1 != null ? o.r1 : 9, c0 = o.c0 || 0, c1 = o.c1 != null ? o.c1 : 9, has = (l, n) => !!l && l.includes(n), out = [];
+    for (let r = r0; r <= r1; r++) for (let k = c0; k <= c1; k++) {
+      const n = r * 10 + k + 1, x = (k - c0) * HC, y = (r - r0) * HC, q = n === o.q, hid = has(o.hide, n), band = !!o.band && (o.band.col === k || o.band.row === r);
+      const s = n === o.found ? 'found' : n === o.show ? 'show' : n === o.bad ? 'bad' : n === o.mark ? 'mark' : has(o.lit, n) ? 'lit' : q ? 'q' : hid ? 'hid' : band ? 'band' : '';
+      const fill = HC_FILL[s] || (k === 9 ? '#fff1c2' : r % 2 ? '#ffffff' : '#eef4ff'), ring = s === 'mark' ? '#ff4d8d' : s === 'show' ? '#ff9f1c' : s === 'found' ? '#2f9e44' : INK_HC, sw = s === 'mark' || s === 'show' ? 9 : s === 'found' ? 6 : 2.5;
+      const btn = o.tap ? ` role="button" tabindex="0" data-act="k-card" data-id="c${n}" aria-label="${n}"` : '';
+      const pulse = s === 'show' ? '<animate attributeName="stroke-width" values="6;14;6" dur="1.2s" repeatCount="indefinite"/>' : '';
+      const label = q ? '?' : hid ? '' : String(n), fs = label.length > 2 ? 38 : 46;
+      out.push(`<g class="hc-cell${s ? ' hc-' + s : ''}" data-n="${n}"${btn}><rect x="${x + 4}" y="${y + 4}" width="${HC - 8}" height="${HC - 8}" rx="12" fill="${fill}" stroke="${ring}" stroke-width="${sw}"${q ? ' stroke-dasharray="12 8"' : ''}>${pulse}</rect>${label ? D.txt(x + HC / 2, y + 65, label, fs, q ? '#ff4d8d' : INK_HC) : ''}</g>`);
+    }
+    let arrow = '';
+    if (o.arrow) { const [a, b] = o.arrow.map(hcCenter).map(([x, y]) => [x - c0 * HC, y - r0 * HC]), dx = b[0] - a[0], dy = b[1] - a[1], L0 = Math.hypot(dx, dy), ux = dx / L0, uy = dy / L0;
+      const p = [a[0] + ux * 30, a[1] + uy * 30], e = [b[0] - ux * 34, b[1] - uy * 34], hd = [[e[0] + ux * 22, e[1] + uy * 22], [e[0] - uy * 16, e[1] + ux * 16], [e[0] + uy * 16, e[1] - ux * 16]], f = v => +v.toFixed(1);
+      arrow = `<g class="hc-arrow" data-from="${o.arrow[0]}" data-to="${o.arrow[1]}" pointer-events="none"><path d="M${f(p[0])} ${f(p[1])}L${f(e[0])} ${f(e[1])}" stroke="#ff4d8d" stroke-width="9" stroke-linecap="round" fill="none"/><path d="M${hd.map(([x, y]) => f(x) + ' ' + f(y)).join('L')}Z" fill="#ff4d8d"/></g>`; }
+    return { w: (c1 - c0 + 1) * HC, h: (r1 - r0 + 1) * HC, svg: `<g class="hc-chart" data-r0="${r0}" data-c0="${c0}" transform="translate(6 6)">${out.join('')}${arrow}</g>` };
+  }
+  /* a piece of the chart on the stage above answer cards (nothing to tap on it) */
+  const hcPiece = o => { const g = hcInner(o); return D.svg(g.svg, g.w + 12, g.h + 12); };
+  /* the whole chart as the board: every square is a button */
+  const hcBoard = o => { const g = hcInner(Object.assign({ tap: true }, o)); return `<svg class="hc-svg" viewBox="0 0 ${g.w + 12} ${g.h + 12}" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Hundred chart">${g.svg}</svg>`; };
+  const HC_CSS = '.aq-board.hc-board { grid-template-rows: minmax(0, 1fr); }\n.game.mq .aq-stage.hc-stage { padding: 1vmin; }\n' +
+    '.hc-stage > svg.hc-svg { display: block; flex: 1 1 0; width: 100%; height: 100%; min-width: 0; min-height: 0; overflow: visible; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }\n' +
+    '.hc-svg .hc-cell { cursor: pointer; outline: none; }\n.hc-svg .hc-cell:focus-visible rect { stroke: #4d96ff; stroke-width: 8; }\n.hc-svg text { user-select: none; pointer-events: none; }\n.hc-svg .hc-arrow { pointer-events: none; }';
+  const hcStyle = () => { if (typeof document === 'undefined' || !document.head || !document.querySelector || document.querySelector('#mq-hc-css')) return; const s = document.createElement('style'); s.id = 'mq-hc-css'; s.textContent = HC_CSS; document.head.appendChild(s); };
+  const hc$ = s => (typeof document !== 'undefined' && document.querySelector ? document.querySelector(s) : null);
+  /* a question answered by tapping a square of the whole chart (100 choices, so it is never a coin flip).
+     o: key, n (the answer), ask (lines), cap, clue (line), clueCap, band (shown at hint 2: the column or the row the answer is in, never the answer alone),
+        mark (a ringed square: where to start), lit (squares tinted: a pattern), arrow (a square: hint 3 draws an arrow from it to the answer), why, whyCap, m.
+     A wrong square: Ollie says what it is ("That is 76.") and it stays pink until the next tap; then the kit's next hint. Hint 2 tints the band;
+     hint 3 rings the answer in gold (with the arrow from the marked square) and she taps it. */
+  function hcTap(c, o) {
+    hcStyle();
+    const n = o.n, q = [].concat(o.ask), why = [].concat(o.why), YES = R('fb_yes', 'Yes!'), st = { bad: null, band: null, show: false, found: false };
+    const draw = () => hcBoard({ mark: o.mark, lit: o.lit, band: st.band, bad: st.bad, found: st.found ? n : null, show: st.show ? n : null, arrow: st.show && o.arrow != null ? [o.arrow, n] : null });
+    const paint = () => { const b = hc$('.hc-board .hc-stage'); if (b) b.innerHTML = draw(); }, cell = id => (typeof document !== 'undefined' && document.querySelector ? hc$(`.hc-board [data-id="${id}"]`) : null);
+    const it = {
+      key: o.key, type: 'chart', hx: 'chart', st, n, m: Object.assign({ n, mark: o.mark, lit: o.lit }, o.m), cls: 'aq mq hc-tap', desc: o.cap + ` (answer: ${n})`,
+      caption: o.cap, prompt: q, target: '<span class="aq-ask">?</span>',
+      hint2: [].concat(o.clue, q), hint2Caption: o.clueCap || o.clue.t, hint3: why, hint3Caption: o.whyCap + ' Can you tap it?',
+      inner: draw, board: () => `<div class="aq-board hc-board"><div class="aq-stage hc-stage">${draw()}</div></div>`, hintEl: () => null, demoEl: () => null,
+      right: () => ({ caption: 'Yes! ' + o.whyCap, parts: [YES].concat(why) }), wrong: v => ({ caption: `That is ${v}.`, parts: [S.THAT_IS].concat(NP(v)) }),
+      tap(id, api) { const v = +String(id).replace(/^c/, '');
+        if (!(Number.isInteger(v) && v >= 1 && v <= 100) || st.found) { api.armIdle(); return; }
+        if (v === n) { st.found = true; st.bad = null; paint(); return api.right(cell('c' + v), it.right(), { n: v }); }
+        st.bad = v; paint(); return api.wrong(cell('c' + v), it.wrong(v), { n: v, pic: String(v) }); },
+      onHint(h) { if (h === 2) { st.band = o.band; st.bad = null; paint(); } if (h >= 3) { st.band = o.band; st.show = true; st.bad = null; paint(); } },
+      check() { if (!(Number.isInteger(n) && n >= 1 && n <= 100)) return 'an answer from 1 to 100'; if (!q.length) return 'a question';
+        if (o.mark != null && !(o.mark >= 1 && o.mark <= 100)) return 'a marked square on the chart'; if (o.band && !(o.band.col === colOf(n) || o.band.row === rowOf(n))) return 'the clue band holds the answer'; },
+    };
+    return it;
+  }
+  /* "ten more", "one less"...: d is the step, the word line, and the band that shows it (ten more and ten less: the column; one more and one less: the row the answer is in) */
+  const HC_MORE = { tm: [10, 'ten_more', 'hc_down'], tl: [-10, 'ten_less', 'hc_down'], om: [1, 'one_more', 'hc_side'], ol: [-1, 'one_less', 'hc_side'] };
 
   const SK = [
     /* ===== Thousand Bay: numbers to 1000 ===== */
@@ -261,6 +330,27 @@
         m: { stage: D.tiles([x, '?', x + 2]), ask: [S.BETWEEN].concat(NP(x), [S.AND], NP(x + 2)), cap: `What comes between ${x} and ${x + 2}?`, row: [x, n, x + 2] } }[w];
       return Q.ask(c, { key: 'between3:' + k, m: { n, x, how: w }, cls: 'mq-low', stage: o.stage, ask: o.ask, cap: o.cap, clue: LS('order_clue'), why: o.row.flatMap(NP), whyCap: o.row.join(', ') + '.',
         cards: mcards(c, n, w === 'b' ? [h + 99, h - 10, h + 1] : [+`${h / 100 - 1}100`, h + 1, h + 10], { lo: 0, hi: 9999 }) }); } },
+    /* --- the hundred chart (numbers to 100 by ones and by tens: the step before three-digit numbers) --- */
+    /* "Find the number 67": tap it on the whole chart. Hint 2 tints its row (ten squares), hint 3 rings it. */
+    { id: 'hcfind', label: 'The hundred chart: finding a number to 100', make: c => { const n = fresh(c, range(1, c.easy ? 60 : 100), 'hcfind:');
+      return hcTap(c, { key: 'hcfind:' + n, n, ask: [S.FIND].concat(NP(n), [L('hc_tap')]), cap: `Find the number ${n}. Tap it on the chart.`, clue: L('hc_row_clue'), band: { row: rowOf(n) }, why: NP(n), whyCap: `This is ${n}.` }); } },
+    /* a square is ringed: "What is ten more than 34?" Ten more is one row down, one more the next square (at the end of a row: the start of the next row).
+       Hint 2 tints the column (ten more or less) or the answer's row (one more or less); hint 3 draws the arrow from the ringed square to the answer. */
+    { id: 'hcmore', label: 'The hundred chart: ten more, ten less, one more, one less', make: c => { const k = fresh(c, (c.easy ? ['tm', 'om'] : ['tm', 'tl', 'om', 'ol']).flatMap(w => range(1, 6).map(i => w + i)), 'hcmore:'), w = k.slice(0, 2), [d, word, clue] = HC_MORE[w];
+      const n0 = c.pick(range(1, 100).filter(v => v + d >= 1 && v + d <= 100 && !(c.easy && rowOf(v) !== rowOf(v + d) && Math.abs(d) === 1))), n = n0 + d;
+      return hcTap(c, { key: 'hcmore:' + k + ':' + n0, n, mark: n0, arrow: n0, m: { n0, d }, ask: [L('what_is'), L(word)].concat(NP(n0), [L('hc_tap')]), cap: `What is ${NEW[word]} ${n0}? Tap it on the chart.`,
+        clue: L(clue), band: Math.abs(d) === 10 ? { col: colOf(n0) } : { row: rowOf(n) }, why: [S.THAT_IS].concat(NP(n)), whyCap: `${cap1(NEW[word])} ${n0} is ${n}.` }); } },
+    /* counting by tens from any number: 7, 17, 27 are lit, she taps what comes next (one row down) */
+    { id: 'hcby10', label: 'The hundred chart: counting by tens from any number', make: c => { const s = fresh(c, range(1, c.easy ? 40 : 70), 'hcby10:'), lit = [s, s + 10, s + 20], n = s + 30;
+      return hcTap(c, { key: 'hcby10:' + s, n, lit, arrow: s + 20, m: { row: lit }, ask: [P.BYTENS].concat(...lit.map(NP), [S.NEXT, L('hc_tap')]), cap: `Count by tens: ${lit.join(', ')}. What comes next? Tap it on the chart.`,
+        clue: L('hc_down'), band: { col: colOf(s) }, why: lit.concat([n]).flatMap(NP), whyCap: `${lit.join(', ')}, ${n}.` }); } },
+    /* a piece of the chart with some squares blank: which number goes in the '?' square? Wrong cards are one or ten away (the one before, the one above...).
+       The '?' square always has its neighbours in the piece showing, so it can be worked out. */
+    { id: 'hcmiss', label: 'The hundred chart: the missing number', make: c => { const n = fresh(c, range(c.easy ? 11 : 2, c.easy ? 60 : 100), 'hcmiss:'), rows = 3, cols = c.easy ? 3 : 4;
+      const r0 = Math.max(0, Math.min(10 - rows, rowOf(n) - c.rnd(rows))), c0 = Math.max(0, Math.min(10 - cols, colOf(n) - c.rnd(cols))), nb = [n - 10, n + 10].concat(rowOf(n - 1) === rowOf(n) ? [n - 1] : [], rowOf(n + 1) === rowOf(n) ? [n + 1] : []);
+      const cells = range(r0, r0 + rows - 1).flatMap(r => range(c0, c0 + cols - 1).map(k => r * 10 + k + 1)), hide = c.shuffle(cells.filter(v => v !== n && !nb.includes(v))).slice(0, c.easy ? 1 : 2 + c.rnd(2)).sort((a, b) => a - b);
+      return Q.ask(c, { key: 'hcmiss:' + n + ':' + r0 + c0, m: { n, r0, c0, hide }, stage: hcPiece({ r0, r1: r0 + rows - 1, c0, c1: c0 + cols - 1, hide, q: n }), ask: P.HIDING, clue: L('hc_miss_clue'),
+        why: [S.THAT_IS].concat(NP(n)), whyCap: `That is ${n}.`, cards: mcards(c, n, c.shuffle([n + 1, n - 1, n + 10, n - 10]), { lo: 1, hi: 100 }) }); } },
   ];
   /* ----- makers shared by several skills of Thousand Bay ----- */
   /* the other number to compare with a: the hundreds the same and the tens differ, or the hundreds differ and the other number has the bigger tens or ones */
@@ -695,7 +785,9 @@
      objects, bills and coins), p = pictures (blocks, bars, number lines, arrays, strips, clocks, scales, jugs, graphs), a = numbers and sums.
      The stops of a day go c, then p, then a. Every week has at least three forms of its own (W below, easiest first) and reviews on days 4 and 5,
      as Math Trail does (js/map/mt.js): day 1 Learn it (easy), 2 Practise, 3 A new way, 4 Mix it up, 5 Show what you know.
-     The hands-on forms (build3, put in order, sort) are never a first or second form. A review week (9, 18, 27, 36) also brings back its land (LAND). */
+     The hands-on forms (build3, put in order, sort) are never a first or second form. A review week (9, 18, 27, 36) also brings back its land (LAND).
+     The hundred chart (hcfind, hcmore, hcby10, hcmiss: numbers to 100) comes in week 1 (finding a number), week 6 (ten more and one more on the chart
+     before ten more with blocks, and counting by tens), week 8 (the missing number) and the review of week 9; later weeks bring hcmore back (back() below). */
   const KIND = {};
   [['c', 'c100 eobj addobj2 subobj2 bills dolcent moneyright moneymore grpall grpn grpshow grpright grp2510 grp34 arrall arr34 share shareright grpdiv heavier solidobj unitsort solidsort'],
     ['a', 'byhund byten3 find1000 expand digitval expright cmp3 cmp3right greatest order3 order3d more10 seq3 seqright evenpick eosort between3 sort500 addmental addvert addright addr addrright submental subvert subr subrright missadd missnum3 addsubodd centsdol pricecmp ordermoney buy2d change times2510 mulright times34 missfac mul34right divfact famodd divright fraccmpn fracadd mulstory divstory hourmin moneyodd endtime']]
@@ -706,8 +798,8 @@
   const day = (...stops) => stops.slice().sort((x, y) => 'cpa'.indexOf(x[4]) - 'cpa'.indexOf(y[4]));
   /* the forms of each week, easiest first */
   const W = [
-    ['c100', 'flats', 'byhund', 'flatsright', 'byten3'], ['pv3', 'pvchart', 'pvbuild', 'pvright', 'pvshow'], ['find1000', 'expand', 'digitval', 'expright'], ['cmpblk3', 'cmp3', 'cmp3right'],
-    ['greatest', 'cmpblk3', 'orderblk', 'order3', 'order3d'], ['more10b', 'more10', 'seq3', 'seqright'], ['eobj', 'evenpick', 'eosort', 'eoright'], ['nlgap', 'nlarrow', 'nlhop', 'nlright'], ['between3', 'modelodd3', 'sort500'],
+    ['c100', 'flats', 'byhund', 'flatsright', 'byten3', 'hcfind'], ['pv3', 'pvchart', 'pvbuild', 'pvright', 'pvshow'], ['find1000', 'expand', 'digitval', 'expright'], ['cmpblk3', 'cmp3', 'cmp3right'],
+    ['greatest', 'cmpblk3', 'orderblk', 'order3', 'order3d'], ['hcmore', 'more10b', 'more10', 'seq3', 'seqright', 'hcby10'], ['eobj', 'evenpick', 'eosort', 'eoright'], ['nlgap', 'nlarrow', 'nlhop', 'nlright', 'hcmiss'], ['between3', 'modelodd3', 'sort500'],
     ['addobj2', 'addblk', 'addvert', 'addmental', 'addright'], ['trade', 'addrblk', 'addr', 'addrright'], ['subobj2', 'subblk', 'subvert', 'submental'], ['subrblk', 'subr', 'subrright', 'missadd'],
     ['bar3w', 'bar3p', 'bar3show', 'bar3right'], ['bcmore', 'bcless', 'bctop', 'bcright'], ['bills', 'dolcent', 'centsdol', 'moneyright'], ['moneymore', 'pricecmp', 'ordermoney', 'buy2d'], ['change', 'addsubodd', 'missnum3'],
     ['grpall', 'grpn', 'grpshow', 'grpright'], ['arrall', 'arrmul', 'arrright'], ['grp2510', 'times2510', 'skipnl', 'mulright'], ['grp34', 'times34', 'arr34', 'missfac', 'mul34right'], ['share', 'divfact', 'shareright'],
@@ -716,7 +808,7 @@
     ['ampm', 'hours', 'hourmin', 'timeorder'], ['patsize', 'patturn', 'pathide'], ['solidname', 'solidobj', 'solidsort'], ['pgcount', 'pgmost', 'pgright'], ['moneyodd', 'endtime', 'measright'],
   ];
   /* what a review week brings back from its land (the lesson line says what) */
-  const LAND = { 9: ['pv3', 'cmp3', 'more10', 'evenpick', 'nlarrow', 'expand'], 18: ['addr', 'subr', 'bar3w', 'dolcent', 'bcmore', 'bar3p'], 27: ['times2510', 'divfact', 'fracname', 'times34', 'grpall', 'fraccmp'],
+  const LAND = { 9: ['pv3', 'cmp3', 'more10', 'evenpick', 'nlarrow', 'expand', 'hcmiss', 'hcby10'], 18: ['addr', 'subr', 'bar3w', 'dolcent', 'bcmore', 'bar3p'], 27: ['times2510', 'divfact', 'fracname', 'times34', 'grpall', 'fraccmp'],
     36: ['addr', 'subr', 'times2510', 'clock5', 'fracname', 'dolcent', 'bar3w', 'divfact', 'jugread'] };
   /* earlier weeks to keep alive (spiral review): the two weeks before, and weeks further back */
   const back = (n, k, i) => (n - k >= 1 ? W[n - k - 1][i % W[n - k - 1].length] : null);

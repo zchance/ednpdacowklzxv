@@ -126,7 +126,7 @@
         it.step++;
         if (it.step === 3) { api.right(e, { caption: `Yes! ${seq.map(x => ACT[x].name).join(', then ')}.`, parts: [YES].concat(seq.map(aName)) }); return; }
         it.answer = seq[it.step];   // the hint ladder carries on from where it was: a new step does not hand the hints back
-        api.say([aName(id), STEP[it.step]]).then(ok => { api.setCap(CAP[it.step]); if (ok) api.armIdle(); });
+        api.say([aName(id), LG.audio.instr(STEP[it.step])]).then(ok => { api.setCap(CAP[it.step]); if (ok) api.armIdle(); });
       },
     };
     return it;
@@ -183,7 +183,7 @@
     const next = api => (cur === h ? $q('.cd-check') : api.el('h' + h));
     const it = { key: 'set:' + a, type: 'set', answer: 'h' + h, cls: 'cd-set-item',
       cards: ALL12.map(i => ({ id: 'h' + i, label: String(i), ok: i === h })),
-      caption: `${saidCap} Set the clock.`, prompt: intro(c).concat(said, [SETQ, THENCHECK]), promptShort: said.concat([SETQ]),
+      caption: `${saidCap} Set the clock.`, readCap: `${saidCap} ${SETQ.t} ${THENCHECK.t}`, prompt: intro(c).concat(said, [SETQ, THENCHECK]), promptShort: said.concat([SETQ]),
       target: `<span class="qpic">${actPic(a)}</span>`,
       board: () => `<div class="cd-setb cd-set2 cd-set1">${A.cd.face({ tap: true, hour: (cur % 12) * 30, minute: 0, rim })}<div class="cd-ctl">${CHECK()}</div></div>`,
       hint2: [SHORT], hint2Caption: 'The short hand points to the hour.', hint3: [hr(h)], get hint3Caption() { return cur === h ? 'Now tap the check.' : `Point the short hand at ${h}. Then tap the check.`; },
@@ -334,7 +334,7 @@
     const it = { key: `${type}:${a}:${h}:${m}`, type, kind: 'setT', time: [h, m], cls: 'cd-set-item cd-set2-item',
       get answer() { return 'h' + (okH() ? m5 : h); },
       cards: ALL12.map(i => ({ id: 'h' + i, label: String(i) })),
-      caption: capT(lv, a, h, m) + ' Set the clock.', prompt: intro(c).concat(said, [SET2, THENCHECK]), promptShort: said.concat([SET2]),
+      caption: capT(lv, a, h, m) + ' Set the clock.', readCap: `${capT(lv, a, h, m)} ${SET2.t} ${THENCHECK.t}`, prompt: intro(c).concat(said, [SET2, THENCHECK]), promptShort: said.concat([SET2]),
       target: `<span class="qpic">${actPic(a)}</span><span class="cd-digi"><b>${lab(h, m)}</b></span>`,
       /* 3rd grade: the read-out of her own clock is hidden until hint step 2, so the time cannot be set by matching two digital times */
       board: () => `<div class="cd-setb cd-set2">${A.cd.face({ tap: true, hour: hDeg(), minute: mm * 6, rim, marks: MARKS(lv) })}
@@ -440,6 +440,7 @@
       2: [{ id: 'five', label: 'Five-minute times' }, { id: 'ampm', label: 'a.m. and p.m.' }, { id: 'quarter', label: 'Quarter past and quarter to' }, { id: 'set5', label: 'Set five-minute times' }],
       3: [{ id: 'minute', label: 'Time to the minute' }, { id: 'elapsed', label: 'Elapsed time' }, { id: 'setmin', label: 'Set the clock to the minute' }],
     },
+    readHow: lv => (lv === 'B' ? 'Read the clue, and tap the answer.' : ''),   // reading mode (js/kit.js); from K the spoken how-to is shown as it is
     how: lv => (lv === 'B' ? [{ k: 'cd_how_b', t: 'Listen to the clue, and tap the answer.' }] : [{ k: 'cd_how', t: 'Look at the little hand and the long hand. Tap the clock that shows the time.' }]),
     shuffle: a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; },
     ORDERS, FAR,
@@ -455,6 +456,8 @@
       const it = F[sk](); it.skill = sk;
       /* hint step 1 says the question again without the "a cookie is missing" opening */
       if (!('hint1' in it)) Object.defineProperty(it, 'hint1', { get: () => it.promptShort, enumerable: true });
+      /* reading mode (js/kit.js readCap): Ollie does not say the "a cookie is missing" opening, so the first question shows it */
+      if (c.idx === 0) { const open = intro(c)[0].t, own = it.readCap; Object.defineProperty(it, 'readCap', { get: () => (it.step ? '' : open + ' ') + (own || it.caption), enumerable: false }); }
       return it;
     },
     outro(api) {   // CD-007: close the case

@@ -25,7 +25,7 @@
   function tidy(d) {
     d.profiles.forEach(p => {
       p.unlocked = Object.assign({ B: true, K: false, '1': false, '2': false, '3': false }, p.unlocked || {});
-      p.settings = Object.assign({ slow: false, sfx: true, reduceMotion: false, dailyMin: 20, bigText: false, withAdult: false, moreTime: false }, p.settings || {});
+      p.settings = Object.assign({ slow: false, sfx: true, reduceMotion: false, dailyMin: 20, bigText: false, withAdult: false, moreTime: false, readSelf: false }, p.settings || {});
       p.overrides = p.overrides || {}; p.time = p.time || {}; p.extra = p.extra || {}; p.stickers = p.stickers || [];
       p.pronouns = PRON[p.pronouns] ? p.pronouns : null;   // 'she' or 'he'; null until a grown-up picks (then the name is used instead)
       p.sayAs = typeof p.sayAs === 'string' ? p.sayAs : '';   // how the device voice should say the name, e.g. a nickname said as a word
@@ -72,7 +72,7 @@
         avatar: avatar || 'cat', created: today(), pronouns: PRON[pronouns] ? pronouns : null, sayAs: (sayAs || '').trim().slice(0, 40), callBy: 'nick', clips: {}, photo: photo || '',
         unlocked: { B: true, K: level === 'K', '1': false, '2': false, '3': false }, startLevel: level || 'B',
         stickers: [], stars: 0, time: {}, extra: {}, overrides: {},
-        settings: { slow: false, sfx: true, reduceMotion: false, dailyMin: 20, bigText: false, withAdult: false, moreTime: false },
+        settings: { slow: false, sfx: true, reduceMotion: false, dailyMin: 20, bigText: false, withAdult: false, moreTime: false, readSelf: false },
       };
       db.profiles.push(p); db.current = p.id; save(); return p;
     },

@@ -261,6 +261,44 @@ HANDS.unitsort = it => tk => [LEN_OF[imgs(tk.html)[0]]];
 HANDS.jugorder = it => { const v = it.toks.map(tk => jugOf(tk.html)), s = v.slice().sort((a, b) => a - b); return tk => [it.zones[s.indexOf(jugOf(tk.html))].id]; };
 HANDS.timeorder = it => { const mins = tk => { const [h, m] = clockOf(tk.html).split(':').map(Number); return h * 60 + m; }, v = it.toks.map(mins), s = v.slice().sort((a, b) => a - b); return tk => [it.zones[s.indexOf(mins(tk))].id]; };
 HANDS.solidsort = it => tk => [{ sphere: 'curved', cylinder: 'curved', cone: 'curved', cube: 'flat', prism: 'flat' }[solidOf(tk.html)]];
+/* ----- the hundred chart ----- */
+/* every square is read from the drawing: its number is worked out from WHERE it is drawn (row and column, from the piece's first row and column),
+   and what is written in it must be that number, '?' or nothing (a blank square) */
+const hcOf = html => { const g = /<g class="hc-chart" data-r0="(\d)" data-c0="(\d)"/.exec(html); assert.ok(g, 'a hundred chart is drawn'); const r0 = +g[1], c0 = +g[2];
+  const cells = [...String(html).matchAll(/<g class="hc-cell(?: hc-(\w+))?" data-n="(\d+)"([^>]*)><rect x="([0-9.]+)" y="([0-9.]+)" width="92" height="92"[^>]*>(?:<animate[^>]*\/>)?<\/rect>(?:<text[^>]*>([^<]*)<\/text>)?<\/g>/g)].map(m => {
+    const x = +m[4] - 4, y = +m[5] - 4, pos = (r0 + y / 100) * 10 + (c0 + x / 100) + 1, txt = m[6] == null ? '' : m[6];
+    assert.ok(x % 100 === 0 && y % 100 === 0, 'squares sit on the grid'); assert.strictEqual(+m[2], pos, 'a square is marked with the number of its place');
+    assert.ok(txt === String(pos) || txt === '?' || txt === '', `the square of ${pos} says ${txt}`); const tap = /data-id="c(\d+)"/.exec(m[3]); if (tap) assert.strictEqual(+tap[1], pos, 'a square answers with its own number');
+    return { n: pos, txt, st: m[1] || '', tap: !!tap, row: Math.floor((pos - 1) / 10), col: (pos - 1) % 10 }; });
+  assert.strictEqual(cells.length, (String(html).match(/class="hc-cell/g) || []).length, 'every square can be read'); assert.strictEqual(new Set(cells.map(x => x.n)).size, cells.length); return cells; };
+const hcState = (html, st) => hcOf(html).filter(x => x.st === st).map(x => x.n);
+V.hcmiss = (it, st) => { const cs = hcOf(st), q = cs.filter(x => x.txt === '?'), at = n => cs.find(x => x.n === n);
+  assert.strictEqual(q.length, 1, 'one ? square'); const n = q[0].n; assert.ok(cs.filter(x => x.txt === '').length >= 1, 'some numbers are hidden');
+  const nb = [n - 10, n + 10].concat(q[0].col > 0 ? [n - 1] : [], q[0].col < 9 ? [n + 1] : []).map(at).filter(Boolean); assert.ok(nb.length >= 2 && nb.every(x => x.txt === String(x.n)), 'the ? square has its neighbours showing');
+  same(keys(it), ['new_nlr_hiding']); assert.ok(it.cards.length >= 3, 'three choices or more: never a coin flip');
+  it.cards.map(numOf).filter(v => v !== n).forEach(v => { assert.ok(v >= 1 && v <= 100, 'a near miss from 1 to 100: ' + v); });
+  assert.ok(it.cards.map(numOf).filter(v => [1, 10].includes(Math.abs(v - n))).length >= 2, 'wrong cards are one or ten away');
+  return [n, numOf]; };
+/* a question answered on the whole chart: what must be tapped, worked out from what is drawn and said */
+const CHART = {
+  hcfind: (it, cs) => { assert.strictEqual(it.prompt[0].k, 'new_nn_find'); assert.strictEqual(it.prompt[it.prompt.length - 1].k, 'new_am_mt2_hc_tap'); return numSaid(pk(it, 1, -1)); },
+  hcmore: (it, cs) => { const mk = cs.filter(x => x.st === 'mark').map(x => x.n), d = { new_am_mt2_ten_more: 10, new_am_mt2_ten_less: -10, new_am_mt2_one_more: 1, new_am_mt2_one_less: -1 }[it.prompt[1].k];
+    assert.strictEqual(mk.length, 1, 'one ringed square'); assert.strictEqual(it.prompt[0].k, 'new_am_mt2_what_is'); assert.ok(d, 'ten or one, more or less'); assert.strictEqual(numSaid(pk(it, 2, -1)), mk[0], 'the number said is the ringed one'); return mk[0] + d; },
+  hcby10: (it, cs) => { const lit = cs.filter(x => x.st === 'lit').map(x => x.n).sort((a, b) => a - b); assert.strictEqual(lit.length, 3); assert.ok(lit[1] - lit[0] === 10 && lit[2] - lit[1] === 10, 'the lit squares count by tens');
+    same(keys(it), ['new_nlr_bytens'].concat(...lit.map(NPk), ['new_spy_pat_q', 'new_am_mt2_hc_tap']), 'the lit numbers are said'); return lit[2] + 10; },
+};
+/* play a chart question: a wrong square first (it is said, and stays pink), the clue (a band of ten squares that holds the answer, and the answer not singled out),
+   the model (the answer ringed in gold), then the right square */
+const playChart = (it, sk) => { const api = fakeApi(), board = it.board(it); assert.strictEqual(it.check(), undefined, it.check()); assert.ok(!it.cards, 'no answer cards: the chart is the answer');
+  const cs = hcOf(board); assert.strictEqual(cs.length, 100, 'the whole chart, 1 to 100'); assert.ok(cs.every(x => x.tap && x.txt === String(x.n)), 'every square shows its number and can be tapped');
+  assert.ok(CHART[sk], 'the test can check ' + sk); const want = CHART[sk](it, cs); assert.ok(Number.isInteger(want) && want >= 1 && want <= 100, 'the answer is on the chart: ' + want); assert.strictEqual(it.n, want, 'the item wants what is asked');
+  assert.ok(!/hc-(show|found|band|bad)/.test(board), 'nothing gives the answer away before a hint');
+  const bad = want < 100 ? want + 1 : want - 1; it.tap('c' + bad, api); assert.strictEqual(api.log.length, 1); assert.strictEqual(api.log[0][0], 'wrong'); same(api.log[0][1].parts.map(x => x.k), ['new_nn_that_is'].concat(NPk(bad)), 'Ollie says what was tapped');
+  same(hcState(it.inner(), 'bad'), [bad]);
+  it.onHint(2); const b2 = hcOf(it.inner()), inBand = b2.filter(x => (it.st.band.col != null ? x.col === it.st.band.col : x.row === it.st.band.row)); assert.strictEqual(inBand.length, 10, 'the clue is a row or a column of ten'); assert.ok(inBand.some(x => x.n === want), 'the clue holds the answer');
+  assert.strictEqual(hcState(it.inner(), 'band').length + inBand.filter(x => ['mark', 'lit'].includes(x.st)).length, 10, 'the band is tinted'); assert.ok(!/hc-(show|found)/.test(it.inner()), 'hint 2 does not show the answer');
+  it.onHint(3); same(hcState(it.inner(), 'show'), [want], 'hint 3 rings the answer'); if (it.m.mark || sk === 'hcby10') { const a = /class="hc-arrow" data-from="(\d+)" data-to="(\d+)"/.exec(it.inner()); assert.ok(a && +a[2] === want, 'an arrow to the answer'); }
+  it.tap('c' + want, api); assert.strictEqual(api.log[1][0], 'right'); same(hcState(it.inner(), 'found'), [want]); it.tap('c' + bad, api); assert.strictEqual(api.log.length, 2, 'nothing more after the answer'); };
 module.exports = { V, HANDS };
 if (require.main === module) {
   /* every skill: 300 questions, easy and not */
@@ -282,10 +320,10 @@ if (require.main === module) {
         const board = it.board(it); imgs(board).forEach(id => picOk(id, where));
         [it.prompt, it.hint2, it.hint3, it.right().parts].forEach(p => { assert.ok(p.length, where + ': something is said'); p.forEach(x => lineOk(x, where)); });
         assert.ok(it.caption && it.hint2Caption && it.hint3Caption, where + ': captions'); same(it.hint2.slice(-it.prompt.length), it.prompt, where + ': the clue ends with the question again');
-        if (it.hx) { assert.ok(HANDS[sk.id] || it.hx === 'build3', where + ': the test can play ' + sk.id);
-          if (it.hx === 'build3') playBuild3(it); else { assert.ok(it.toks.length >= (easy ? 3 : 3) && it.toks.length <= 6); it.toks.forEach(tk => [].concat(tk.says, tk.why).forEach(x => lineOk(x, where))); it.zones.forEach(z => (z.hear || []).forEach(x => lineOk(x, where))); playPlacer(it, HANDS[sk.id](it)); }
+        if (it.hx) { assert.ok(HANDS[sk.id] || it.hx === 'build3' || it.hx === 'chart', where + ': the test can play ' + sk.id);
+          if (it.hx === 'chart') playChart(it, sk.id); else if (it.hx === 'build3') playBuild3(it); else { assert.ok(it.toks.length >= (easy ? 3 : 3) && it.toks.length <= 6); it.toks.forEach(tk => [].concat(tk.says, tk.why).forEach(x => lineOk(x, where))); it.zones.forEach(z => (z.hear || []).forEach(x => lineOk(x, where))); playPlacer(it, HANDS[sk.id](it)); }
           continue; }
-        assert.ok(it.cards.length >= 2 && it.cards.length <= 4, where + ': 2 to 4 answers'); assert.ok(it.cards.length <= (easy ? 3 : 4) || /odd/.test(sk.id), where + ': three cards when easy');
+        assert.ok(it.cards.length >= 2 && it.cards.length <= 4, where + ': 2 to 4 answers'); if (/^hc/.test(sk.id)) assert.ok(it.cards.length >= 3, where + ': a hundred chart question has three answers or more (no two-choice question to guess)'); assert.ok(it.cards.length <= (easy ? 3 : 4) || /odd/.test(sk.id), where + ': three cards when easy');
         it.cards.filter(c => !c.ok).forEach(c => it.wrong(c).parts.forEach(x => lineOk(x, where))); assert.ok(it.cards.every(c => c.ok || it.wrong(c).caption));
         const at = board.indexOf('<div class="cards">'), stage = board.slice(0, at); assert.ok(at >= 0 && it.cards.every(c => board.includes(`data-id="${c.id}"`)), where + ': every card is on the board');
         assert.ok(V[sk.id], 'the test can check skill ' + sk.id);

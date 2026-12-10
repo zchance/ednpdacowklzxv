@@ -12,7 +12,7 @@
        objects -> pictures -> numbers (things to count, then ten frames, number bonds and bar models, then the plain number or number line);
      - day 1 asks every question in its easiest form;
      - a day gets 1 to 3 stars from the answers found on the first try. A day is done at 2 stars (mastery first); with 1 star Ollie
-       asks to practise the day again. After a day the child goes back to the map: the next day waits for the next sitting.
+       asks to practise the day again. After a day: "Next lesson" (the next day, or the next week's lesson card), the whole map, or home.
      - the week is passed when all five days are done, and the next stone opens. THE WEEK'S STARS are the average of the stars of
        its five days, rounded (so 2 or 3). A grown-up can open every stone and every day (grown-up area).
    A step is [title, lesson text, lesson picture, days]: days is a list of five days, each a list of stops.
@@ -20,6 +20,22 @@
    A stop is [game, level, skills, questions, kind]: a round of the trail's own game with only those skills. The answers are
    logged under that game and show in the reports under the trail's name.
    Progress lives on the player: p.trail = { ls: { weekNo: stars of the week }, mt: {...}, days: { ls: { weekNo: [stars of each day] }, ... }, tab, open }.
+   TEST-OUT, the "I know this!" challenge: a child who already knows a week can show it instead of playing its five days.
+     - Where: the lesson card of the child's NEXT week (the first week of the trail not passed yet) shows a second button under the day
+       stones, "I know this! Take the challenge", but only while none of its days is done, at most once per week per calendar day (the try
+       is noted when it starts, so after a failed try the button is gone until tomorrow), and only while the grown-up setting "Allow
+       'I know this!' challenges on the map" is on (p.settings.testOut, on unless set to false).
+     - The challenge: 12 questions of the week's OWN skills, mixed (the skills of its day 5 "Show what you know" stops that no earlier week
+       used; if there are none, the own skills of all its days). It is played by js/kit.js in test-out mode (opts.testout): no lightbulb,
+       no hints, the same neutral word after every answer, one try per question, so only first tries count. Hands-on questions stay in:
+       a thing put in the wrong place is the one try.
+     - Pass at 10 or more right: all five days are done (3 stars each for 12 of 12, otherwise 2) and the week is passed with those stars,
+       so the next stone opens. Kept in p.trail.tested[trail][week] = { d, got, of } and in S.db.history as { by: 'testout', ... }; the
+       grown-up area lists the weeks tested out. Ollie: "You already know this! Week done!"
+     - Fail: "Good try! Let's learn it together." The week stays exactly as it was. Every try (pass or fail) is kept in its own record,
+       p.trail.tests (the newest 30), never in the answer history, so challenge answers never count for mastery.
+     - After the challenge the buttons are the day's: "Next lesson" (after a pass the next week's lesson card, after a fail day 1 of the
+       week), the map, and the app's home button.
    UPGRADE of progress saved before weeks had days (p.trail[trail][n] = stars of the step, 2 or more = passed, and no day record):
    a week with 2 or 3 stars stays passed and all its days count as done at those stars (see dayStars); a step that only had 1 star
    was never passed, so its five days are all still to do. Nothing is rewritten until a day of that week is played again. */
@@ -30,6 +46,15 @@
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const star = c => art.star(c);
   const say = (parts, o) => AU.say(parts, o);
+  /* "Child reads the questions" (p.settings.readSelf, js/audio.js): map and trail lines, lesson texts and day intros are instructions.
+     In that mode Ollie stays quiet for them and the words are on screen: the map and the trail show them in a bubble (note()),
+     the lesson card has its text. The lesson card's speaker still reads it aloud (a card read on request). Cheers still speak. */
+  const reading = () => !!(AU.readSelf && AU.readSelf());
+  function note(parts) {
+    const t = [].concat(parts).map(x => x.t).join(' '), b = document.getElementById('trcap');
+    if (b && reading()) { b.textContent = t; b.hidden = false; b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse'); }
+  }
+  const tell = parts => { note(parts); return say(parts, { instr: true }); };
   const sfx = n => AU.sfx(n, !S.current() || S.current().settings.sfx);
   const UI = () => LG.kit.api.UI;
 
@@ -80,6 +105,8 @@
     /* the five days of a week */
     day1: 'Day one.', day2: 'Day two.', day3: 'Day three.', day4: 'Day four.', day5: 'Day five.',
     daydone: 'That is all for today! Come back tomorrow for the next day.', dayagain: "Good work! Let's practise this day again.",
+    /* the "I know this!" challenge (test-out) */
+    to_intro: 'Challenge time! Show me what you know.', to_pass: 'You already know this! Week done!', to_fail: "Good try! Let's learn it together.",
   };
   const line = k => ({ k: 'new_tr_' + k, t: NEW[k] });
   const intro = (tr, n) => ({ k: `new_tr_${tr}_${n}`, t: TRAILS[tr].steps[n - 1][0] + (/[?!]$/.test(TRAILS[tr].steps[n - 1][0]) ? ' ' : '! ') + TRAILS[tr].steps[n - 1][1] });
@@ -102,6 +129,51 @@
   const defTab = p => { const t = prog(p).tab; return t && TRAILS[t] && !TRAILS[t].soon ? t : null; };
   const starsIn = (p, tr) => Object.values(prog(p)[tr]).reduce((s, x) => s + x, 0);
 
+  /* ---------- test-out: the "I know this!" challenge (see the top of this file) ---------- */
+  const TEST = { n: 12, pass: 10, keep: 30 };
+  /* the week's own skills: those of its day 5 stops that no earlier week of the trail used (else the own skills of all its days),
+     with the game and level they are played at. null when the week has none. */
+  function testSkills(tr, n) {
+    const steps = TRAILS[tr].steps, before = new Set();
+    for (let i = 0; i < n - 1; i++) daysOf(steps[i]).forEach(day => day.forEach(st => st[2].forEach(k => before.add(st[0] + '|' + k))));
+    const days = daysOf(steps[n - 1]), own = stops => stops.flatMap(st => st[2].filter(k => !before.has(st[0] + '|' + k)).map(k => [st[0], st[1], k]));
+    let list = own(days[4] || []); if (!list.length) list = own(days.flat());
+    if (!list.length) return null;
+    const [g, l] = list[0], skills = Array.from(new Set(list.filter(x => x[0] === g && x[1] === l).map(x => x[2])));
+    return { game: g, level: l, skills };
+  }
+  const testOn = p => !!p && !!p.settings && p.settings.testOut !== false;
+  const triedToday = (p, tr, n) => ((prog(p).tried || {})[tr] || {})[n] === S.today();
+  /* the button shows on the lesson card of the next week to do, while none of its days is done, once a day, with the setting on */
+  function canTestOut(p, tr, n) {
+    const T0 = TRAILS[tr]; if (!p || !T0 || T0.soon || !T0.steps[n - 1] || !testOn(p)) return false;
+    if (trailDone(p, tr) || n !== nextStep(p, tr) || prog(p)[tr][n] >= 2) return false;
+    if (daysOf(T0.steps[n - 1]).length !== 5 || dayStars(p, tr, n).some(s => s >= 2)) return false;
+    return !triedToday(p, tr, n) && !!testSkills(tr, n);
+  }
+  function startTest(tr, n) {
+    const p = S.current(); if (!canTestOut(p, tr, n)) { sfx('soft'); return false; }
+    if (LG.app.limitReached()) { run = null; LG.app.wrapUp(); return false; }
+    const P = prog(p), ts = testSkills(tr, n); P.tried = P.tried || {}; P.tried[tr] = P.tried[tr] || {}; P.tried[tr][n] = S.today(); S.save();   // once a day, even if she leaves partway
+    run = { tr, n, d: 0, i: 0, got: 0, total: 0, test: true }; $ov.innerHTML = '';
+    LG.kit.start(ts.game, ts.level, { skills: ts.skills, total: TEST.n, trail: { tr, n, d: 0, i: 0, test: true }, testout: { intro: line('to_intro') } });
+    return true;
+  }
+  /* the challenge is over: pass at 10 of 12 (the week done), else nothing changes. Returns what the celebration shows. */
+  function testDone(res) {
+    const p = S.current(), P = prog(p), tr = run.tr, n = run.n, t = res.testout || { got: 0, n: 0 }, of = t.n || TEST.n, pass = t.got >= TEST.pass, before = nextStep(p, tr);
+    P.tests = (P.tests || []).concat([{ tr, n, d: S.today(), got: t.got, of, pass, miss: (t.miss || []).slice(0, 12) }]).slice(-TEST.keep);   // every try, in its own record
+    run.finished = true;
+    if (!pass) { S.save(); return { more: false, test: true, pass: false, stars: 0, bubble: NEW.to_fail, parts: [line('to_fail')], last: false }; }
+    const s = t.got >= of ? 3 : 2, rec = P.days[tr][n] = daysOf(TRAILS[tr].steps[n - 1]).map(() => s);
+    P[tr][n] = Math.max(P[tr][n] || 0, weekStars(rec));
+    P.tested = P.tested || {}; P.tested[tr] = P.tested[tr] || {}; P.tested[tr][n] = { d: S.today(), got: t.got, of };
+    S.db.history.push({ p: p.id, d: S.today(), by: 'testout', trail: tr, week: n, got: t.got, of, note: `${TRAILS[tr].name}: week ${n} tested out ("I know this!" challenge, ${t.got} of ${of} right)` });
+    S.save();
+    const last = trailDone(p, tr) && n === TRAILS[tr].steps.length;
+    return { more: false, test: true, pass: true, stars: P[tr][n], days: rec.slice(), opened: nextStep(p, tr) > before, bubble: NEW.to_pass, parts: [line('to_pass')].concat(last ? [line(TRAILS[tr].math ? 'alldone' : 'alldone2')] : []), last };
+  }
+
   /* ---------- the map ---------- */
   let run = null;   // the day being played: { tr, n (week), d (day, 0 is day 1), i (stop), got, total }
   function renderMap(p) {
@@ -112,6 +184,7 @@
         <h1 class="tr-h1">Ollie's Adventure Map</h1>
         <div class="count big-count">${star('#ffd93d')}<b>${total}</b></div>
       </header>
+      <div class="bubble tr-cap" id="trcap" aria-live="polite" hidden></div>
       <div class="tr-world"><img class="tr-mapimg" src="img/map/map_home.webp" alt="" draggable="false">
         ${Object.values(TRAILS).map(t => { const n = t.steps.length, passed = t.steps.filter((_, i) => prog(p)[t.id][i + 1] >= 2).length;
           return `<button class="tr-place ${t.soon ? 'soon' : ''}" data-act="tr-tab" data-t="${t.id}" style="--x:${t.pos[0]}%;--y:${t.pos[1]}%;--pc:${t.col}" aria-label="${esc(t.name)}${t.soon ? ', coming soon' : `, ${passed} of ${n} weeks`}">
@@ -138,21 +211,22 @@
         <button class="tr-back" data-act="tr-tab" data-t="" aria-label="Back to the map" style="--pc:${T0.col}"><span class="tr-pin">${thumb(T0.icon)}</span><span><b>${esc(T0.name)}</b><small>${esc(T0.sub)}</small></span></button>
         <div class="count big-count">${star('#ffd93d')}<b>${total}</b></div>
       </header>
+      <div class="bubble tr-cap" id="trcap" aria-live="polite" hidden></div>
       <div class="tr-map">${stones}</div>
       <button class="btn huge tr-play" data-act="tr-step" data-n="${nx}" style="--c:#ffb800;--cd:#d98f00" aria-label="Play ${unit(T0).toLowerCase()} ${nx}"><svg viewBox="0 0 48 48" class="ui"><path d="M14 8l26 16-26 16z" fill="#fff" stroke-width="0"/></svg><span><b>${done ? 'Play again' : unit(T0) + ' ' + nx}</b><small>${esc(T0.steps[nx - 1][0])}${!done && daysOf(T0.steps[nx - 1]).length > 1 ? ' &middot; Day ' + (nextDay(p, tr, nx) + 1) : ''}</small></span></button>
     </section>`;
     const cur = document.querySelector('.tr-stone.now'); if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'center' });
   }
-  function open() { const p = S.current(); if (!p) return; LG.app.nav('trail'); const tr = defTab(p); say(tr ? [line('maptitle'), line(trailDone(p, tr) ? (TRAILS[tr].math ? 'alldone' : 'alldone2') : 'pick')] : [line('maptitle'), line('where')]); }
+  function open() { const p = S.current(); if (!p) return; LG.app.nav('trail'); const tr = defTab(p); tell(tr ? [line('maptitle'), line(trailDone(p, tr) ? (TRAILS[tr].math ? 'alldone' : 'alldone2') : 'pick')] : [line('maptitle'), line('where')]); }
 
   /* ---------- the lesson card ---------- */
   function lesson(tr, n) {
     const p = S.current(), st = TRAILS[tr].steps[n - 1]; if (!st) return;
-    if (!isOpen(p, tr, n)) { sfx('soft'); const e = document.querySelector(`.tr-stone[data-n="${n}"]`); if (e) { e.classList.remove('wiggle'); void e.offsetWidth; e.classList.add('wiggle'); } say(line('locked')); return; }
+    if (!isOpen(p, tr, n)) { sfx('soft'); const e = document.querySelector(`.tr-stone[data-n="${n}"]`); if (e) { e.classList.remove('wiggle'); void e.offsetWidth; e.classList.add('wiggle'); } tell(line('locked')); return; }
     $ov.innerHTML = lessonHTML(p, tr, n);
     /* the lesson is spoken by itself before day 1 (and when a finished week is opened again); on days 2 to 5 the card only shows it,
        the speaker button says it, and Ollie asks for the shining stone */
-    say(nextDay(p, tr, n) > 0 ? line('pick') : intro(tr, n));
+    say(nextDay(p, tr, n) > 0 ? line('pick') : intro(tr, n), { instr: true });   // reading mode: the card shows the lesson; its speaker reads it
   }
   function lessonHTML(p, tr, n) {
     const st = TRAILS[tr].steps[n - 1], [title, text, pc] = st, T0 = TRAILS[tr], days = daysOf(st), ds = dayStars(p, tr, n), nd = nextDay(p, tr, n), stops = days[0];
@@ -166,14 +240,17 @@
       <div class="tr-say"><span class="tr-o">${art.mascot('happy')}</span><div class="bubble">${esc(text)}</div><button class="btn round" data-act="tr-hear" data-t="${tr}" data-n="${n}" aria-label="Hear it again" style="--c:#4d96ff;--cd:#2f6fd6">${UI().speaker}</button></div>
       ${days.length > 1 ? dayRow : `<ol class="tr-stops">${stops.map(s => { const k = kindOf(T0, s[4]); return `<li style="--k:${k[1]}"><span class="tr-k">${k[2] ? thumb(k[2]) : KIND_ART[s[4]]()}</span><b>${k[0]}</b></li>`; }).join('<li class="tr-arr" aria-hidden="true">&#10140;</li>')}</ol>
       <button class="btn huge tr-go" data-act="tr-go" data-t="${tr}" data-n="${n}" style="--c:#3fc46a;--cd:#25963f" aria-label="Start"><svg viewBox="0 0 48 48" class="ui"><path d="M14 8l26 16-26 16z" fill="#fff" stroke-width="0"/></svg></button>`}
+      ${canTestOut(p, tr, n) ? `<button class="btn huge tr-test" data-act="tr-test" data-t="${tr}" data-n="${n}" style="--c:#b46cff;--cd:#8a46d6" aria-label="I know this! Take the challenge">${TROPHY}<span><b>I know this!</b><small>Take the challenge</small></span></button>` : ''}
       <button class="btn round close" data-act="close-modal" aria-label="Close">${UI().x}</button></div></div>`;
   }
+  /* the trophy on the "I know this!" button */
+  const TROPHY = `<svg viewBox="0 0 48 48" class="ui" aria-hidden="true"><path d="M14 6h20v10a10 10 0 01-20 0z" fill="#ffd93d" stroke-width="2.5"/><path d="M14 9H7v3a7 7 0 007 7M34 9h7v3a7 7 0 01-7 7" fill="none" stroke-width="3.5"/><path d="M24 26v8" fill="none" stroke-width="4"/><path d="M15 42h18l-2-8H17z" fill="#ffd93d" stroke-width="2.5"/></svg>`;
   function startDay(tr, n, d) {
     const p = S.current(), days = daysOf(TRAILS[tr].steps[n - 1]); if (!p || !days[d]) return;
-    if (!dayOpen(p, tr, n, d)) { sfx('soft'); const e = document.querySelector(`.tr-day[data-d="${d}"]`); if (e) { e.classList.remove('wiggle'); void e.offsetWidth; e.classList.add('wiggle'); } say(line('locked')); return; }
+    if (!dayOpen(p, tr, n, d)) { sfx('soft'); const e = document.querySelector(`.tr-day[data-d="${d}"]`); if (e) { e.classList.remove('wiggle'); void e.offsetWidth; e.classList.add('wiggle'); } tell(line('locked')); return; }
     /* Ollie says the day first and the first question starts when he has finished: started at once, the question cut "Day one" off. */
     const r = run = { tr, n, d, i: 0, got: 0, total: 0 }, go = () => { if (run !== r || r.on) return; r.on = true; $ov.innerHTML = ''; startStop(); };
-    const said = say(days.length === 5 ? [line('day' + (d + 1)), line('go')] : line('go')); if (said && said.then) said.then(go, go); else go();
+    const said = say(days.length === 5 ? [line('day' + (d + 1)), line('go')] : line('go'), { instr: true });   /* reading mode: the day stone shows it */ if (said && said.then) said.then(go, go); else go();
   }
   function startStop() {
     const days = daysOf(TRAILS[run.tr].steps[run.n - 1]), st = days[run.d || 0][run.i];
@@ -182,6 +259,7 @@
   }
   /* a practice round ended (called from the celebration screen). Returns what the celebration should offer next. */
   function roundDone(res) {
+    if (run && run.test) return res.trail && res.trail.test && res.trail.tr === run.tr && res.trail.n === run.n && !run.finished ? testDone(res) : null;
     if (!run || !res.trail || res.trail.tr !== run.tr || res.trail.n !== run.n || res.trail.i !== run.i || (res.trail.d || 0) !== (run.d || 0)) return null;
     run.got += res.stars; run.total += res.total || 0;
     const di = run.d || 0, days = daysOf(TRAILS[run.tr].steps[run.n - 1]), stops = days[di];
@@ -199,15 +277,21 @@
       : days.length === 1 ? { more: false, stars: s, opened, parts: [line('again')] }
       : { more: false, stars: s, opened, bubble: s >= 2 ? `Day ${di + 1} done!` : 'Good practice!', parts: [line(s >= 2 ? 'daydone' : 'dayagain')] };
     if (days.length > 1) out.days = rec.slice();
+    out.last = !!(all && last);
     run.finished = true; return out;
   }
   /* the buttons on the celebration screen after a trail round */
   function celebrateBtns(info) {
     const go = `<svg viewBox="0 0 48 48" class="ui"><path d="M14 8l26 16-26 16z" fill="#fff" stroke-width="0"/></svg>`;
     if (info.more) return `<button class="btn huge play-next" data-act="tr-next" aria-label="Next part" style="--c:#ffb800;--cd:#d98f00">${go}</button>`;
-    /* after a day: its stars, the five days of the week (the done ones marked), and the way back to the map. The next day is for the next sitting. */
+    /* after a day: its stars, the five days of the week (the done ones marked), then the next lesson (the next day to do, or the next
+       week's lesson card once the week is done) and the whole map. The app adds the home button after these. */
+    const map = `<svg viewBox="0 0 48 48" class="ui"><path d="M5 11l12-5 14 5 12-5v31l-12 5-14-5-12 5z" fill="#fff" stroke-width="0"/><path d="M17 6v31M31 11v31" fill="none" stroke-width="3.5"/></svg>`;
+    if (info.test && !info.pass) return `<button class="btn huge play-next" data-act="tr-goon" aria-label="Next lesson" style="--c:#ffb800;--cd:#d98f00">${go}</button>
+      <button class="btn huge" data-act="tr-map" aria-label="The map" style="--c:#51cf66;--cd:#2f9e44">${map}</button>`;   // a failed challenge: no stars, nothing marked; "Next lesson" starts day 1
     return `<div class="tr-result">${[1, 2, 3].map(k => `<i class="${k <= info.stars ? 'on' : ''}">${star(k <= info.stars ? '#ffd93d' : '#ffffff')}</i>`).join('')}</div>${info.days ? `<div class="tr-pips big" aria-label="${info.days.filter(x => x >= 2).length} of ${info.days.length} days done">${info.days.map(x => `<i class="${x >= 2 ? 'on' : ''}"></i>`).join('')}</div>` : ''}
-      <button class="btn huge play-next" data-act="tr-map" aria-label="Back to the trail" style="--c:#ffb800;--cd:#d98f00"><svg viewBox="0 0 48 48" class="ui"><path d="M13 5v39" fill="none" stroke-width="5"/><path d="M15 7h24l-6 8.5 6 8.5H15z" fill="#fff" stroke-width="0"/></svg></button>`;
+      ${info.last ? '' : `<button class="btn huge play-next" data-act="tr-goon" aria-label="Next lesson" style="--c:#ffb800;--cd:#d98f00">${go}</button>`}
+      <button class="btn huge" data-act="tr-map" aria-label="The map" style="--c:#51cf66;--cd:#2f9e44">${map}</button>`;
   }
 
   /* ---------- grown-up area ---------- */
@@ -229,8 +313,16 @@
       return `<tr><td>${esc(t.name)} (${esc(t.sub)})</td><td>${passed} of ${t.steps.length}</td><td>${stars}</td><td>${nx}. ${esc(t.steps[nx - 1][0])}${k > 1 && nd >= 0 ? ` (day ${nd + 1} of ${k})` : ''}</td><td><button class="mini danger" data-act="tr-reset" data-t="${t.id}">Start over</button></td></tr>`; };
     return `<div class="card-a"><h3>Ollie's Adventure Map</h3><div class="table-wrap"><table><thead><tr><th>Trail</th><th>Weeks passed</th><th>Stars</th><th>Next week</th><th></th></tr></thead><tbody>${Object.values(TRAILS).filter(t => !t.soon).map(row).join('')}</tbody></table></div>
       ${guideBlock(p)}
+      ${testedBlock(p)}
       <label class="row"><input type="checkbox" data-trail-open ${prog(p).open ? 'checked' : ''}> Open every stone and every day (skip ahead or go back freely)</label>
+      <label class="row"><input type="checkbox" data-trail-testout ${testOn(p) ? 'checked' : ''}> Allow 'I know this!' challenges on the map</label>
+      <p class="note">On the lesson card of the next week to do (before any of its days is done), "I know this!" offers a 12-question challenge on that week's own skills, with no hints. 10 or more right marks the week done and opens the next stone; otherwise nothing changes and the week is played day by day. It is offered at most once a day per week. Challenge answers do not count toward mastery.</p>
       <p class="note">Each stone is one week of learning, made of five days: Learn it, Practise, A new way, Mix it up (with earlier weeks) and Show what you know. One day is one sitting of 10 to 14 questions in two or three short rounds; Ollie explains the week's idea with a picture before day 1. In the math trails the rounds go from things to count, to pictures (ten frames, number bonds, bar models), to plain numbers. A day is done with 2 or 3 stars (stars come from answers found on the first try); with 1 star Ollie asks to practise the day again. The week is passed when all five days are done, and the next stone opens then; the week's stars are the average of its days. The answers show in the report under the trail's own name (Little Steps, Math Trail, Words &amp; Letters, Discover the World, Feelings &amp; Friends, Art &amp; Music, Healthy &amp; Safe).</p></div>`;
+  }
+  /* the weeks tested out with the "I know this!" challenge, per trail, with the date and the score */
+  function testedBlock(p) {
+    const T = prog(p).tested || {}, rows = Object.values(TRAILS).filter(t => !t.soon && T[t.id] && Object.keys(T[t.id]).length).map(t => `<li><b>${esc(t.name)}:</b> ${Object.keys(T[t.id]).map(Number).sort((a, b) => a - b).map(n => { const x = T[t.id][n]; return `week ${n} (${esc(x.d)}, ${x.got} of ${x.of})`; }).join(', ')}</li>`).join('');
+    return `<div class="tr-tested"><h4>Weeks tested out</h4>${rows ? `<ul>${rows}</ul>` : '<p class="note">None yet.</p>'}</div>`;
   }
   const parentP = () => { const c = document.querySelector('.chip.on[data-act=ppick]'); return S.profile(c ? c.dataset.id : S.db.current); };
 
@@ -239,21 +331,31 @@
     const t = e.target.closest('[data-act]'); if (!t || !t.dataset.act.startsWith('tr-')) return;
     const p = S.current();
     switch (t.dataset.act) {
-      case 'tr-open': open(); break;
-      case 'tr-tab': if (p) { const id = t.dataset.t; if (id && TRAILS[id].soon) { sfx('soft'); say(line('soon')); break; }
-        prog(p).tab = id || null; S.save(); render(); sfx('pop'); if (!id) say(line('where')); else say(line(trailDone(p, id) ? (TRAILS[id].math ? 'alldone' : 'alldone2') : 'pick')); } break;
+      case 'tr-open': if (p) { prog(p).tab = null; S.save(); } open(); break;   // the hub's map tile always opens the whole map, never the last trail
+      case 'tr-tab': if (p) { const id = t.dataset.t; if (id && TRAILS[id].soon) { sfx('soft'); tell(line('soon')); break; }
+        prog(p).tab = id || null; S.save(); render(); sfx('pop'); if (!id) tell(line('where')); else tell(line(trailDone(p, id) ? (TRAILS[id].math ? 'alldone' : 'alldone2') : 'pick')); } break;
       case 'tr-step': if (p && defTab(p)) lesson(defTab(p), +t.dataset.n); break;
       case 'tr-hear': say(intro(t.dataset.t, +t.dataset.n)); break;
+      case 'tr-test': startTest(t.dataset.t, +t.dataset.n); break;   // the "I know this!" challenge
       case 'tr-go': startDay(t.dataset.t, +t.dataset.n, 0); break;
       case 'tr-day': startDay(t.dataset.t, +t.dataset.n, +t.dataset.d); break;
       case 'tr-next': if (run && !run.finished) { run.i++; startStop(); } else open(); break;
-      case 'tr-map': run = null; LG.app.nav('trail'); break;
+      case 'tr-map': run = null; if (p) { prog(p).tab = null; S.save(); } open(); break;   // the whole map
+      /* "Next lesson" after a day: the next day of the week still to do (the same day again if it needs practice), else the next week's
+         lesson card, else the trail's path. */
+      case 'tr-goon': { const r = run; run = null; if (!r || !p) { open(); break; }
+        const nd = nextDay(p, r.tr, r.n), steps = TRAILS[r.tr].steps;
+        if (nd >= 0) { startDay(r.tr, r.n, nd); break; }
+        prog(p).tab = r.tr; S.save(); LG.app.nav('trail');
+        if (r.n < steps.length && isOpen(p, r.tr, r.n + 1)) lesson(r.tr, r.n + 1);
+        break; }
       case 'tr-reset': { const pp = parentP(); if (!pp) break; const tid = t.dataset.t;
         LG.app.confirmBox(`Start ${TRAILS[tid].name} over for ${S.shortName(pp)}? Its stars are cleared; the answers already in the report stay.`, () => { prog(pp)[tid] = {}; prog(pp).days[tid] = {}; S.db.history.push({ p: pp.id, d: S.today(), note: `${TRAILS[tid].name}: started over (adult)` }); S.save(); LG.app.nav('parent', false); }, { title: 'Start the trail over?', yes: 'Start over', danger: true }); break; }
     }
   }
   $app.addEventListener('click', onClick); $ov.addEventListener('click', onClick);
+  $app.addEventListener('change', e => { const t = e.target; if (!t || !t.dataset || !('trailTestout' in t.dataset)) return; const pp = parentP(); if (!pp) return; pp.settings.testOut = !!t.checked; S.db.history.push({ p: pp.id, d: S.today(), note: `Ollie's Adventure Map: 'I know this!' challenges ${t.checked ? 'allowed' : 'turned off'} (adult)` }); S.save(); });
   $app.addEventListener('change', e => { const t = e.target; if (!t || !t.dataset || !('trailOpen' in t.dataset)) return; const pp = parentP(); if (!pp) return; prog(pp).open = !!t.checked; S.db.history.push({ p: pp.id, d: S.today(), note: `Ollie's Adventure Map: every stone ${t.checked ? 'opened' : 'back to week by week'} (adult)` }); S.save(); });
 
-  LG.trail = { TRAILS, V, NEW, DAYS, alone, daysOf, dayStars, nextDay, dayOpen, weekStars, render, open, lesson, lessonHTML, startDay, roundDone, celebrateBtns, parentCard, guideOf, prog, nextStep, isOpen, starsFor, trailDone, get run() { return run; }, _setRun: r => { run = r; } };
+  LG.trail = { TRAILS, V, NEW, DAYS, alone, daysOf, dayStars, nextDay, dayOpen, weekStars, render, open, lesson, lessonHTML, startDay, roundDone, celebrateBtns, parentCard, TEST, testSkills, canTestOut, startTest, testedBlock, guideOf, prog, nextStep, isOpen, starsFor, trailDone, get run() { return run; }, _setRun: r => { run = r; }, _click: onClick };
 })(window.LG = window.LG || {});

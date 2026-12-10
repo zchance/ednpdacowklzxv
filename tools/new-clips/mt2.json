@@ -66,5 +66,12 @@
   "new_am_mt2_flat_only": "only flat faces",
   "new_am_mt2_curved": "a curved face",
   "new_am_mt2_key_is": "Each picture stands for",
-  "new_am_mt2_jug_order": "Put the jugs in order, from least to most water."
+  "new_am_mt2_jug_order": "Put the jugs in order, from least to most water.",
+  "new_am_mt2_hc_tap": "Tap it on the chart.",
+  "new_am_mt2_one_more": "one more than",
+  "new_am_mt2_one_less": "one less than",
+  "new_am_mt2_hc_row_clue": "Find the right row first. Then look along the row.",
+  "new_am_mt2_hc_down": "Ten more is one row down. Ten less is one row up.",
+  "new_am_mt2_hc_side": "One more is the next square. One less is the one before.",
+  "new_am_mt2_hc_miss_clue": "Look at the numbers next to it, above it and below it."
 }

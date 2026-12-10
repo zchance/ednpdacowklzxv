@@ -173,7 +173,8 @@
 
   function boardItem(R, b, c, idx) {
     const K = KIND[b.sk], clip = K.clip(b.x), match = b.sk === 'match', isMk = b.i === R.mk && !b.n;
-    const ask = match ? [MATCH] : [HOP[b.pre], clip];
+    const heard = Object.assign({}, clip, { hear: true });   // the word to find is heard even in reading mode (js/audio.js): it is the question itself
+    const ask = match ? [MATCH] : [HOP[b.pre], heard];
     const snd = !match && b.pre === 'w' ? sound(b.x) : null;
     const drop = [];
     if (c.easy) {   // FB-010 / LVL-009: fewer choices, and the look-alikes of the answer go first
@@ -182,11 +183,13 @@
       for (const o of nr.concat(c.shuffle(wrong.filter(x => !nr.includes(x))))) { if (drop.length >= (R.board.length > 6 ? 3 : 2)) break; if (!o.n) { if (fresh <= 3) continue; fresh--; } drop.push(o.id); }
     }
     const cards = R.board.map(o => ({ id: o.id, label: o.x, ok: o === b, color: o.color, kind: o.pre, hop: o.n > 0, mk: o.i === R.mk && !o.n, gone: drop.includes(o.id) }));
+    const cap = match ? 'Hop on the word that looks the same!' : b.pre === 's' ? 'Hop on the sentence you hear!' : b.pre === 'p' ? 'Hop on the words you hear!' : 'Hop on the word you hear!';
     return {
       key: keyOf(b), skill: b.sk, answer: b.id, cards, mode: 'board', marker: isMk, again: b.n > 0, toss: idx === 0, n: R.board.length,
       cls: 'sw swb n' + R.board.length + (R.long ? ' sw-long' : '') + (match ? ' sw-matchq' : ''),
-      caption: match ? 'Hop on the word that looks the same!' : b.pre === 's' ? 'Hop on the sentence you hear!' : b.pre === 'p' ? 'Hop on the words you hear!' : 'Hop on the word you hear!',
-      prompt: (idx === 0 ? [TOSS] : []).concat(ask), promptShort: match ? ask : [clip], hint1: ask,
+      caption: cap,
+      readCap: idx === 0 ? TOSS.t + ' ' + cap : null,   // reading mode (js/kit.js): the first question shows "Toss the marker!", which Ollie no longer says
+      prompt: (idx === 0 ? [TOSS] : []).concat(ask), promptShort: match ? ask : [heard], hint1: ask,
       target: match ? `<span class="sw-look">${esc(b.x)}</span>` : ear,
       right: () => ({
         caption: (b.sk === 'words10' ? `Yes! "${b.x}". Say it with me!` : `Yes! That says "${b.x}".`) + (isMk ? ' Pick up your marker on the way back!' : ''),
@@ -239,7 +242,7 @@
     return {
       key: `x:${st}:${e}`, skill: 'expression', answer: 'x' + e, cards, mode: 'expr', cls: 'sw swx n3',
       caption: 'Listen to how it is said. Hop on the one that matches!',
-      prompt: [{ k: 'sw_expr', t: 'Listen to how I say it. Hop on the one that matches.' }, clip(e)], promptShort: [clip(e)],
+      prompt: [{ k: 'sw_expr', t: 'Listen to how I say it. Hop on the one that matches.' }, Object.assign(clip(e), { hear: true })], promptShort: [Object.assign(clip(e), { hear: true })],
       target: ear,
       right: () => ({ caption: `Yes! ${ENDS[e][2]}`, parts: [YES, tells(e), clip(e)] }),
       wrong: card => { const x = card.id.slice(1); return { caption: `${ENDS[x][2]} Listen again.`, parts: [tells(x), TRY, clip(e)] }; },

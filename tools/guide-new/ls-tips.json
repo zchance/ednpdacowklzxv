@@ -1,0 +1,16 @@
+{
+  "aml:build5": "Draw five boxes in a row and ask your child to show a number by putting that many buttons in the boxes, one in each box.",
+  "aml:build10": "Use an egg carton cut down to ten cups: say a number and let your child put that many beans in, filling the top row first.",
+  "aml:build20": "Put two egg cartons of ten side by side: fill the first one, then keep going in the second to show numbers from eleven to twenty.",
+  "aml:buildon": "Put five spoons on the table and say \"I need eight\": your child adds spoons while counting on, \"six, seven, eight\".",
+  "aml:buildpart5": "Put two blocks in a five-cup row and ask how many more fill it up; let your child add them and say \"two and three make five\".",
+  "aml:buildpart10": "Put some beans in a ten-cup egg carton and let your child fill the empty cups, then say the two parts that make ten.",
+  "aml:ordnum5": "Write 1 to 5 on sticky notes, mix them up and let your child put them in a line from the smallest number to the biggest.",
+  "aml:ordnum10": "Pick three or four number cards from 0 to 10 and lay them out smallest first; then hop along them and say each number.",
+  "aml:ordnum20": "Choose a few page numbers or house numbers up to twenty and ask your child to put them in order, smallest first.",
+  "aml:ordsize": "Line up three or four cups, shoes or spoons of different sizes from the smallest to the biggest, then mix them and try again.",
+  "aml:patgrow": "Build block towers of one, two, three and four blocks, mix them up and let your child stand them in order: one more each time.",
+  "aml:sortcolor": "Sort a handful of toys or socks into two piles by color, then say what is in each pile: \"these are all red\".",
+  "aml:sortshape": "Sort crackers, coasters or paper shapes into circles and triangles, whatever their color or size.",
+  "aml:sortsize": "Sort spoons, shoes or balls into a big pile and a small pile, and talk about which pile each one goes in."
+}

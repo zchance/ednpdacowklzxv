@@ -23,5 +23,5 @@ module.exports = function boot(opts = {}) {
   const scripts = [...html.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]);
   for (const f of scripts) { if (f === 'js/audio.js') { run(f); const LG = sb.window.LG; LG.audio.say = () => Promise.resolve(true); LG.audio.sfx = () => {}; LG.audio.stop = () => {}; } else run(f); }
   const LG = sb.window.LG;
-  return { LG, S: LG.store, kit: LG.kit, store, scripts, setNow: t => { now = t; }, day: n => { now = Date.parse('2026-12-01T10:00:00') + n * 864e5; }, flush: async () => { for (let i = 0; i < 50 && timers.length; i++) { const f = timers.shift(); try { f(); } catch (e) {} await Promise.resolve(); } } };
+  return { LG, S: LG.store, kit: LG.kit, store, scripts, doc, setNow: t => { now = t; }, day: n => { now = Date.parse('2026-12-01T10:00:00') + n * 864e5; }, flush: async () => { for (let i = 0; i < 50 && timers.length; i++) { const f = timers.shift(); try { f(); } catch (e) {} await Promise.resolve(); } } };
 };

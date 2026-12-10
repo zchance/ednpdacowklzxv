@@ -1,0 +1,362 @@
+{
+  "1": {
+    "idea": "Ten tens make one hundred, and ten hundreds make one thousand. Counting by hundreds is like counting by ones with bigger steps.",
+    "do": [
+      "Bundle dry pasta or craft sticks in tens with rubber bands, then put ten bundles together to make one hundred.",
+      "Count out loud by hundreds to one thousand, then find numbers like 67 or 90 on a hundred chart: ten rows of ten make one hundred.",
+      "Count by tens from 270 to 320 and stop at 300 to talk about the new hundred."
+    ],
+    "say": "\"one hundred, two hundred, three hundred\" \"What comes after 290?\"",
+    "watch": "Got it when your child says 300 after 290, not 2100, and counts hundreds without stopping to count every ten."
+  },
+  "2": {
+    "idea": "Every three-digit number is made of hundreds, tens and ones. 243 is two hundreds, four tens and three ones.",
+    "do": [
+      "Draw big squares for hundreds, long sticks for tens and dots for ones, and read the number together.",
+      "Build a number with money: dollar bills for hundreds, dimes for tens and pennies for ones.",
+      "Write three digits on cards, mix them up and read each new number, naming the hundreds, tens and ones."
+    ],
+    "say": "\"two hundreds, four tens and three ones make two hundred forty-three\"",
+    "watch": "Got it when your child can build a number with the right count in each place and does not mix up the tens and the ones."
+  },
+  "3": {
+    "idea": "A digit is worth a different amount in each place. In 345, the 4 is worth forty and the 3 is worth three hundred.",
+    "do": [
+      "Read house numbers or page numbers on a walk and ask what one digit is worth.",
+      "Write 300 + 40 + 5 and ask what number it makes, then try 500 + 7.",
+      "Say a three-digit number and let your child write it, then check each place together."
+    ],
+    "say": "\"The 4 is in the tens place, so it is worth forty.\"",
+    "watch": "Got it when your child writes 305 for three hundred five (not 35 or 3005) and knows a zero holds an empty place."
+  },
+  "4": {
+    "idea": "To compare big numbers, look at the hundreds first. If the hundreds are the same, look at the tens, then the ones.",
+    "do": [
+      "Compare two prices or two page numbers and say which is greater, starting with the hundreds.",
+      "Draw two numbers in squares, sticks and dots side by side and compare the squares first.",
+      "Play a card game: each player makes a three-digit number from cards, and the greater number wins."
+    ],
+    "say": "\"Look at the hundreds first.\" \"452 is greater than 425.\"",
+    "watch": "Got it when your child checks the hundreds before the ones and is not fooled by a big ones digit."
+  },
+  "5": {
+    "idea": "Putting numbers in order means finding the smallest first, then the next one, all the way to the greatest.",
+    "do": [
+      "Write four numbers on sticky notes and line them up from smallest to greatest.",
+      "Turn the line around to go from greatest to smallest and read it out loud.",
+      "Find the greatest and the smallest of three page numbers in a book."
+    ],
+    "say": "\"smallest to greatest\" \"Which one is the greatest?\"",
+    "watch": "Got it when your child can order numbers with the same hundreds by looking at the tens."
+  },
+  "6": {
+    "idea": "Ten more changes only the tens digit, and one hundred more changes only the hundreds digit. Patterns go up by the same amount each time.",
+    "do": [
+      "On a hundred chart, move a coin one row down for ten more and one square along for one more, then try ten more and one hundred more with big numbers.",
+      "Count by fives, tens or hundreds from a number that is not zero, like 35 or 120.",
+      "Write a number pattern with one number missing and let your child find it."
+    ],
+    "say": "\"Only one digit changes.\" \"How much does it go up each time?\"",
+    "watch": "Got it when your child finds ten more than 346 without counting all the way up."
+  },
+  "7": {
+    "idea": "Even numbers can be split into pairs with none left over. Odd numbers always have one left over.",
+    "do": [
+      "Put socks, spoons or shoes in pairs and check whether one is left over.",
+      "Read house numbers on a walk and sort them into even and odd by the last digit.",
+      "Count by twos together and notice that every number you say is even."
+    ],
+    "say": "\"Make pairs. Is one left over?\" \"It ends in 6, so it is even.\"",
+    "watch": "Got it when your child knows that any number ending in 0, 2, 4, 6 or 8 is even, even a big one like 358."
+  },
+  "8": {
+    "idea": "A number line can count by tens or hundreds. Count the jumps between the marks to find a number.",
+    "do": [
+      "Draw a number line from 300 to 400 with a mark every ten and point to a mark to name.",
+      "Draw jumps of ten or one hundred to add, saying each number you land on.",
+      "Cover a number on a number line or a few on a hundred chart, and let your child say what hides under each one."
+    ],
+    "say": "\"Count the jumps.\" \"Each jump is ten.\"",
+    "watch": "Got it when your child checks how much each jump is worth before counting."
+  },
+  "9": {
+    "idea": "A review week for numbers to one thousand: place value, comparing, even and odd, and number lines.",
+    "do": [
+      "Show one number three ways, as digits, as squares and sticks, and in a place-value chart.",
+      "Sort a handful of three-digit numbers into less than 500 and more than 500.",
+      "Ask what comes before and after a hundred, like 399 and 401."
+    ],
+    "say": "\"What comes after 399?\" \"Is it less than 500 or more?\"",
+    "watch": "Got it when your child moves between digits, blocks and words for the same number without help."
+  },
+  "10": {
+    "idea": "To add big numbers, add the ones, then the tens, then the hundreds. Line the digits up in columns.",
+    "do": [
+      "Write a sum in columns on paper and add the ones first, then the tens, then the hundreds.",
+      "Add ten or one hundred to a number in your head and say which digit changes.",
+      "Add two small piles of things in rows of ten, tens first, then ones."
+    ],
+    "say": "\"Ones first, then tens, then hundreds.\"",
+    "watch": "Got it when your child keeps the digits in the right columns, even when one number has only two digits."
+  },
+  "11": {
+    "idea": "When the ones add up to ten or more, ten ones make a new ten. The new ten moves to the tens place.",
+    "do": [
+      "Swap ten pennies for one dime to see that ten ones make one ten.",
+      "Add 247 + 135 on paper and write the new ten above the tens column.",
+      "Show a sum where the new ten was forgotten and let your child find the mistake."
+    ],
+    "say": "\"Ten ones make one ten.\" \"Did you carry the ten?\"",
+    "watch": "Got it when your child remembers the new ten every time, not only when reminded."
+  },
+  "12": {
+    "idea": "To take away big numbers, take away the ones, then the tens, then the hundreds.",
+    "do": [
+      "Draw a number in squares, sticks and dots and cross some out to take them away.",
+      "Write a take-away in columns and work from the ones place to the hundreds place.",
+      "Take away ten or one hundred in your head and say which digit changes."
+    ],
+    "say": "\"Ones first, then tens, then hundreds.\"",
+    "watch": "Got it when your child always takes the bottom number away from the top one."
+  },
+  "13": {
+    "idea": "When there are not enough ones to take away, break a ten into ten ones. Then take away.",
+    "do": [
+      "Trade a dime for ten pennies to show breaking a ten into ten ones.",
+      "Work out 352 − 127 on paper, breaking a ten before taking away the ones.",
+      "Show a take-away where the smaller digit was taken from the bigger one and ask what went wrong."
+    ],
+    "say": "\"Not enough ones? Break a ten.\"",
+    "watch": "Got it when your child does not just take the smaller digit from the bigger one in each column."
+  },
+  "14": {
+    "idea": "A bar model shows two parts and a whole. Add the parts to find the whole, or take a part away to find the other part.",
+    "do": [
+      "Draw a long bar in two parts and write a number on each part, then find the whole.",
+      "Draw a whole bar with one part missing and work out the missing part together.",
+      "Turn a story like \"300 red beads and 150 blue beads\" into a bar model."
+    ],
+    "say": "\"The parts are 300 and 150. How many in all?\"",
+    "watch": "Got it when your child knows whether to add or take away by looking at what is missing in the bar."
+  },
+  "15": {
+    "idea": "Two bars side by side show how many more or how many fewer. The part that sticks out is the difference.",
+    "do": [
+      "Draw two bars, one longer, and find how much longer it is.",
+      "Compare two amounts, like two jars of beans, and ask how many fewer the smaller one has.",
+      "Draw a short bar and the extra part to find the longer bar."
+    ],
+    "say": "\"How many more?\" \"Look at the part that sticks out.\"",
+    "watch": "Got it when your child takes away to find how many more, instead of adding the two bars."
+  },
+  "16": {
+    "idea": "One dollar is one hundred cents. Count the dollars first, then the cents, and write it like $3.45.",
+    "do": [
+      "Count play bills and coins together, the biggest first.",
+      "Write an amount in cents, like 345¢, and then as dollars and cents, $3.45.",
+      "Count some money out loud and make one mistake on purpose for your child to catch."
+    ],
+    "say": "\"three dollars and forty-five cents\" \"Count the dollars first.\"",
+    "watch": "Got it when your child writes the cents with two digits after the dot, like $4.05."
+  },
+  "17": {
+    "idea": "To compare money, look at the dollars first. If the dollars are the same, the cents decide.",
+    "do": [
+      "Compare two prices at the store and say which one costs more.",
+      "Line up three price tags from the cheapest to the most expensive.",
+      "Add the prices of two things on a shopping list together."
+    ],
+    "say": "\"Which one costs the most?\" \"$4.90 is more than $4.09.\"",
+    "watch": "Got it when your child knows that $4.90 is more than $4.09 because of the tens of cents."
+  },
+  "18": {
+    "idea": "A review week for adding, taking away, bar models and money.",
+    "do": [
+      "Pretend to pay with a ten-dollar bill and count up to find the change.",
+      "Write three sums that make the same number and one that does not, and find the odd one out.",
+      "Ask how many tens must be added to get from 340 to 380."
+    ],
+    "say": "\"I paid ten dollars. What is my change?\"",
+    "watch": "Got it when your child can choose adding or taking away for a short money story."
+  },
+  "19": {
+    "idea": "Equal groups have the same number in each group. Three groups of four is twelve.",
+    "do": [
+      "Put the same number of grapes on a few plates and count them all.",
+      "Make some groups that are equal and some that are not, and talk about which are equal.",
+      "Look at groups and ask how many groups there are and how many are in each."
+    ],
+    "say": "\"three groups of four\" \"How many in each group?\"",
+    "watch": "Got it when your child counts the things in all the groups, not just the number of groups."
+  },
+  "20": {
+    "idea": "An array is rows of the same size. Three rows of five is fifteen, and it can be written 3 × 5.",
+    "do": [
+      "Find arrays at home, like egg cartons, muffin pans or window panes, and count the rows.",
+      "Lay out buttons in rows and say how many rows of how many.",
+      "Match an array to a times sentence such as 3 × 4."
+    ],
+    "say": "\"three rows of five\" \"three times five\"",
+    "watch": "Got it when your child counts by the row instead of counting every dot one by one."
+  },
+  "21": {
+    "idea": "The 2, 5 and 10 times tables are counting by twos, fives and tens.",
+    "do": [
+      "Count shoes by twos, fingers by fives and toes by tens.",
+      "Hop along a number line by fives and count the hops.",
+      "Say a times fact like 4 × 5 and count by fives on fingers to check it."
+    ],
+    "say": "\"5, 10, 15, 20\" \"Four times five is twenty.\"",
+    "watch": "Got it when your child can answer a fact like 6 × 10 without counting from one."
+  },
+  "22": {
+    "idea": "The 3 and 4 times tables come from groups of three and four. 4 × 3 and 3 × 4 are both twelve.",
+    "do": [
+      "Make groups of three or four with small snacks and count them all.",
+      "Lay out an array of three in a row and turn it around to see four in a row.",
+      "Ask how many groups of four make twelve and check with small things."
+    ],
+    "say": "\"four threes are twelve\" \"three fours are twelve too\"",
+    "watch": "Got it when your child does not add the two numbers (3 + 4) instead of multiplying."
+  },
+  "23": {
+    "idea": "Sharing means giving the same number to each one. Twelve shared by three is four each: 12 ÷ 3 = 4.",
+    "do": [
+      "Share a snack fairly among a few plates, one at a time, and count each plate.",
+      "Turn a sharing story into a fact such as 12 ÷ 3 = 4.",
+      "Share some things unfairly on purpose and let your child fix it."
+    ],
+    "say": "\"Share 12 snacks. 3 friends. How many does each one get?\"",
+    "watch": "Got it when your child shares one at a time and checks that every plate has the same."
+  },
+  "24": {
+    "idea": "Dividing can also mean making groups of a size. Twelve in groups of four makes three groups.",
+    "do": [
+      "Put things in groups of the same size and count how many groups there are.",
+      "Jump back along a number line by the same amount to zero and count the jumps.",
+      "Write a times fact and its divide facts together, like 3 × 4 = 12 and 12 ÷ 4 = 3."
+    ],
+    "say": "\"How many groups of four?\" \"Jump back by four to zero.\"",
+    "watch": "Got it when your child counts the groups, not the things in each group."
+  },
+  "25": {
+    "idea": "Equal parts of a whole have names: two halves, three thirds, four quarters. The parts must be the same size.",
+    "do": [
+      "Fold paper strips into halves, thirds and quarters and color one part.",
+      "Cut a sandwich into equal and not equal parts and talk about which ones are fair.",
+      "Ask how many quarters of an orange make the whole orange."
+    ],
+    "say": "\"one third\" \"Are the parts the same size?\"",
+    "watch": "Got it when your child says the parts are not thirds if they are not equal, even when there are three."
+  },
+  "26": {
+    "idea": "More equal parts means smaller parts. One quarter is less than one half. Parts of the same size can be added: one quarter and two quarters make three quarters.",
+    "do": [
+      "Fold two strips of the same size into halves and quarters and compare one part of each.",
+      "Line up one half, one third and one quarter of the same strip from smallest to biggest.",
+      "Add one quarter and two quarters of a pizza and count the quarters."
+    ],
+    "say": "\"More parts, smaller parts.\" \"one quarter and two quarters make three quarters\"",
+    "watch": "Got it when your child knows one quarter is smaller than one half even though four is bigger than two."
+  },
+  "27": {
+    "idea": "A review week for times tables, sharing and fractions.",
+    "do": [
+      "Tell a story about bags with the same number of things in each and find the total.",
+      "Tell a story about sharing snacks fairly among friends and find each share.",
+      "Show one fraction as a number and as a folded strip and check that they match."
+    ],
+    "say": "\"4 bags, 5 in each bag. How many in all?\"",
+    "watch": "Got it when your child picks times or divide for a story without being told."
+  },
+  "28": {
+    "idea": "Long things are measured in meters. A meter is about one big step. Short things are measured in centimeters.",
+    "do": [
+      "Measure a rope, a table or a hallway with a meter stick or a tape.",
+      "Decide together whether a pencil, a door or a bed should be measured in centimeters or meters.",
+      "Lay two ropes side by side and decide which is longer."
+    ],
+    "say": "\"Centimeters or meters?\" \"It starts at zero. Look where it ends.\"",
+    "watch": "Got it when your child picks meters for big things and starts measuring at zero."
+  },
+  "29": {
+    "idea": "Heavy things are weighed in kilograms and light things in grams. On a balance, the heavier side goes down.",
+    "do": [
+      "Read the kitchen scale together when weighing fruit or flour.",
+      "Hold two things, one in each hand, and guess which is heavier before weighing.",
+      "Make a balance with a hanger and two bags and compare small things."
+    ],
+    "say": "\"The heavier side goes down.\" \"How heavy is it?\"",
+    "watch": "Got it when your child reads the mark between two numbers on the scale correctly."
+  },
+  "30": {
+    "idea": "Liters tell how much a jug holds. Look at the top of the water and read the mark beside it.",
+    "do": [
+      "Pour water into a measuring jug and read how many liters there are.",
+      "Put two cups of water side by side and decide which has more.",
+      "Line up three cups of water from least to most."
+    ],
+    "say": "\"How much water is in the jug?\" \"Look at the top of the water.\"",
+    "watch": "Got it when your child reads the level of the water, not the top of the jug."
+  },
+  "31": {
+    "idea": "The long hand moves five minutes from one number to the next. Count by fives around the clock to read the minutes.",
+    "do": [
+      "Count by fives around a clock face, touching each number.",
+      "Draw clock hands to show a time you say, like 4:25.",
+      "Read the clock at different times of the day and say the time together."
+    ],
+    "say": "\"Count by fives around the clock.\" \"The short hand points to the hour.\"",
+    "watch": "Got it when your child reads 3:20 (not 3:04) when the long hand points to the 4."
+  },
+  "32": {
+    "idea": "A.m. is the morning and p.m. is the afternoon and evening. One hour is sixty minutes.",
+    "do": [
+      "Talk about what your family does in the morning (a.m.) and in the evening (p.m.).",
+      "Count the hours from the start to the end of a trip or a movie.",
+      "Put the times of the morning routine in order from earliest to latest."
+    ],
+    "say": "\"Breakfast is at seven a.m.\" \"One hour is sixty minutes.\"",
+    "watch": "Got it when your child knows bedtime is p.m. and can say how many minutes are in two hours."
+  },
+  "33": {
+    "idea": "A shape pattern can change size or turn, not only color. Find the part that repeats.",
+    "do": [
+      "Make a pattern of big and small buttons or blocks and ask what comes next.",
+      "Make a pattern by turning one paper triangle up, down, up, down.",
+      "Hide one piece of a pattern and ask which piece is missing."
+    ],
+    "say": "\"Say the pattern out loud.\" \"big, small, small, big, small, small\"",
+    "watch": "Got it when your child can say the part that repeats, not just the next piece."
+  },
+  "34": {
+    "idea": "Solid shapes have names: cube, rectangular prism, cylinder, cone and sphere. Some have curved faces and can roll.",
+    "do": [
+      "Name solid shapes around the house: a ball is a sphere, a can is a cylinder, a shoebox is a rectangular prism.",
+      "Roll things on a table and sort them into those that roll and those that do not.",
+      "Find two things at home with the same shape as a cone or a cube."
+    ],
+    "say": "\"Can you spy the cylinder?\" \"Does it have a curved face?\"",
+    "watch": "Got it when your child tells a cube from a rectangular prism and a cone from a cylinder."
+  },
+  "35": {
+    "idea": "In a picture graph with a scale, each picture stands for more than one. If each picture stands for two, three pictures stand for six.",
+    "do": [
+      "Make a picture graph of family snacks where each picture stands for two.",
+      "Count a row of a picture graph by twos, fives or tens.",
+      "Find the row with the most and the row with the fewest."
+    ],
+    "say": "\"Each picture stands for two.\" \"Count by twos.\"",
+    "watch": "Got it when your child checks the key first instead of just counting the pictures."
+  },
+  "36": {
+    "idea": "The big review: numbers to one thousand, adding and taking away, times tables, fractions, money, time and measuring.",
+    "do": [
+      "Show one amount of money three ways: as coins, as dollars and cents, and in cents.",
+      "Ask when an activity ends if it starts at three o'clock and lasts two hours.",
+      "Read a scale, a jug or a tape out loud and let your child check the reading."
+    ],
+    "say": "\"It starts at three o'clock. It lasts two hours. When does it end?\"",
+    "watch": "Got it when your child can explain an answer, not only give it."
+  }
+}

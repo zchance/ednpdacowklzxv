@@ -10,6 +10,8 @@
    Spoken lines are recorded Samara clips from LG.audioPack; a line with no clip yet is spoken by the device voice (see NEW-CLIPS.md).
    The same loop also runs the "warm-up adventure" (the placement check a grown-up starts, SKIP-001..013): no hints, the same friendly
    word after every answer whether it was right or not, and the level moves up or down as she goes. See "warm-up adventure" below.
+   The Adventure Map's "I know this!" challenge (test-out, js/trail.js) runs in the same way: start(id, level, { testout }) plays a round with
+   no lightbulb and no hints, the same friendly word after every answer, one try per question, and keeps its own tally. See "test-out" below.
    Two-choice questions come in pairs in a game registered with pair2: true (the Adventure Map trails): a guess is right half the time,
    so the star needs two of the same kind right in a row. See "two-choice questions come in pairs" below. */
 (function (LG) {
@@ -37,6 +39,16 @@
   const app = () => LG.app;
   const sfx = n => AU.sfx(n, !S.current() || S.current().settings.sfx);
   const say = (parts, o) => AU.say(parts, o);
+  /* "Child reads the questions" (p.settings.readSelf, js/audio.js): the question, the how-to-play, hint 1 and "hear it again" are
+     instructions. In that mode Ollie says only their content sounds (speech sounds, words to judge by ear); the words are on screen. */
+  const ask = (parts, o) => AU.say(parts, Object.assign({}, o, { instr: true }));
+  const reading = () => !!(AU.readSelf && AU.readSelf());
+  const words = parts => [].concat(parts || []).map(x => (x && typeof x === 'object' ? x.t : x)).filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+  const howOf = () => (typeof K.game.how === 'function' ? K.game.how(K.level) : K.game.how) || [];
+  /* What the bubble shows. In reading mode a question may show more than it does with Ollie talking (item.readCap: words Ollie no longer
+     says, such as a round's opening line), and how to play is written out (game.readHow, for a game whose spoken how-to says "listen to Ollie"). */
+  const capOf = it => (reading() && it.readCap) || it.caption;
+  const howText = () => { const r = K.game.readHow, t = typeof r === 'function' ? r(K.level) : r; return t || words(howOf()); };
   const live = () => app() && app().screen === 'mini' && K;
 
   let K = null;   // the running round
@@ -139,7 +151,8 @@
     $ov.innerHTML = `<div class="modal"><div class="panel choose">${levelChoices(unlockedLevels(p, id), recLevel(p, id), `data-act="k-level" data-g="${id}"`)}
       <button class="btn round close" data-act="close-modal" aria-label="Close">${UI.x}</button></div></div>`;
   }
-  /* opts (from Ollie's Adventure Map, js/trail.js): { skills: [skill ids to practise, in turn], total: questions in this round, trail: what to report back, easy: the easiest form of each question (day 1 of a week) } */
+  /* opts (from Ollie's Adventure Map, js/trail.js): { skills: [skill ids to practise, in turn], total: questions in this round, trail: what to report back, easy: the easiest form of each question (day 1 of a week),
+     testout: { intro: line said before the first question } = the "I know this!" challenge (see "test-out" below) } */
   function start(id, level, opts) {
     const game = GAMES[id], p = S.current(); if (!game || !p) return;
     stop(); opts = opts || {};
@@ -147,6 +160,7 @@
     const sp = planSkills(p, id, game, level, K.total); K.skillPlan = sp.plan; K.easy = sp.easy; K.focus = sp.focus; K.prev = sp.prev;
     if (opts.skills && opts.skills.length) { const ok = opts.skills.filter(s => (skillsOf(game, level) || []).some(x => x.id === s)); if (ok.length) { K.skillPlan = Array.from({ length: K.total }, (_, i) => ok[i % ok.length]); K.prev = null; K.easy = !!opts.easy; } }
     K.adult = !!p.settings.withAdult;   // a grown-up is sitting alongside: games may ask for spoken answers the grown-up confirms (AUD-007)
+    if (opts.testout) { K.tst = { got: 0, n: 0, miss: [], intro: opts.testout.intro || null }; K.adult = false; K.easy = false; K.prev = null; K.skillPlan = shuffle(K.skillPlan); }   // the skills mixed, nothing spoken to judge
     const g = gp(p, id); if (g.redo && g.redo.l === level && K.skillPlan.length && !K.trail) { K.skillPlan[0] = g.redo.s; } if (g.redo) { delete g.redo; S.save(); }   // FB-009: last round's modelled question comes back first
     if (game.round) game.round(K, p);
     app().nav('mini');
@@ -171,7 +185,7 @@
     K.recent.push(K.item.key); if (K.recent.length > 6) K.recent.shift();
     resetQ();
     draw();
-    setTimeout(() => { if (!live()) return; if (C) chkPrompt(); else if (needsDemo()) demo(); else prompt(); }, 350);
+    setTimeout(() => { if (!live()) return; if (C) chkPrompt(); else if (K.tst) tstPrompt(); else if (needsDemo()) demo(); else prompt(); }, 350);
   }
   /* a new question (or the second half of a pair) starts with a clean slate */
   function resetQ() { K.hint = 0; K.hintReq = false; K.lock = false; K.wrongs = 0; K.idleN = 0; K.done = false; K.modelled = false; K.hinted = false; K.maxHint = 0; }
@@ -180,9 +194,10 @@
       K.outroDone = true; clearIdle();
       return Promise.resolve(K.game.outro(api, K)).then(() => { if (live()) finish(); });
     }
-    const p = S.current(), g = gp(p, K.id); g.rounds++; S.save();
-    const unlocked = checkUnlock(p, K.id);
+    const p = S.current(), g = gp(p, K.id); if (!K.tst) { g.rounds++; S.save(); }
+    const unlocked = K.tst ? null : checkUnlock(p, K.id);
     const res = { game: K.id, level: K.level, stars: K.stars, total: K.total, unlocked, trail: K.trail };
+    if (K.tst) res.testout = { got: K.tst.got, n: K.tst.n, miss: K.tst.miss.slice() };
     clearIdle(); K = null;
     app().finishMini(res);
   }
@@ -228,13 +243,14 @@
   }
   function chkPrompt() {
     if (!live()) return; const it = K.item, C = K.chk, p = S.current();
-    setCap(it.caption); pulse('.k-target');
+    setCap(capOf(it)); pulse('.k-target');
     let parts = it.prompt;
     if (!C.intro) {   // the first question of a game: the welcome, and how to play if she has never played this game
-      C.intro = true; const seen = K.id === 'sh' ? p.shDemo : p.kitDemo && p.kitDemo[K.id];
-      parts = [CHK_INTRO].concat(seen ? [] : (typeof K.game.how === 'function' ? K.game.how(K.level) : K.game.how) || [], it.prompt);
+      C.intro = true; const seen = K.id === 'sh' ? p.shDemo : p.kitDemo && p.kitDemo[K.id], how = seen ? [] : howOf();
+      parts = [CHK_INTRO].concat(how, it.prompt);
+      if (reading()) setCap([CHK_INTRO.t, how.length ? howText() : '', capOf(it)].filter(Boolean).join(' '));   // reading mode: the welcome is read, not heard
     }
-    say(parts).then(ok => { if (ok && live()) armIdle(); });
+    ask(parts).then(ok => { if (ok && live()) armIdle(); });
   }
   function chkAnswer(ok, e) {
     if (!live() || K.done) return; const C = K.chk, it = K.item, L = K.level, p = S.current(), sk = it.skill || '-';
@@ -276,6 +292,35 @@
     S.db.history.push({ p: p.id, d: S.today(), game: id, level, by: 'placement' }); S.save();
     return true;
   }
+  /* ---------- test-out: the Adventure Map's "I know this!" challenge (js/trail.js) ----------
+     One round of the trail's own game made of the week's own skills, mixed. Like the warm-up check: no lightbulb, no hints, no pairs, nothing
+     to say aloud for a grown-up, and the demo hand never points at an answer. Every answer gets the same friendly word (CHEER) and the next
+     question follows: one try per question, so only first tries count. The answers are tallied in K.tst and handed back with the round's
+     result (res.testout); they are never written to the answer history, so they do not count for mastery. js/trail.js decides pass or fail. */
+  function tstPrompt() {
+    if (!live()) return; const it = K.item, T = K.tst, p = S.current();
+    setCap(capOf(it)); pulse('.k-target'); if (reading()) pulse('#gcap');
+    let parts = it.prompt;
+    if (!T.said) {   // the first question: the challenge's opening line, and how to play if she has never played this game
+      T.said = true; const how = p.kitDemo && p.kitDemo[K.id] ? [] : howOf(), intro = T.intro ? [T.intro] : [];
+      parts = intro.concat(how, it.prompt);
+      if (reading()) setCap([T.intro ? T.intro.t : '', how.length ? howText() : '', capOf(it)].filter(Boolean).join(' '));   // reading mode: the opening line is read, not heard
+    }
+    ask(parts).then(ok => { if (ok && live()) armIdle(); });
+  }
+  function tstAnswer(ok, e) {
+    if (!live() || K.done) return; const T = K.tst, it = K.item;
+    K.lock = true; K.done = true; clearIdle();
+    T.n++; if (ok) T.got++; else if (T.miss.length < 12) T.miss.push({ s: it.skill || '-', t: describe(it) });
+    K.stars++;   // the round's own count goes up for every answer, right or not: nothing says which it was
+    if (e) e.classList.add('picked'); sfx('pop'); setMood('cheer');
+    const sc = document.getElementById('sc'); if (sc) sc.textContent = K.stars; bumpCount();
+    const line = CHEER[T.n % CHEER.length]; setCap(line.t);
+    let moved = false;
+    const go = () => { if (moved || !live() || K.item !== it) return; moved = true; K.idx++; K.nextT = setTimeout(next, 450); };
+    say([line]).then(done => { if (done) go(); }); K.nextT2 = setTimeout(go, 2600);
+  }
+
   /* PROG-003: where a skill stands, in the report's words */
   function skillState(p, id, level, sk) {
     const ov = (p.overrides || {})[id + ':' + sk], st = skillStat(p.id, id, sk);
@@ -290,12 +335,12 @@
   function draw() {
     const it = K.item, game = K.game;
     const board = it.board ? it.board(it, K) : game.board ? game.board(it, K) : `<div class="cards">${it.cards.map(c => cardHTML(c)).join('')}</div>`;
-    $app.innerHTML = `<section class="game kit k-${K.id} lvl-${K.level} ${K.chk ? 'chk ' : ''}${K.pair ? 'pair2 ' : ''}${it.cls || 'n' + (it.cards ? it.cards.length : 0)}">
+    $app.innerHTML = `<section class="game kit k-${K.id} lvl-${K.level} ${K.chk ? 'chk ' : ''}${K.tst ? 'chk tst ' : ''}${K.pair ? 'pair2 ' : ''}${it.cls || 'n' + (it.cards ? it.cards.length : 0)}">
       <header class="g-top">
         <button class="btn round" data-act="home" aria-label="Home" style="--c:#4d96ff;--cd:#2f6fd6">${UI.home}</button>
         <div class="dots" aria-label="Progress">${Array.from({ length: K.total }, (_, i) => `<span class="dot ${i < K.idx ? 'done' : i === K.idx ? 'now' : ''}">${star(i < K.idx ? '#ffd93d' : '#ffffff')}</span>`).join('')}</div>
         <div class="count big-count">${star('#ffd93d')}<b id="sc">${K.stars}</b></div>
-        ${K.chk ? '<span class="btn round chk-nohelp" aria-hidden="true"></span>' : `<button class="btn round" data-act="k-help" aria-label="Help" style="--c:#ff9f43;--cd:#d97a1a">${UI.bulb}</button>`}
+        ${K.chk || K.tst ? '<span class="btn round chk-nohelp" aria-hidden="true"></span>' : `<button class="btn round" data-act="k-help" aria-label="Help" style="--c:#ff9f43;--cd:#d97a1a">${UI.bulb}</button>`}
       </header>
       <aside class="g-target">
         <div class="pip">${art.mascot('happy')}</div>
@@ -321,8 +366,8 @@
   /* ---------- prompt, idle, demo ---------- */
   function prompt(short) {
     if (!live()) return; const it = K.item;
-    setCap(it.caption); pulse('.k-target');
-    return say(short && it.promptShort ? it.promptShort : it.prompt).then(ok => { if (ok && live()) armIdle(); });
+    setCap(capOf(it)); pulse('.k-target'); if (reading()) pulse('#gcap');   // reading mode: the caption is the question
+    return ask(short && it.promptShort ? it.promptShort : it.prompt).then(ok => { if (ok && live()) armIdle(); });
   }
   function clearIdle() { if (K && K.idleT) { clearTimeout(K.idleT); K.idleT = null; } }
   /* Nothing happening: the cards pulse and the question is said again, after a longer wait each time, and at most four times.
@@ -342,8 +387,9 @@
     const p = S.current(), it = K.item; p.kitDemo = p.kitDemo || {}; p.kitDemo[K.id] = true; S.save();
     const target = it.demoEl ? it.demoEl() : el(it.answer);
     pointAt(target, true);
-    setMood('cheer'); setCap(it.howCaption || it.caption); pulse('.k-target');
-    say((typeof K.game.how === 'function' ? K.game.how(K.level) : K.game.how || []).concat(it.prompt)).then(ok => { if (ok && live()) { setMood('happy'); armIdle(); } });
+    const how = howOf();
+    setMood('cheer'); setCap(reading() && !it.howCaption && how.length ? howText() + ' ' + capOf(it) : it.howCaption || capOf(it)); pulse('.k-target');   // reading mode: how to play is shown, not said
+    ask(how.concat(it.prompt)).then(ok => { if (ok && live()) { setMood('happy'); armIdle(); } });
   }
   function pointAt(target, press) {
     const hand = document.getElementById('tap-hand'); if (!target || !hand) return;
@@ -363,7 +409,7 @@
     return String(t || it.key || '').slice(0, 110);
   }
   function log(ok, extra) {
-    if (K.chk) return;   // a warm-up check keeps its own tally and never touches the answer history
+    if (K.chk || K.tst) return;   // a warm-up check (and the test-out challenge) keeps its own tally and never touches the answer history
     const p = S.current(), it = K.item;
     const rec = { g: K.id, l: K.level, s: it.skill ? K.id + ':' + it.skill : K.id + '-' + K.level, q: it.key, ok, ft: ok && !K.wrongs && !K.hinted, h: K.maxHint, hr: K.hintReq };
     if (ok) { if (K.wrongs) rec.w = K.wrongs; } else rec.a = K.wrongs;
@@ -377,7 +423,7 @@
   /* A star is for an answer she found herself: no wrong tap and no clue (hearing the question again is fine). Otherwise Ollie still cheers. */
   const earned = () => !K.wrongs && K.maxHint <= 1;
   function addStar(target) {
-    if (K.chk) return false;
+    if (K.chk || K.tst) return false;
     const p = S.current(); setMood('cheer'); sfx('ok');
     if (!earned()) return false;
     K.stars++; p.stars++; S.save();
@@ -404,7 +450,7 @@
      as its own record (pr: 1 and pr: 2). Never in a warm-up check, never for a spoken answer, never twice in a row; when the skill cannot
      make a different second question the star is given as before. */
   const PAIR = { k: 'new_kit_pair', t: 'Yes! One more.' };
-  const pairWanted = () => { const it = K.item; return !!(K.game.pair2 && !K.chk && !K.pair && it && !it.say && it.cards && it.cards.length === 2 && earned()); };
+  const pairWanted = () => { const it = K.item; return !!(K.game.pair2 && !K.chk && !K.tst && !K.pair && it && !it.say && it.cards && it.cards.length === 2 && earned()); };
   function pairItem() {
     const it = K.item, ctx = K.qctx; if (!ctx) return null;
     for (let t = 0; t < 8; t++) {
@@ -432,6 +478,7 @@
   }
   function right(e, fb, extra) {
     if (K.chk) return chkAnswer(true, e);
+    if (K.tst) return tstAnswer(true, e);
     const second = pairWanted() ? pairItem() : null;
     if (second) return pairBridge(e, second, extra);
     K.lock = true; K.done = true; log(true, extra);
@@ -450,6 +497,7 @@
   /* A wrong tap: Ollie says what was picked, and only then can she tap again. The next hint step always follows, so a fast second tap cannot skip it. */
   function wrong(e, fb, extra) {
     if (K.chk) return chkAnswer(false, e);
+    if (K.tst) return tstAnswer(false, e);   // test-out: one try, a neutral word, the next question
     log(false, extra); K.wrongs++; sfx('soft');
     if (e) { e.classList.add('oops'); }
     const item = K.item; K.lock = true;
@@ -465,14 +513,27 @@
     setCap(fb.caption || "Let's try another one.");
     say(fb.parts).then(after);
   }
+  /* A clue that ends with the question itself ("Look at the start. Which one starts with b?"): the question part is marked as an
+     instruction, so in reading mode only the clue is said. Outside reading mode nothing changes. */
+  const pk = x => (x && typeof x === 'object' ? x.k || x.t : x);
+  function quietAsk(clue, it) {
+    let head = clue, tail = [];
+    for (const q of [it.prompt, it.promptShort, it.hint1]) {
+      const n = (q || []).length;
+      if (n && clue.length >= n && q.every((x, i) => pk(x) === pk(clue[clue.length - n + i]))) { head = clue.slice(0, clue.length - n); tail = AU.instr(clue.slice(clue.length - n)); break; }
+    }
+    /* what is left is the question once more (a clue that only repeats it): that is quiet too */
+    if (head.length && [it.prompt, it.promptShort].some(q => q && q.length === head.length && q.every((x, i) => pk(x) === pk(head[i])))) head = AU.instr(head);
+    return head.concat(tail);
+  }
   function nextHint(requested) {
-    if (!live() || K.done || K.chk) return; const it = K.item;   // SKIP-012: no hints in a warm-up check
+    if (!live() || K.done || K.chk || K.tst) return; const it = K.item;   // SKIP-012: no hints in a warm-up check (nor in the test-out challenge)
     clearIdle();
     K.hint = Math.min(3, K.hint + 1); if (requested) K.hintReq = true;
     K.hinted = true; K.maxHint = Math.max(K.maxHint, K.hint);   // games with several steps may reset K.hint for the next step; the question still counts as hinted
     setMood('think'); sfx('hint');
     let p;
-    if (K.hint === 1) { setCap(it.hint1Caption || it.caption); pulse('.k-target'); if (it.onHint) it.onHint(1, api); p = say(it.hint1 || it.prompt, { slow: true }); }
+    if (K.hint === 1) { setCap(it.hint1Caption || capOf(it)); pulse('.k-target'); if (it.onHint) it.onHint(1, api); p = ask(it.hint1 || it.prompt, { slow: true }); }
     else if (K.hint === 2) {
       /* The clue. One wrong choice goes away while at least two would still be left; the game may also show its key feature (onHint). The answer is not marked. */
       let dropped = false;
@@ -480,7 +541,8 @@
       if (it.onHint) it.onHint(2, api);
       const clue = it.hint2Replace || it.hint2;
       setCap((it.hint2Caption || (dropped ? 'One is gone. Listen again.' : it.hint1Caption || it.caption)).replace(dropped ? /^$^/ : /^One is gone. /, ''));   // with two choices nothing goes away, so the caption must not say so
-      p = say(clue && clue.length ? clue : (it.hint1 || it.prompt), clue && clue.length ? undefined : { slow: true });
+      /* the clue is help she asked for and is spoken in reading mode too, but the question inside it is not said again there */
+      p = clue && clue.length ? say(quietAsk(clue, it)) : ask(it.hint1 || it.prompt, { slow: true });
     } else {
       /* The model: Ollie shows and says the answer; she then gives it herself (FB-007). The question will come back (FB-009). */
       K.modelled = true;
@@ -534,7 +596,7 @@
         const c = K.item.cards && K.item.cards.find(x => String(x.id) === t.dataset.id);
         const h = (c && c.hear) || (typeof K.item.hear === 'function' && K.item.hear(t.dataset.id)) || (K.game.hear && K.game.hear(t.dataset.id, K.item));
         /* A speaker that would read out the answer (card.hearHint, or item.hearHint for every card) counts as asking for help: the question becomes practice. */
-        if (h && K.chk && ((c && c.hearHint) || K.item.hearHint)) break;   // a speaker that reads out the answer stays quiet in a warm-up check
+        if (h && (K.chk || K.tst) && ((c && c.hearHint) || K.item.hearHint)) break;   // a speaker that reads out the answer stays quiet in a warm-up check
         if (h) { if ((c && c.hearHint) || K.item.hearHint) { K.hinted = true; K.hintReq = true; } clearIdle(); sfx('pop'); say(h).then(ok => { if (ok && live()) armIdle(); }); }
         break;
       }
@@ -603,12 +665,13 @@
     return P;
   }
   const api = {
-    get K() { return K; }, el, say: (parts, o) => (K && K.chk && K.done ? Promise.resolve(false) : say(parts, o)), sfx, setCap, setMood, pulse, right, wrong, nextHint, log, addStar, earned, armIdle, clearIdle, prompt, pointAt, draw, sayItem,
+    get K() { return K; }, el, say: (parts, o) => (K && (K.chk || K.tst) && K.done ? Promise.resolve(false) : say(parts, o)), sfx, setCap, setMood, pulse, right, wrong, nextHint, log, addStar, earned, armIdle, clearIdle, prompt, pointAt, draw, sayItem,
     burst: x => app().burst(x), shuffle, pick, rnd, esc, UI, live, cardHTML, numParts, moneyParts,
     cards: it => `<div class="cards">${it.cards.map(c => cardHTML(c)).join('')}</div>`,
     defaultTap: id => { const it = K.item, c = it.cards.find(x => String(x.id) === String(id)), e = el(id); if (!c || !e || e.classList.contains('gone')) return; if (c.ok) right(e, it.right(c)); else wrong(e, it.wrong(c), { pic: String(id) }); },
   };
   LG.kit = {
+    capOf,
     register(g) { GAMES[g.id] = g; },
     has: id => !!GAMES[id], open, start, stop, render() { if (K && K.item) draw(); },
     numParts, moneyParts, sayItem, resetGame, stats, mastered, kUnlocked, gp, items, api, games: GAMES, parentCard, LV, LVN, LVC, levelChoices, unlockedLevels, recLevel, levelMastered, skillMastered, skillStat, skillsOf, checkUnlock, planSkills, hasLevel,

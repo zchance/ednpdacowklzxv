@@ -160,7 +160,7 @@
     { id: 'between20', label: 'The number between, to 20', make: btw('between20', 9, 18) },
     { id: 'show5', label: 'A number and how many, to 5', make: show('show5', 5, 7, (pic, v) => D.group(pic, v, { cols: 3, wide: 3, high: 3 }), L('count_clue')) },
     { id: 'find', label: 'Finding a number you hear', make: c => { const n = fresh(c, range(c.easy ? 1 : 0, c.easy ? 5 : 10), 'find:');
-      return Q.ask(c, Object.assign({ key: 'find:' + n, m: { n }, ask: [S.FIND, num(n)], cap: 'Find the number.', cards: c.shuffle(numCards(c, n, 0, 12, n34(c))) }, thatIs(n))); } },
+      return Q.ask(c, Object.assign({ key: 'find:' + n, m: { n }, ask: [S.FIND, Object.assign(num(n), { hear: true })], cap: 'Find the number.',   /* the number is heard, never shown: in reading mode it is still said (js/audio.js) */ cards: c.shuffle(numCards(c, n, 0, 12, n34(c))) }, thatIs(n))); } },
     { id: 'show10', label: 'A number and how many, to 10', make: show('show10', 10, 10, (pic, v) => D.frame(v), L('row_clue')) },
     { id: 'words', label: 'Number words, zero to ten', make: c => { const k = fresh(c, range(0, 10).flatMap(n => ['w' + n, 'n' + n]), 'words:'), toWord = k[0] === 'w', n = +k.slice(1);
       const o = { key: 'words:' + k, m: { n, toWord }, cls: 'mq-low', why: [S.WORD_SAYS, num(n)], whyCap: `"${WORD[n]}" says ${n}.` };

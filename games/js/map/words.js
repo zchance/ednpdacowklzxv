@@ -96,9 +96,12 @@
   const picId = w => BORROWED[w] || 'w_' + w, syl = w => (LONG2.includes(w) ? 2 : LONG3.includes(w) ? 3 : 1);
 
   /* ---- speech ---- */
-  const word = w => { const a = PACK(); for (const p of ['name_', 'wb_w_', 'rw_', 'sw_w_']) if (a[p + w]) return P(p + w, w); return L('w_' + w); };
-  const sight = w => P('sw_w_' + w.toLowerCase(), w);   // a word we see a lot, from the recorded sight words
-  const slow = w => (PACK()['stretch_' + w] ? P('stretch_' + w, w) : word(w));   // the word with its first sound brought out, where there is such a clip
+  /* Words and sounds are heard even when a grown-up has set "Child reads the questions" (hear: true, js/audio.js): in this trail they ARE
+     the question (which one starts like it, does it rhyme, which word says it). Only the instruction lines (L) go quiet there. */
+  const H = x => Object.assign(x, { hear: true });
+  const word = w => { const a = PACK(); for (const p of ['name_', 'wb_w_', 'rw_', 'sw_w_']) if (a[p + w]) return H(P(p + w, w)); return H(L('w_' + w)); };
+  const sight = w => H(P('sw_w_' + w.toLowerCase(), w));   // a word we see a lot, from the recorded sight words
+  const slow = w => (PACK()['stretch_' + w] ? H(P('stretch_' + w, w)) : word(w));   // the word with its first sound brought out, where there is such a clip
   const ph = s => P('ph_' + s, s);   // a bare speech sound: only ever a recording (js/audio.js never gives it to the device voice)
   const sndOf = l => (l === 'c' ? 'k' : l), lph = l => ph(sndOf(l));   // the sound a letter makes
   const sounds = w => w.split('').map(lph);
@@ -682,7 +685,7 @@
   /* a sentence to put together: the first word with its big letter, the last with its dot */
   const sentToks = ws => ws.map((x, i) => txtTok('wd_' + x.toLowerCase(), (i === 0 ? cap(x) : x) + (i === ws.length - 1 ? '.' : ''), [SAYS, NOUNS.includes(x) ? word(x) : sight(x)], 'min(7.5vmin,9vh)'));
   const SN_HEAR = Object.keys(SENT);
-  const snHear = c => { const k = A.fresh(c, SN_HEAR, 'sn_hear:'), ws = SENT[k].split(' '), said = P(k, SENT[k]);
+  const snHear = c => { const k = A.fresh(c, SN_HEAR, 'sn_hear:'), ws = SENT[k].split(' '), said = H(P(k, SENT[k]));
     const it = A.order(c, { key: 'sn_hear', ask: [L('sn_hear'), said], cap: `Listen. Put the words in order. "${cap(SENT[k])}."`, clue: [said], clueCap: cap(SENT[k]) + '.', why: [said], whyCap: cap(SENT[k]) + '.',
       items: sentToks(ws), n: ws.length, m: { said: SENT[k] } });
     it.key = 'sn_hear:' + k; return it; };

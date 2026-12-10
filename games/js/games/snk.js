@@ -199,6 +199,7 @@
       mode: 'snack', skill: o.skill, cls: 'snk snk' + size + (fix ? ' snk-fix' : ''),
       cards: tray.map(id => ({ id, label: snack, html: art.pic(snack) })),
       caption: fix ? `I asked for ${words}. Is the bag right? Make it just right.` : `Can I have ${words}, please?`,
+      readCap: fix ? `I asked for ${words}. Is the bag right? ${L.fix.t}` : null,   // reading mode (js/kit.js): "then tap the green check" is not said, so it is shown
       prompt: fix ? asked.concat([L.fix]) : order, promptShort: fix ? asked : order,
       target: `<span class="qpic snk-who">${art.pic(w)}</span><span class="snk-order"><b class="qbig">${n}</b><span class="snk-osub"><i class="snk-osn">${art.pic(snack)}</i>${o.dots ? M.dots(n, '#ff5a5f') : ''}</span></span>`,
       demoEl: () => qs('[data-act="k-card"]:not(.used)'),

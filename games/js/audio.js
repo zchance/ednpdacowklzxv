@@ -74,8 +74,24 @@
       try { const a = new Audio(A.leadUrl); curAudio = a; a.onended = end; a.onerror = end; a.play().catch(end); } catch (e) { end(); }
     });
   }
+  /* "Child reads the questions" (the grown-up setting p.settings.readSelf): Ollie stays quiet for instructions, which are always on screen.
+     A call marks itself as an instruction with say(parts, { instr: true }), or one part of a line with { ..., instr: true } (A.instr).
+     In that mode an instruction keeps only its content sounds, the sounds a child cannot read: speech sounds (ph_*), music tones (tone_*) and parts flagged
+     { hear: true } (A.hear: a word she must judge by ear). Everything else (cheers, feedback, a card's speaker) is spoken as always.
+     With the setting off nothing is dropped. A line with nothing left to say does not cut off what is already playing. */
+  A.readSelf = () => { try { const p = LG.store && LG.store.current && LG.store.current(); return !!(p && p.settings && p.settings.readSelf); } catch (e) { return false; } };
+  A.isSound = part => !!(part && typeof part === 'object' && (part.hear || /^(ph|tone)_/.test(part.k || '')));   // tone_*: the made-up music of Art & Music
+  A.filter = function (parts, o) {
+    if (!Array.isArray(parts)) parts = parts == null ? [] : [parts];
+    if (!A.readSelf()) return parts;
+    return parts.filter(p => A.isSound(p) || !((o && o.instr) || (p && p.instr)));
+  };
+  A.instr = x => (Array.isArray(x) ? x.map(A.instr) : x && typeof x === 'object' ? Object.assign({}, x, { instr: true }) : x);
+  A.hear = x => (Array.isArray(x) ? x.map(A.hear) : x && typeof x === 'object' ? Object.assign({}, x, { hear: true }) : x);
   A.say = async function (parts, o) {
     if (!Array.isArray(parts)) parts = [parts];
+    const all = parts.length; parts = A.filter(parts, o);
+    if (all && !parts.length) return true;
     const quiet = Date.now() - A.lastEnd > A.leadAfterMs && !(curAudio && !curAudio.paused && !curAudio.ended);
     A.stop(); const my = ++A.token;
     try {

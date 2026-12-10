@@ -190,7 +190,8 @@
     return {
       key: sid(s), answer: sid(s), cards, cls: 'ss ' + (cnt === 4 ? 'n4' : 'n3'), skill: o.skill, spec: s, silent,
       read: { text: S.text, parts: S.parts, half: firstHalf(S.parts) },
-      caption: S.text, prompt, promptShort: prompt, hint1: silent ? [LETME].concat(S.parts) : undefined,
+      caption: S.text, readCap: silent ? prompt[0].t : READ.t,   // reading mode (js/kit.js): the sentence is on the card above; the bubble says what to do
+      prompt, promptShort: prompt, hint1: silent ? [LETME].concat(S.parts) : undefined,
       target: `<span class="ss-say"><b>${S.text}</b></span>`,
       right: () => ({ caption: `Yes! ${T.text}`, parts: [praise(silent)].concat(silent ? T.parts : []) }),
       wrong: card => { const x = fromId(card.id), W = say(x, 's', '.'); return { caption: `${W.text} Look again.`, parts: W.parts.concat([tryLine(silent)]) }; },
@@ -249,7 +250,8 @@
     return {
       key: 'C|' + sid(s) + (who ? '|who' : '|where'), answer: ans, cards, cls: 'ss n3', skill: 'comp', spec: s, silent: true,
       read: { text: S.text, parts: S.parts, half: firstHalf(S.parts) },
-      caption: S.text + ' ' + qText, prompt: [{ k: 'ss_readans', t: 'Read the sentence. Then answer the question.' }].concat(q), promptShort: q,
+      caption: S.text + ' ' + qText, readCap: 'Read the sentence. Then answer the question.',   // reading mode: sentence and question are on the card above
+      prompt: [{ k: 'ss_readans', t: 'Read the sentence. Then answer the question.' }].concat(q), promptShort: q,
       hint1: [LETME].concat(S.parts, q),
       target: `<span class="ss-say"><b>${S.text}</b><i>${qText}</i></span>`,
       right: () => ({ caption: `Yes! ${S.text}`, parts: [praise(true)].concat(S.parts) }),
@@ -284,7 +286,7 @@
     return {
       key: ans, answer: ans, cards, cls: 'ss ss2 n3', skill: 'joined', joined: true, pair: [s1, s2], silent: true,
       read: { text, parts, half: say(s1).parts },
-      caption: text, prompt: [READ], promptShort: [READ], hint1: [LETME].concat(parts),
+      caption: text, readCap: READ.t, prompt: [READ], promptShort: [READ], hint1: [LETME].concat(parts),
       target: `<span class="ss-say"><b>${text}</b></span>`,
       right: () => ({ caption: `Yes! ${text}`, parts: [praise(true)].concat(parts) }),
       wrong: card => ({ caption: 'Not quite. Read both parts again. The picture must show both.', parts: [tryLine(true)] }),
@@ -312,7 +314,7 @@
     return {
       key: idOf(opts[0]), answer: idOf(opts[0]), cards, cls: 'ss ss2 n3', skill: 'order', pair: [s1, s2], silent: true,
       read: { text, parts, half: [FIRST].concat(say(s1).parts) },
-      caption: text, prompt: [STORY], promptShort: [STORY],
+      caption: text, readCap: STORY.t, prompt: [STORY], promptShort: [STORY],
       hint1: [LETME].concat(parts),
       target: `<span class="ss-say"><b>${text}</b></span>`,
       right: () => ({ caption: `Yes! ${text}`, parts: [praise(true)].concat(parts) }),
@@ -336,7 +338,7 @@
     return {
       key: 'Z|' + sid(s), answer: p, cards, cls: 'ss ssz n3', skill: 'cloze', scene: sceneOf(s, c), spec: s, silent: true,
       read: { text: S.text, parts: S.parts, half: firstHalf(S.parts) },
-      caption: blank, prompt: [WHICH], promptShort: [WHICH],
+      caption: blank, readCap: WHICH.t, prompt: [WHICH], promptShort: [WHICH],
       target: `<span class="ss-say"><b>${blank}</b></span>`,
       right: () => ({ caption: `Yes! ${S.text}`, parts: [praise(true)].concat(S.parts) }),
       wrong: card => { const T = say(Object.assign({}, s, { p: card.id })); return { caption: `${T.text} Look at the picture again.`, parts: T.parts.concat([tryLine(true)]) }; },
@@ -609,19 +611,19 @@
       sel[pile] = !need.includes(pile) && sel[pile] === id ? null : id;   // an extra card can be put back
       api.sfx('pop'); redraw(api);
       const first = ready() && !told; if (first) told = true;
-      talk(api, CARD[pile](id).hear.concat(first ? [THENCHECK] : []));
+      talk(api, CARD[pile](id).hear.concat(first ? [LG.audio.instr(THENCHECK)] : []));   // reading mode: the card is named, "then tap the check" is read
     }
     function spin(api) {
       shown.forEach(k => { sel[k] = c.pick(piles[k]); });
       flag = ' ss-spun'; api.sfx('pop'); redraw(api);
       const first = !told; told = true;
-      talk(api, shown.reduce((m, k) => m.concat(CARD[k](sel[k]).hear), []).concat(first ? [THENCHECK] : []));   // Ollie names the cards the spin landed on
+      talk(api, shown.reduce((m, k) => m.concat(CARD[k](sel[k]).hear), []).concat(first ? [LG.audio.instr(THENCHECK)] : []));   // Ollie names the cards the spin landed on
     }
     function go(api) {
-      if (!ready()) { flag = ' ss-nudge'; api.sfx('pop'); redraw(api); return talk(api, [PICK]); }
+      if (!ready()) { flag = ' ss-nudge'; api.sfx('pop'); redraw(api); return talk(api, [LG.audio.instr(PICK)]); }
       spec = specOf(sel); S = built(spec); phase = 2; tick++; api.K.idleN = 0;
       api.clearIdle(); api.draw(); api.setCap(it.caption); api.setMood('cheer'); api.sfx('pop');
-      if (askRead) api.prompt(); else speak(api, false);
+      if (askRead) api.prompt(); else if (LG.audio.readSelf()) linger(api, 2); else speak(api, false);   // reading mode: she reads her sentence (the speaker reads it to her)
     }
     /* Ollie reads the sentence, and each word lights up while it is said */
     function speak(api, lead) {
@@ -726,7 +728,7 @@
     __words: { K_AN, K_HAS, K_OBJ, K_NOUN, K_SIGHT, LOOK_AN, LOOK_TH },
     __build: { make: buildItem, wants: wantsBuild, Q: BUILD_Q, ACTS: Object.keys(ACTS), canDo, built, drawable, scene: actScene, pic: scene, inside, OPEN: Object.keys(OPEN), fav: toggleFav, favs: favList, FAV_MAX },
     skills: SKILLS,
-    how: silentHow,
+    how: silentHow, readHow: lv => (SILENT[lv] ? '' : 'Read the silly sentence. Tap the picture that matches.'),
     check(it) {
       if (it.say || it.build) return '';
       const n = it.cards.length; if (new Set(it.cards.map(c => c.id)).size !== n) return 'duplicate card';

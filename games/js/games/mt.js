@@ -311,7 +311,7 @@
         if (it.found.length === 2) { api.right(e, { caption: `Yes! ${cd.x} and ${cd.y} make ${n} too!`, parts: [YES, num(cd.x), AND, num(cd.y), MAKE, num(n)] }); return; }
         /* the second way is the same question: the hint count is NOT started again, so a hinted first way cannot count as first try */
         it.answer = cards.find(x => x.ok && !it.found.includes(x.id)).id; api.sfx('ok');
-        api.say([num(cd.x), AND, num(cd.y), MAKE, num(n), { k: 'mt_another', t: 'Find another way!' }]).then(ok => { api.setCap('Find another way!'); if (ok && api.live()) api.armIdle(); });
+        api.say([num(cd.x), AND, num(cd.y), MAKE, num(n), LG.audio.instr({ k: 'mt_another', t: 'Find another way!' })]).then(ok => { api.setCap('Find another way!'); if (ok && api.live()) api.armIdle(); });
       },
     };
     return it;
@@ -419,7 +419,8 @@
     const text = g.tk.map(x => x === 'Q' ? '?' : x).join(' ');
     const it = { key, skill: sk, type: 'eq', fam: g.fam || null, miss: g.miss || null, array: arr, answer: 'n' + ans, cards, cls: 'n3 mt mt-eq' + (g.fam ? ' mt-famq' : '') + (arr ? ' mt-arrq' : ''),
       desc: text + (g.arr ? ' with an array' : g.grp ? ' with equal groups' : g.fam ? ' (fact family)' : ''),
-      caption: text, prompt: [q].concat(stem), promptShort: stem,
+      caption: text, readCap: `${q.t} ${text}`,   // reading mode (js/kit.js): what to do, then the number sentence
+      prompt: [q].concat(stem), promptShort: stem,
       target: `<span class="mtf mt-equation">${pics}<span class="mt-eqt">${eqHTML(g.tk)}</span></span>`,
       right: () => {
         const e = qs('.k-q .mt-eqt'), b = qs('.k-q .mt-famb');
@@ -507,7 +508,8 @@
         const K = api.K; if (K) K.hint = 0;
         it.busy = true; setTimeout(() => { it.busy = false; }, 700);   // a double tap is not an answer to the next fact
         redraw(); api.sfx('ok'); api.setCap(it.caption);
-        api.say(full(f).concat(stem(now()))).then(ok => { if (ok && api.live()) api.armIdle(); });
+        api.say(full(f).concat(LG.audio.instr(stem(now())))).then(   // reading mode: the next question is read from the house, not said
+          ok => { if (ok && api.live()) api.armIdle(); });
       } };
     return it;
   }

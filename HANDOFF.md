@@ -1,6 +1,6 @@
 # Ollie's Playground: Handoff
 
-**Last updated:** 2026-12-09 · **Live version:** `pip-v49` (see `git log` for HEAD)
+**Last updated:** 2026-12-10 · **Live version:** `pip-v55` (see `git log` for HEAD)
 
 **Purpose:** the one document to read to resume this project cold.
 
@@ -10,7 +10,7 @@
 
 ## 1. What this is (30-second version)
 
-Ten learning games for one young child (reading and early math, levels Beginner, Kindergarten, 1st, 2nd, 3rd). It is a plain HTML / CSS / JS app with no build step, it works offline once installed on a tablet, and all progress stays on the device. The child it is built for tends to guess at words and has trouble with stop consonants, so the games are built to make guessing unrewarding and to have her say sounds and words aloud to a grown-up.
+Learning games for one young child (reading and early math, levels Beginner, Kindergarten, 1st, 2nd, 3rd). The home screen has four tiles: **Ollie's Adventure Map** (eight week-by-week trails), **Ollie's Arcade** (nine timed drill games), **Ollie's Treehouse** (the ten original games and Stories) and **My Stickers**. It is a plain HTML / CSS / JS app with no build step, it works offline once installed on a tablet, and all progress stays on the device. The child it is built for tends to guess at words and has trouble with stop consonants, so the games are built to make guessing unrewarding and to have her say sounds and words aloud to a grown-up.
 
 - Play it: `https://zchance.github.io/ednpdacowklzxv/games/`
 - Everything about how the games behave: `games/README.md`
@@ -30,7 +30,7 @@ Ten learning games for one young child (reading and early math, levels Beginner,
 2. **QA-1 has not been confirmed by the owner** on the tablet yet. If the "in" pictures are accepted, record that as the baseline in `QA_LEDGER.md`.
 3. **The character is Ollie everywhere** (D20): voice, captions, app title. Nothing open.
 4. **Card piles do not appear on every round** (D9). Kindergarten rounds on other skills, and all of 3rd grade, have none.
-5. **Not built, not requested:** test-out challenges and the hundred chart from the requirements spec (D12).
+5. **Test-out challenges and the hundred chart are built** (D37 hundred chart in Math Trail 2, D38 "I know this!" test-out on trails), replacing D12. Nothing open.
 6. **Smaller gaps:** the report tips ("To try away from the screen") are skill-specific for every Beginner and Kindergarten skill, but 1st to 3rd grade skills still fall back to one tip per game (92 skills). Answer cards still hold their speaker button inside the card (a screen-reader issue only; near misses are handled, D19).
 7. **Ollie's Adventure Map (D21 to D28).** The hub tile opens a painted map with eight places, and all eight trails are built and stand alone (none plays rounds of the older games): Little Steps (24 weeks, `games/js/map/ls.js`), Math Trail (36 weeks, `mt.js`), Words & Letters, Discover the World, Feelings & Friends, Art & Music, Healthy & Safe (24 weeks each), and Math Trail 2 for 2nd grade (36 weeks, `mt2.js`, D33). Every step is a week of five days (D28, QA-4): 2-3 activities and 10-14 questions a day, and days 4-5 bring back earlier weeks. A day ends with "Day N done!", its stars and five day dots. Deployed. Checked on screen on 2026-12-09: a sample of question types of every trail, one full day played through twice, and the new hands-on forms. **Not checked on the tablet by the owner yet.** Known soft spots: the painted thing in the Little Steps "where is it" cards is still small; the drawn clay card is flat next to painted cards; three recordings the speech check still flags are worth a listen ("You finished", "You learned", and the week 16 Words lesson "Sh, ch and th").
 8. **Pinch-zoom** stays blocked (`user-scalable=no`): the owner said on 2026-12-08 that this is fine. Closed.
@@ -38,7 +38,13 @@ Ten learning games for one young child (reading and early math, levels Beginner,
 10. **Arcade tickets and the Prize Corner (D43)** are live in pip-v55: checked on screen (buying, wearing, the limit message); all seven lines recorded. Nothing open.
 11. **Ollie's Arcade (D44, D45)** is live in pip-v55: the engine and nine games (Math Blast, Number Runner, Bigger or Smaller, Coin Rush, Clock Dash, Pair Pop, Word Whack, Sound Pop, Spell Race), all lines recorded; the Number Runner "quick sums" and Spell Race "vowel teams" announcements were re-recorded as longer, clearer sentences in pip-v53 (saved as new _v2 files so devices do not re-download every clip). Each game was played on screen at 375x667 and 1024x768 with a right and a wrong answer. Possible tidy-up, not requested: an engine `easyLabel` option (four games relabel the Easy switch in their own CSS), a signal when intro lines finish, per-item speed windows and built-in swipe input.
 12. **Ollie's Treehouse (D46)** is live in pip-v55: the home screen is four tiles and the original games and Stories are in the Treehouse. Checked on screen at 375x667, 768x1024 and 1024x768 with no scrolling; home buttons and back return to the Treehouse. Nothing open.
-13. **No level picker (D47)** is live in pip-v55. Nothing open; the level-up celebration still names the new level ("Kindergarten is open"), which the owner may want reworded.
+13. **No level picker (D47)** is live in pip-v55. The level-up celebration still names the new level ("Kindergarten is open"); the owner chose to keep it (D48). Nothing open.
+
+**Waiting on the owner (nothing to build until then):**
+- Try it on the tablet: the "in" pictures (QA-1) and the Adventure Map trails have only been checked here, not by the owner.
+- Listen to the three recordings the speech check flags ("You finished", "You learned", week 16 Words "Sh, ch and th") and say whether any need a re-take.
+
+**Known gaps nobody has asked to fix:** 1st to 3rd grade report tips (92 skills share one tip per game, item 6); card piles missing on some Kindergarten skills and all of 3rd grade (item 4); the small painted thing in Little Steps "where is it" cards and the flat clay card (item 7); speaker buttons inside answer cards (screen readers only, item 6); the arcade engine tidy-ups in item 11 (invisible to the child).
 
 **Repo state:** everything on `fixes/review-2026-12` is committed and pushed to `main` (pushing `main` publishes). All 798 new trail lines are recorded (`node tools/map-clips.js` reports 0 not recorded); every trail picture is painted and passed QA-3.
 
@@ -93,11 +99,13 @@ Ten learning games for one young child (reading and early math, levels Beginner,
 | D45 | **Eight more Ollie's Arcade games, each in its own file on the shared engine (D44), tile order = script order: Math Blast, Number Runner (`nr`: before/after, skip counting, quick sums), Bigger or Smaller (`bs`: dots, numbers to 20/100/1000, sums and facts; crocodile mouths, tap or swipe), Coin Rush (`cr`: US coin totals, pennies and nickels up to all four coins and big money), Clock Dash (`ck`: o'clock and half past, quarter past/to, five minutes, any minute; pick the clock), Pair Pop (`pr`: pop two bubbles that make 10, 20, 100 with tens, 100), Word Whack (`ww`: Ollie says a sight word, tap it; levels 1-5), Sound Pop (`sp`: pop the picture that starts or ends with a sound), Spell Race (`wr`: build the spoken word from letter tiles; three-letter words, blends, vowel teams, long words).** Each has its own best per choice, ghost race, tickets (`ab:<id>`), report lines, `tools/t-<id>.js` and `tools/new-clips/<id>.json`; 41 new lines recorded. Games that have no typed answer hide or relabel the Easy switch in their own CSS (an engine `easyLabel` option is a possible later tidy-up). The arcade list switches to a fixed 3-column grid of smaller tiles from five games on (`.ab-tiles.many`), and the shared menu is one shrinkable column with a smaller title on narrow phones, so nothing is pushed off a 375-wide screen. Also: `tools/t-check.js` miss text uses made-up words so a real question can no longer add to its miss count (a test that failed now and then); Feelings `lpart` picks from every combination and `fresh` tries 200 times (no repeats). | Owner: "build all of the suggested games" (the drill games list after Math Blast). | 2026-12-09 |
 | D46 | **Ollie's Treehouse: the ten original games and Stories on a screen of their own (`rTh` in `games/js/app.js`, `css/th.css`).** The home screen is four tiles: the Adventure Map, Ollie's Arcade, Ollie's Treehouse, My Stickers. A game started from the Treehouse (or a Treehouse game opened from a ticket-limit suggestion) returns to the Treehouse with its home buttons and the back gesture (`room`, `backOf`); everything else still goes home. The name was the owner's pick of four (a place, like the map and the arcade; owls live in trees). Ollie names it on opening (`new_th_title`). Test `tools/t-th.js`. | The home screen had grown to 14 tiles; the owner asked for the original games to be grouped like the map and the arcade. | 2026-12-10 |
 | D47 | **The child never sees or picks a level.** Every game (Sound Hunt `shLevel` in `games/js/app.js`; the kit games `curLevel` in `games/js/kit.js`) starts at the highest open level: the one a grown-up set, or the highest she has earned. The "Which adventure?" Beginner / Kindergarten picker is gone. A grown-up moving a game down (holding it at a level) moves where she plays. The level-up celebration after earning a level is unchanged. Test `tools/t-nopick.js`. | The owner set a player to Kindergarten and she was asked to choose between two levels on every game; the owner ruled that a parent's choice or an earned level is simply where the child is. | 2026-12-10 |
+| D48 | **The level-up celebration keeps naming the level** ("Level up!", a medal, "<Level> is open", Ollie: "A new level is open!"). D47 hides level choices from the child; it does not remove levels from celebrations. | Offered a rewording without levels after D47; the owner said to keep it as is. | 2026-12-10 |
 
 ## 4. Architecture in brief
 
-- `games/index.html` loads everything; `games/sw.js` caches it for offline play. **Bump `VERSION` in `games/sw.js` after any change to a shell file**, and add new files to its `SHELL` list. The next change needs `pip-v37`.
+- `games/index.html` loads everything; `games/sw.js` caches it for offline play. **Bump `VERSION` in `games/sw.js` after any change to a shell file**, and add new files to its `SHELL` list. The next change needs `pip-v56`; `tools/t-arcade.js` and `tools/t-ck.js` assert the exact `VERSION` string, so update them with each bump. The sound cache has its own key: re-recording a clip **under the same file name** would need that key bumped and every device would re-download all clips (about 37 MB), so a re-take is saved under a new name (`_v2`) instead.
 - `games/js/app.js` and `games/js/data.js`: the hub, the grown-up area and Sound Hunt.
+- `games/js/map/`: the Adventure Map and its eight trails (`trail.js` runs a trail day). `games/js/arcade.js`: the arcade engine; each arcade game is a file in `games/js/games/` (`mb`, `nr`, `bs`, `cr`, `ck`, `pr`, `ww`, `sp`, `wr`). `games/js/tickets.js`: arcade tickets and the Prize Corner.
 - `games/js/kit.js`: the shared engine for the other nine games (hints, stars, mastery, levels, the warm-up check). Each game in `games/js/games/` registers itself with `LG.kit.register({...})`. A game's level is stored as an index, `LG.kit.gp(profile, id).lv`.
 - `games/js/store.js`: saving and upgrading saved data (local storage key `lg.v1`).
 - `games/js/report.js`: summary, per-game and check reports.
@@ -116,7 +124,7 @@ Ten learning games for one young child (reading and early math, levels Beginner,
 
 ## 6. Working agreements
 
-- **Before showing or shipping a change:** run all twelve test files from the repo root (`node tools/t-shared.js` and the rest) and check exit codes directly; check the change against every rule in `QA_LEDGER.md`; look at the real screen for anything visual.
+- **Before showing or shipping a change:** run all 38 test files from the repo root (`for f in tools/t-*.js; do node $f; done`; `tools/t-shared.js` alone takes about 8.5 minutes, so allow 15). `tools/t-sp.js` failed once and then passed 48 runs in a row: if it fails, run it again before hunting for a bug and check exit codes directly; check the change against every rule in `QA_LEDGER.md`; look at the real screen for anything visual.
 - **Preview locally:** serve the repo root (`python -m http.server 8765 --bind 127.0.0.1`) and open `/games/index.html?nosw`.
 - **Commit or push only when the owner asks** (D6). Scan the staged diff for personal details first (D2).
 - **Tablet first.** Check a tablet-sized screen, then a phone in both directions. Touch targets stay at 44 px or more.

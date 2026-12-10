@@ -152,16 +152,11 @@
     const p = S.current();
     const up = S.checkUnlock(p);   // progress from earlier play can open a level the first time she comes back
     if (up) return levelUpScreen({ game: 'sh', level: up, from: S.LEVELS[S.LEVELS.indexOf(up) - 1] });
-    if (p.unlocked.K) levelChooser(); else startRound('B');
+    startRound(shLevel(p));   // the child never picks a level: she plays where she is (D47)
   }
   function setCap(t) { const c = document.getElementById('cap'); if (c) c.textContent = t; }
-  function levelChooser() {
-    const p = S.current(), lv = S.LEVELS.filter(l => p.unlocked[l] && D.SKILLS.some(x => x.level === l));
-    const demo = (p.shPlace && p.shPlace.demo) || [], done = l => S.levelComplete(p, l) || demo.includes(l);   // a level shown in a warm-up check is not suggested again
-    const rec = lv.slice().reverse().find((l, i, arr) => !done(l) && (i === arr.length - 1 || done(arr[i + 1]))) || lv.find(l => !done(l)) || lv[lv.length - 1];
-    $ov.innerHTML = `<div class="modal"><div class="panel choose" role="dialog" aria-modal="true" aria-label="Which level?"><h2>Which adventure?</h2>${LG.kit.levelChoices(lv, rec, 'data-act="level"')}
-      <button class="btn round close" data-act="close-modal" aria-label="Close">${UI.x}</button></div></div>`;
-  }
+  /* D47: Sound Hunt's level: the highest one that is open (set by a grown-up, or earned). The child never picks a level. */
+  function shLevel(p) { const lv = S.LEVELS.filter(l => p.unlocked[l] && D.SKILLS.some(x => x.level === l)); return lv[lv.length - 1] || 'B'; }
 
   /* ------------------------------ Sound Hunt ------------------------------ */
   const CONFUSE = { b: 'p', p: 'b', d: 't', t: 'd', m: 'n', n: 'm', k: 'g', g: 'k', f: 'v', s: 'z' };

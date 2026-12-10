@@ -94,6 +94,8 @@
   function topIdx(p, id) { const g = gp(p, id); let i = g.lv != null ? g.lv : (g.K ? 1 : 0); if (p.startLevel === 'K' && !g.hold && g.start == null) i = Math.max(i, 1); return Math.min(i, LV.length - 1); }
   const maxIdx = id => { let m = 1; LV.forEach((l, i) => { if (hasLevel(id, l)) m = i; }); return m; };
   function unlockedLevels(p, id) { return LV.slice(0, topIdx(p, id) + 1).filter(l => hasLevel(id, l)); }
+  /* D47: where she is: the level a grown-up set, or the highest one she has earned. Every game starts there; she is never asked to pick. */
+  function curLevel(p, id) { const u = unlockedLevels(p, id); return u[u.length - 1] || LV.find(l => hasLevel(id, l)) || 'B'; }
   function kUnlocked(p, id) { return topIdx(p, id) >= 1; }
   /* the level to suggest: the highest unlocked level that is not mastered yet */
   function recLevel(p, id) { const g = gp(p, id), all = unlockedLevels(p, id), fl = all.filter(l => LV.indexOf(l) >= (g.start || 0)), u = fl.length ? fl : all; return u.slice().reverse().find((l, i, a) => !levelMastered(p, id, l) && (i === a.length - 1 || levelMastered(p, id, a[i + 1]))) || u.find(l => !levelMastered(p, id, l)) || u[u.length - 1]; }
@@ -140,16 +142,11 @@
     const up = checkUnlock(p, id);
     if (up && up !== 'done') return app().levelUpScreen({ game: id, level: up, from: LV[LV.indexOf(up) - 1] });   // progress carried over from earlier play
     const g = gp(p, id); if (g.fresh) { g.fresh = false; S.save(); return start(id, LV[g.lv || 0]); }   // first play after a grown-up reset starts at the chosen level
-    if (unlockedLevels(p, id).length > 1) chooser(id); else start(id, 'B');
+    start(id, curLevel(p, id));   // the child never picks a level: she plays where she is (D47)
   }
   /* shared by every game: one button per unlocked level, the suggested one pulses */
   function levelChoices(levels, rec, attrs) {
     return `<div class="choices n${levels.length}">${levels.map(l => `<button class="big-choice ${l === rec ? 'rec' : ''}" ${attrs} data-l="${l}" style="--a:${LVC[l]}" aria-label="${LVN[l]}"><span>${Array.from({ length: LV.indexOf(l) + 1 }, () => star('#ffd93d')).join('')}</span><b>${LVN[l]}</b></button>`).join('')}</div>`;
-  }
-  function chooser(id) {
-    const p = S.current();
-    $ov.innerHTML = `<div class="modal"><div class="panel choose">${levelChoices(unlockedLevels(p, id), recLevel(p, id), `data-act="k-level" data-g="${id}"`)}
-      <button class="btn round close" data-act="close-modal" aria-label="Close">${UI.x}</button></div></div>`;
   }
   /* opts (from Ollie's Adventure Map, js/trail.js): { skills: [skill ids to practise, in turn], total: questions in this round, trail: what to report back, easy: the easiest form of each question (day 1 of a week),
      testout: { intro: line said before the first question } = the "I know this!" challenge (see "test-out" below) } */

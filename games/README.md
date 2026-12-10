@@ -60,6 +60,7 @@ Each game has five levels (Beginner, Kindergarten, 1st to 3rd Grade) and each le
 
 - A question is **first-try** (right with no wrong tap and no hint), **missed** (a wrong tap came first), or **practice** (right after a hint; counts neither for nor against).
 - A question with several wrong taps is one miss, not several.
+- **The child never sees or picks a level** (D47). Every game starts where she is: the level a grown-up set (the new-player level, a game held at a level, a warm-up check's placement) or the highest level she has earned. Before, a player with two open levels was shown a Beginner / Kindergarten choice on every game. Test: `tools/t-nopick.js`.
 - Mastering every skill of a level opens the next level of that game. A grown-up can also mark a skill mastered or needing practice, hold a game at a level (up or down), or start a game over; each of these is written to "Level history".
 
 ## Warm-up check (placement)

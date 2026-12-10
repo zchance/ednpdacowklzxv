@@ -29,7 +29,7 @@
   const SYM = { ba: '8 ?', skip: '2 4', sum: '+ −' };
   const STEPS = [2, 5, 10, 3, 4], SOPS = ['add', 'sub', 'mix'], SUMS = [10, 20], BAS = ['after', 'before', 'both'], UPTO = [20, 100];
   /* New spoken lines (tools/new-clips/nr.json): the game's name and one line per mode, all instructions (the engine marks them). */
-  const NEW = { title: 'Number Runner!', ba: 'Before and after!', skip: 'Skip counting!', sum: 'Quick sums!' };
+  const NEW = { title: 'Number Runner!', ba: 'Before and after!', skip: 'Skip counting!', sum: "Let's do some quick sums!" };
   const line = k => ({ k: 'new_nr_' + k, t: NEW[k] });
   const T = AB.T, ARRIVE = T.bonusMs, GRACE = 150, S0 = 0.52, MAX_PARTS = 40, MISS = -1;
   const GX = [1 / 6, 1 / 2, 5 / 6];   // the lanes' centres, as a part of the road's width

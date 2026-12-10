@@ -41,7 +41,7 @@ const root = path.join(__dirname, '..', 'games');
   ok(!/arcade-example/.test(html0) && !/arcade-example/.test(sw), 'the example is not part of the app');
   ok(html0.indexOf('js/arcade.js') < html0.indexOf('js/games/mb.js') && html0.indexOf('css/arcade.css') < html0.indexOf('css/mb.css'), 'the engine loads before the games');
   ['js/arcade.js', 'css/arcade.css'].forEach(f => ok(sw.includes(`'${f}'`), 'sw.js caches ' + f));
-  ok(/VERSION = 'pip-v52'/.test(sw), 'VERSION unchanged');
+  ok(/VERSION = 'pip-v53'/.test(sw), 'VERSION unchanged');
 
   /* 3. a round of the example game with no screen: the engine's timing, scoring, adaptive pick and saving */
   {

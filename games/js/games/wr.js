@@ -46,7 +46,7 @@
   const MODE_IDS = MODES.map(m => m.id);
   const DISTRACT = { cvc: 2, blend: 3, team: 3, long: 4 };   // how many wrong letters join the word's letters (none with Easy)
   /* New spoken lines (tools/new-clips/wr.json): the game's name and one line per mode. */
-  const NEW = { new_wr_title: 'Spell Race!', new_wr_cvc: 'Three-letter words!', new_wr_blend: 'Blends!', new_wr_team: 'Vowel teams!', new_wr_long: 'Long words!' };
+  const NEW = { new_wr_title: 'Spell Race!', new_wr_cvc: 'Three-letter words!', new_wr_blend: 'Blends!', new_wr_team: "Let's spell words with vowel teams!", new_wr_long: 'Long words!' };
   const line = k => ({ k: 'new_wr_' + k, t: NEW['new_wr_' + k] });
 
   /* the word's recorded clip: Word Builder's own lookup order */

@@ -3226,7 +3226,7 @@
   A.new_cr_title = 'audio/new_cr_title.mp3';
   A.new_nr_ba = 'audio/new_nr_ba.mp3';
   A.new_nr_skip = 'audio/new_nr_skip.mp3';
-  A.new_nr_sum = 'audio/new_nr_sum.mp3';
+  A.new_nr_sum = 'audio/new_nr_sum_v2.mp3';
   A.new_nr_title = 'audio/new_nr_title.mp3';
   A.new_pr_m100 = 'audio/new_pr_m100.mp3';
   A.new_pr_m20 = 'audio/new_pr_m20.mp3';
@@ -3239,7 +3239,7 @@
   A.new_wr_blend = 'audio/new_wr_blend.mp3';
   A.new_wr_cvc = 'audio/new_wr_cvc.mp3';
   A.new_wr_long = 'audio/new_wr_long.mp3';
-  A.new_wr_team = 'audio/new_wr_team.mp3';
+  A.new_wr_team = 'audio/new_wr_team_v2.mp3';
   A.new_wr_title = 'audio/new_wr_title.mp3';
   A.new_ww_l1 = 'audio/new_ww_l1.mp3';
   A.new_ww_l2 = 'audio/new_ww_l2.mp3';

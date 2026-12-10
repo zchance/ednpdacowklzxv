@@ -407,7 +407,7 @@ Each game's name and mode names, said like Math Blast's at the start of a round 
 | `new_nr_title` | Number Runner! |
 | `new_nr_ba` | Before and after! |
 | `new_nr_skip` | Skip counting! |
-| `new_nr_sum` | Quick sums! |
+| `new_nr_sum` | Let's do some quick sums! |
 | `new_bs_title` | Bigger or Smaller! |
 | `new_bs_dots` | Dots! |
 | `new_bs_n20` | Numbers to twenty! |
@@ -443,5 +443,5 @@ Each game's name and mode names, said like Math Blast's at the start of a round 
 | `new_wr_title` | Spell Race! |
 | `new_wr_cvc` | Three-letter words! |
 | `new_wr_blend` | Blends! |
-| `new_wr_team` | Vowel teams! |
+| `new_wr_team` | Let's spell words with vowel teams! |
 | `new_wr_long` | Long words! |

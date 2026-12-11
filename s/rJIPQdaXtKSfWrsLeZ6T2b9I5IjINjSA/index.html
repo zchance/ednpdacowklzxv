@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#34406e">
+<title>Pie Face</title>
+<style>
+:root{--bg:#34406e;--panel:#fbf6ec;--ink:#24211c;--accent:#e8a33d;--good:#2f8f5b;--muted:#7b7266;--hl:#ffe08a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Atkinson Hyperlegible","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-text-size-adjust:100%}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
+#top{flex:none;display:flex;align-items:center;gap:12px;padding:8px 14px;background:#262f57;color:#fff;min-height:56px}
+#top .t{flex:1;font-size:18px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iconbtn{background:#4d5c9a;color:#fff;border:0;border-radius:12px;font-size:22px;min-width:48px;height:48px;cursor:pointer}
+.iconbtn:disabled{opacity:.35}
+#bigplay{min-width:64px;width:64px;height:64px;border-radius:50%;font-size:26px;background:#2f8f5b;color:#fff;border:3px solid #fff;box-shadow:0 3px 0 rgba(0,0,0,.35);letter-spacing:-3px;line-height:1;padding:0}
+#bigplay[data-state=playing]{background:#e8a33d;color:#2a1b05}
+#bigplay:active{transform:translateY(2px)}
+#picwrap{flex:none;position:relative;background:#000;height:min(46vh,calc(100vw*0.75));display:flex;justify-content:center;align-items:center;overflow:hidden}
+#picwrap img{max-width:100%;max-height:100%;object-fit:contain;display:block;transition:opacity .25s;position:relative}
+#picwrap #picbg{position:absolute;inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);max-width:none;max-height:none;object-fit:cover;filter:blur(22px) brightness(.55)}
+#picwrap img.fade{opacity:0}
+#pdots{position:absolute;bottom:8px;left:0;right:0;text-align:center}
+#pdots span{display:inline-block;width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.4);margin:0 3px;box-shadow:0 0 2px rgba(0,0,0,.6)}
+#pdots span.on{background:#fff}
+#scroller{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--panel)}
+#page{max-width:900px;margin:0 auto;padding:18px 22px 40px}
+#where{font-size:16px;color:var(--muted);margin:2px 0 4px}
+h1{font-size:30px;margin:0 0 10px;line-height:1.2}
+#booktitle{display:none;font-size:clamp(28px,4vw,38px);color:#8a3b12;margin:0 0 6px}
+#text p{font-size:clamp(23px,3.1vw,30px);line-height:1.6;margin:0 0 .8em}
+#text em{font-style:italic}
+#text b{font-weight:800}
+.w{border-radius:6px;padding:0 1px;transition:background .12s;cursor:pointer}
+.w.cur{background:var(--hl);box-shadow:0 0 0 2px var(--hl)}
+#readbar{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 14px}
+.btn{font:inherit;font-size:22px;border:0;border-radius:16px;padding:14px 20px;cursor:pointer;min-height:60px}
+#read{background:#2f5f9f;color:#fff;min-width:210px}
+#read[data-state=playing]{background:#1f7a52}
+#speedbox{display:flex;flex-direction:column;justify-content:center;font-size:16px;color:var(--muted);min-width:180px;flex:1;max-width:320px}
+#speedbox input{width:100%;height:36px;accent-color:#2f5f9f}
+#nav{display:flex;gap:14px;margin-top:14px;flex-wrap:wrap}
+.choice{font:inherit;font-size:clamp(22px,3vw,28px);font-weight:700;border:0;border-radius:18px;padding:16px 22px;min-height:72px;cursor:pointer;background:var(--accent);color:#2a1b05;box-shadow:0 4px 0 #b97b1f;flex:1;min-width:200px}
+.choice:active{transform:translateY(3px);box-shadow:0 1px 0 #b97b1f}
+.choice.home{background:#e9e1d3;color:#2a2318;box-shadow:0 4px 0 #b8ab95}
+.choice[hidden]{display:none}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:10}
+#modal.show{display:flex}
+#card{background:#fff;border-radius:18px;max-width:640px;width:92vw;max-height:88vh;overflow:auto;padding:20px 22px}
+#card h2{margin:0 0 6px}
+#card label.chk{display:flex;gap:10px;align-items:center;font-size:17px;margin:12px 0}
+#card label.chk input{width:26px;height:26px}
+#card .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+#card .row .btn{font-size:18px;min-height:50px;padding:10px 16px;background:#eee}
+#card ol{padding-left:24px;font-size:17px;columns:2}
+#card ol li{padding:3px 0;cursor:pointer;color:#2f5f9f;break-inside:avoid}
+@media (orientation:landscape) and (max-height:700px){#picwrap{height:42vh}}
+@media (max-width:560px){#top{gap:6px;padding:6px 8px}#top .t{font-size:15px}#card ol{columns:1}}
+/*booklink*/#homeBtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;font-size:19px;font-weight:700;min-width:52px;height:52px;padding:0 14px 0 10px;border-radius:26px;background:#f4c542;color:#2a1b05;border:3px solid #fff;box-shadow:0 3px 0 rgba(0,0,0,.35);white-space:nowrap;flex:none;font-family:inherit}#homeBtn .hi{font-size:25px;line-height:1}#homeBtn:active{transform:translateY(2px)}a.choice{text-decoration:none;display:flex;align-items:center;justify-content:center;text-align:center}a.choice[hidden]{display:none}@media (max-width:600px){#homeBtn .hl{display:none}#homeBtn{padding:0;width:52px}}
+</style>
+</head>
+<body>
+<div id="top">
+  <a class="iconbtn" id="homeBtn" href="../A3BAM2Ki5G3gwtSLgdv4FzKtEKiQoc4X/" title="My Books" aria-label="My Books"><span class="hi" aria-hidden="true">&#128218;</span><span class="hl">My Books</span></a>
+  <button class="iconbtn" id="backTop" title="Previous page" aria-label="Previous page">&#8630;</button>
+  <div class="t" id="toptitle">Pie Face</div>
+  <button class="iconbtn" id="bigplay" data-state="idle" title="Play (read to me)" aria-label="Play (read to me)">&#9654;</button>
+  <button class="iconbtn" id="menuBtn" title="Grown-up menu" aria-label="Grown-up menu">&#9881;</button>
+</div>
+<div id="picwrap"><img id="picbg" alt="" aria-hidden="true"><img id="pic" alt=""><div id="pdots"></div></div>
+<div id="scroller"><div id="page">
+  <h1 id="booktitle"></h1>
+  <div id="where"></div>
+  <h1 id="title"></h1>
+  <div id="readbar"><button class="btn" id="read" data-state="idle">&#9654; Read to me</button>
+    <label id="speedbox" for="speed"><span>Speed <b id="speedVal"></b></span><input type="range" id="speed" min="0.6" max="1.4" step="0.05" value="1" aria-label="Reading speed"></label></div>
+  <div id="text"></div>
+  <div id="nav">
+    <button class="choice home" id="prevBtn" type="button">&#8592; Back a page</button>
+    <button class="choice" id="nextBtn" type="button">Next page &#8594;</button>
+    <button class="choice" id="againBtn" type="button" hidden>&#8634; Read it again</button>
+    <a class="choice home" id="booksBtn" href="../A3BAM2Ki5G3gwtSLgdv4FzKtEKiQoc4X/" hidden>&#128218; Back to my books</a>
+  </div>
+</div></div>
+<div id="modal"><div id="card">
+  <h2>Grown-up menu</h2>
+  <label class="chk"><input type="checkbox" id="auto" checked> Keep reading: turn the page and read the next one by itself</label>
+  <div>Go to a page:</div>
+  <ol id="pageList"></ol>
+  <div class="row">
+    <button class="btn" id="mStart">Start over</button>
+    <button class="btn" id="mClose">Close</button>
+  </div>
+</div></div>
+<script>
+var STORY = {"title": "Pie Face", "storage_key": "pieFace.v1.", "scenes": [{"id": "p01", "title": "The Pie on the Windowsill", "place": "Grandma Badger's kitchen", "image": "img/p01.jpg", "paragraphs": ["Grandma Badger baked a blueberry pie. It was round and purple and warm, and she set it on the windowsill to cool.", "\"Nobody touch this pie,\" she said. \"It is for supper.\"", "Then she went outside to hang up the washing."]}, {"id": "p02", "title": "Just One Taste", "place": "Under the kitchen window", "image": "img/p02.jpg", "paragraphs": ["Along came Bramble the bear cub. He sniffed. He sniffed again. His tummy rumbled like a little thunderstorm.", "\"Just one taste,\" said Bramble. \"One tiny taste can't hurt.\""]}, {"id": "p03", "title": "Uh-Oh", "place": "Grandma Badger's kitchen", "image": "img/p03.jpg", "paragraphs": ["One tiny taste turned into one big bite. One big bite turned into two big bites. And two big bites turned into the whole entire pie.", "Bramble licked the plate until it was shiny.", "\"Uh-oh,\" said Bramble."]}, {"id": "p04", "title": "Your Face Is Blue", "place": "The kitchen door", "image": "img/p04.jpg", "paragraphs": ["Moss the turtle came walking by. Very, very slowly.", "\"Hello, Bramble,\" said Moss. \"Your face is blue.\"", "\"No it isn't,\" said Bramble.", "Moss looked at him for a long time. \"It is very blue.\""]}, {"id": "p05", "title": "Who Ate My Pie?", "place": "Grandma Badger's kitchen", "image": "img/p05.jpg", "paragraphs": ["Then Grandma Badger came back inside. She looked at the empty plate. She looked at Bramble.", "\"Bramble,\" she said, \"did you eat my pie?\"", "\"No!\" said Bramble. \"Not me! A big blue cloud rained on me!\""]}, {"id": "p06", "title": "The Blue Cloud", "place": "The garden", "image": "img/p06.jpg", "paragraphs": ["Grandma Badger looked up at the sky. The sun was shining. There was not one single cloud.", "\"Hmm,\" said Grandma Badger. \"A blue cloud.\"", "\"There is pie on your ear,\" said Moss."]}, {"id": "p07", "title": "POOF!", "place": "The kitchen floor", "image": "img/p07.jpg", "paragraphs": ["Bramble covered his ear. \"That's not pie! I'm turning into a blueberry! It happens to bears sometimes!\"", "He curled up into a ball to show them. He rolled across the floor. Roll, roll, roll… BUMP! Right into the flour sack.", "POOF!", "Now Bramble was blue AND white."]}, {"id": "p08", "title": "The Pie Ate Itself", "place": "Grandma Badger's kitchen", "image": "img/p08.jpg", "paragraphs": ["\"Then who ate my pie?\" asked Grandma Badger.", "Bramble thought very hard. \"The pie ate itself,\" he said. \"It was very hungry.\"", "Moss blinked slowly. \"That is not how pies work.\""]}, {"id": "p09", "title": "Just a Bucket", "place": "Grandma Badger's kitchen", "image": "img/p09.jpg", "paragraphs": ["Bramble needed to hide his blue face. So he grabbed the mop bucket and put it on his head.", "\"Bramble isn't here,\" he said from inside the bucket. \"I am just a bucket. With legs.\""]}, {"id": "p10", "title": "BONK!", "place": "The kitchen door", "image": "img/p10.jpg", "paragraphs": ["The bucket with legs walked toward the door.", "BONK!", "It turned around and tried again.", "BONK!", "It tried one more time.", "BONK! *Ding-dong!* The bucket rang like a bell."]}, {"id": "p11", "title": "Heavy", "place": "The kitchen floor", "image": "img/p11.jpg", "paragraphs": ["Bramble sat down on the floor. Being a bucket was hard work.", "His head hurt from all the bonking. And his tummy felt heavy, and not just from the pie. It felt like he was carrying a big, heavy rock around inside him."]}, {"id": "p12", "title": "I Ate the Pie", "place": "Grandma Badger's kitchen", "image": "img/p12.jpg", "paragraphs": ["Bramble took off the bucket. His face was blue. His nose was white. And there was still pie on his ear.", "\"Grandma,\" he said in a small voice, \"I ate the pie. All of it. I'm sorry.\"", "And just like that, the heavy rock feeling went away.", "\"Oh!\" said Bramble. \"I feel as light as a feather!\""]}, {"id": "p13", "title": "Ask First", "place": "Grandma Badger's kitchen", "image": "img/p13.jpg", "paragraphs": ["Grandma Badger gave him a big hug, flour and all. \"Next time,\" she said, \"ask first. Now come help me wash this plate, Pie Face.\"", "So Bramble washed the plate, and dried the plate, and swept up all the flour.", "Then Grandma Badger opened the oven. Inside was a second pie!", "\"This one,\" she said, \"is for everybody. At supper.\""]}, {"id": "p14", "title": "Pie for Everybody", "place": "The supper table", "image": "img/p14.jpg", "paragraphs": ["At supper, Bramble held up his paw. \"Grandma, may I please have some pie?\"", "\"Yes, you may,\" said Grandma Badger.", "When he was done, Moss looked at him for a long, long time. \"Your face is blue.\"", "\"That's okay,\" said Bramble. \"I asked first.\"", "**The End.**"]}]};
+var AUDIO = {"p01":{"src":"audio/p01.mp3","dur":18.599,"words":[[0.0,0.62],[0.62,1.12],[1.12,1.62],[1.62,1.82],[1.82,2.46],[2.46,2.94],[3.66,3.82],[3.82,4.02],[4.02,4.46],[4.46,4.88],[4.88,5.38],[5.38,5.82],[5.82,6.3],[6.66,7.06],[7.06,7.22],[7.22,7.48],[7.48,7.62],[7.62,7.76],[7.76,7.9],[7.9,8.5],[8.5,8.7],[8.7,9.1],[10.24,10.7],[10.7,11.16],[11.16,11.48],[11.48,12.0],[12.3,12.54],[12.54,12.88],[13.34,13.52],[13.52,13.7],[13.7,13.9],[13.9,14.3],[15.88,16.1],[16.1,16.32],[16.32,16.52],[16.52,17.08],[17.08,17.42],[17.42,17.56],[17.56,17.78],[17.78,17.92],[17.92,18.22]]},"p02":{"src":"audio/p02.mp3","dur":17.006,"words":[[0.0,0.38],[0.38,0.82],[0.82,1.48],[1.64,1.7],[1.7,1.9],[1.9,2.2],[3.04,3.18],[3.18,3.88],[4.82,4.94],[4.94,5.4],[5.4,5.72],[6.86,7.16],[7.16,7.76],[7.76,8.32],[8.32,8.64],[8.64,8.86],[8.86,9.1],[9.1,10.0],[11.2,11.62],[11.62,12.04],[12.04,12.74],[13.06,13.28],[13.28,13.84],[14.62,14.94],[14.94,15.54],[15.54,16.06],[16.06,16.52],[16.52,16.8]]},"p03":{"src":"audio/p03.mp3","dur":19.487,"words":[[0.0,0.36],[0.36,0.84],[0.84,1.38],[1.38,2.02],[2.02,2.36],[2.36,2.68],[2.68,3.14],[3.14,3.66],[4.38,4.8],[4.8,5.1],[5.1,5.62],[5.62,6.2],[6.2,6.56],[6.56,7.0],[7.0,7.38],[7.38,7.9],[8.58,8.72],[8.72,9.2],[9.2,9.62],[9.62,10.1],[10.1,10.52],[10.52,10.82],[10.82,11.08],[11.08,11.54],[11.54,12.44],[12.44,13.02],[14.16,14.48],[14.48,14.82],[14.82,15.04],[15.04,15.34],[15.34,15.64],[15.64,15.78],[15.78,15.92],[15.92,16.48],[17.58,18.28],[18.54,18.76],[18.76,19.28]]},"p04":{"src":"audio/p04.mp3","dur":19.879,"words":[[0.0,0.38],[0.38,0.6],[0.6,1.04],[1.04,1.32],[1.32,1.74],[1.74,2.28],[2.86,3.58],[3.96,4.3],[4.3,4.94],[6.2,6.72],[6.94,7.36],[7.92,8.08],[8.08,8.5],[9.12,9.3],[9.3,9.66],[9.66,9.94],[9.94,10.26],[11.14,11.4],[11.4,11.58],[11.58,12.1],[12.6,12.78],[12.78,13.3],[14.48,14.68],[14.68,15.0],[15.0,15.18],[15.18,15.34],[15.34,15.54],[15.54,15.78],[15.78,15.98],[15.98,16.62],[17.62,17.9],[17.9,18.44],[18.44,19.04],[19.04,19.56]]},"p05":{"src":"audio/p05.mp3","dur":18.677,"words":[[0.0,0.36],[0.36,0.88],[0.88,1.24],[1.24,1.48],[1.48,1.72],[1.72,2.38],[3.08,3.4],[3.4,3.64],[3.64,3.84],[3.84,3.98],[3.98,4.26],[4.26,4.7],[5.54,5.96],[5.96,6.32],[6.32,6.54],[6.54,7.04],[8.32,9.04],[9.2,9.4],[9.4,9.74],[10.44,10.56],[10.56,10.84],[10.84,11.2],[11.2,11.58],[11.58,12.02],[12.98,13.5],[13.88,14.06],[14.06,14.54],[15.0,15.16],[15.16,15.58],[16.14,16.38],[16.38,16.64],[16.64,16.92],[16.92,17.44],[17.44,17.8],[17.8,18.06],[18.06,18.42]]},"p06":{"src":"audio/p06.mp3","dur":16.771,"words":[[0.0,0.6],[0.6,0.94],[0.94,1.16],[1.16,1.4],[1.4,1.56],[1.56,1.72],[1.72,2.12],[2.88,2.98],[2.98,3.22],[3.22,3.44],[3.44,3.9],[4.62,4.74],[4.74,4.92],[4.92,5.18],[5.18,5.68],[5.68,6.26],[6.26,6.8],[7.68,8.38],[8.98,9.26],[9.26,9.74],[9.74,10.24],[10.94,11.2],[11.2,11.68],[11.68,12.28],[13.48,13.82],[13.82,14.04],[14.04,14.44],[14.44,14.78],[14.78,15.0],[15.0,15.42],[15.72,16.04],[16.04,16.4]]},"p07":{"src":"audio/p07.mp3","dur":23.797,"words":[[0.0,0.52],[0.52,0.84],[0.84,1.04],[1.04,1.32],[1.86,2.18],[2.18,2.38],[2.38,2.88],[3.28,3.72],[3.72,3.98],[3.98,4.24],[4.24,4.48],[4.48,5.12],[5.82,6.1],[6.1,6.48],[6.48,6.78],[6.78,7.04],[7.04,7.8],[8.48,8.6],[8.6,8.92],[8.92,9.14],[9.14,9.34],[9.34,9.52],[9.52,9.8],[9.8,10.04],[10.04,10.26],[10.26,10.56],[11.24,11.38],[11.38,11.74],[11.74,12.04],[12.04,12.24],[12.24,12.72],[13.44,13.82],[14.32,14.32],[14.74,15.1],[15.74,16.26],[16.84,17.32],[17.32,17.7],[17.7,18.02],[18.02,18.28],[18.28,18.68],[19.36,19.9],[20.78,21.2],[21.2,21.66],[21.66,21.88],[21.88,22.3],[22.3,23.0],[23.0,23.46]]},"p08":{"src":"audio/p08.mp3","dur":18.834,"words":[[0.0,0.32],[0.32,0.62],[0.62,0.88],[0.88,1.24],[1.24,1.66],[2.18,2.38],[2.38,2.9],[2.9,3.36],[4.5,4.96],[4.96,5.4],[5.4,5.92],[5.92,6.5],[7.34,7.84],[7.84,8.22],[8.22,8.62],[8.62,9.3],[9.68,9.84],[9.84,10.16],[10.48,10.76],[10.76,10.98],[10.98,11.4],[11.4,12.02],[13.58,13.84],[13.84,14.44],[14.44,15.06],[16.26,16.68],[16.68,16.92],[16.92,17.26],[17.26,17.72],[17.72,18.14],[18.14,18.68]]},"p09":{"src":"audio/p09.mp3","dur":14.446,"words":[[0.0,0.5],[0.5,0.82],[0.82,1.06],[1.06,1.46],[1.46,1.68],[1.68,2.02],[2.02,2.54],[2.9,3.24],[3.24,3.38],[3.38,3.78],[3.78,3.96],[3.96,4.18],[4.18,4.58],[4.58,5.1],[5.1,5.32],[5.32,5.48],[5.48,5.62],[5.62,5.78],[5.78,6.18],[7.12,7.8],[7.8,8.14],[8.14,8.58],[9.0,9.14],[9.14,9.44],[9.44,9.68],[9.68,10.08],[10.08,10.26],[10.26,10.6],[11.24,11.48],[11.48,11.66],[11.66,11.98],[11.98,12.2],[12.2,12.6],[13.28,13.56],[13.56,14.06]]},"p10":{"src":"audio/p10.mp3","dur":17.633,"words":[[0.0,0.22],[0.22,0.5],[0.5,0.68],[0.68,1.02],[1.02,1.48],[1.48,1.88],[1.88,2.12],[2.12,2.6],[3.22,3.66],[4.42,4.62],[4.62,4.88],[4.88,5.36],[5.36,5.88],[5.88,6.14],[6.14,6.7],[7.32,8.02],[8.86,9.0],[9.0,9.32],[9.32,9.7],[9.7,10.02],[10.02,10.66],[11.44,12.26],[13.32,14.46],[15.3,15.54],[15.54,15.96],[15.96,16.48],[16.48,16.8],[16.8,17.06],[17.06,17.32]]},"p11":{"src":"audio/p11.mp3","dur":17.554,"words":[[0.0,0.5],[0.5,0.7],[0.7,1.0],[1.0,1.16],[1.16,1.28],[1.28,1.62],[2.36,2.54],[2.54,2.74],[2.74,3.0],[3.0,3.24],[3.24,3.68],[3.68,4.2],[5.04,5.18],[5.18,5.52],[5.52,6.02],[6.02,6.26],[6.26,6.46],[6.46,6.6],[6.6,7.1],[7.1,7.82],[7.82,8.02],[8.02,8.52],[8.52,8.86],[8.86,9.42],[10.04,10.3],[10.3,10.58],[10.58,10.96],[10.96,11.24],[11.24,11.42],[11.42,11.78],[12.8,13.0],[13.0,13.26],[13.26,13.52],[13.52,13.72],[13.72,13.92],[13.92,14.36],[14.36,14.72],[14.72,15.0],[15.14,15.46],[15.46,15.9],[15.9,16.44],[16.44,16.9],[16.9,17.32]]},"p12":{"src":"audio/p12.mp3","dur":31.713,"words":[[0.0,0.56],[0.56,0.76],[0.76,1.0],[1.0,1.18],[1.18,1.52],[2.3,2.42],[2.42,2.78],[2.78,3.1],[3.1,3.56],[4.12,4.22],[4.22,4.6],[4.6,4.94],[4.94,5.4],[6.06,6.26],[6.26,6.38],[6.38,6.6],[6.6,7.0],[7.0,7.5],[7.5,7.82],[7.82,8.06],[8.06,8.48],[10.0,10.76],[11.34,11.58],[11.58,11.96],[11.96,12.18],[12.18,12.36],[12.36,12.66],[12.66,13.14],[14.3,14.5],[14.5,14.84],[14.84,15.16],[15.16,15.6],[16.46,16.9],[16.9,17.1],[17.1,17.48],[18.48,19.2],[19.2,19.6],[21.0,21.64],[21.64,22.02],[22.02,22.36],[22.36,22.74],[23.1,23.2],[23.2,23.62],[23.62,23.98],[23.98,24.42],[24.42,24.82],[24.82,25.36],[26.22,26.9],[27.54,27.8],[27.8,28.42],[29.4,29.68],[29.68,30.02],[30.02,30.16],[30.16,30.64],[30.64,30.86],[30.86,30.98],[30.98,31.42]]},"p13":{"src":"audio/p13.mp3","dur":30.589,"words":[[0.0,0.62],[0.62,1.06],[1.06,1.38],[1.38,1.56],[1.56,1.82],[1.82,2.12],[2.12,2.54],[3.14,3.42],[3.42,3.82],[3.82,4.28],[5.36,5.58],[5.58,6.04],[6.22,6.32],[6.32,6.68],[7.28,7.6],[7.6,8.12],[9.3,9.42],[9.42,9.68],[9.68,9.9],[9.9,10.08],[10.08,10.28],[10.28,10.48],[10.48,10.86],[11.1,11.16],[11.16,11.48],[13.06,13.32],[13.32,13.84],[13.84,14.2],[14.2,14.4],[14.4,14.76],[14.76,15.38],[15.38,15.7],[15.7,15.96],[15.96,16.3],[16.3,16.86],[16.86,17.16],[17.16,17.5],[17.5,17.9],[17.9,18.12],[18.12,18.6],[19.52,19.78],[19.78,20.24],[20.24,20.66],[20.66,21.06],[21.06,21.28],[21.28,21.58],[22.64,23.14],[23.14,23.58],[23.58,23.88],[23.88,24.32],[24.32,24.86],[24.86,26.28],[26.28,26.64],[26.8,27.02],[27.02,27.38],[27.86,28.02],[28.02,28.3],[28.3,28.9],[28.9,29.86],[29.86,30.28]]},"p14":{"src":"audio/p14.mp3","dur":22.831,"words":[[0.0,0.26],[0.26,0.66],[1.02,1.22],[1.22,1.48],[1.48,1.68],[1.68,1.84],[1.84,2.18],[3.04,3.5],[3.7,3.88],[3.88,4.02],[4.02,4.32],[4.32,4.5],[4.5,4.7],[4.7,5.06],[6.1,6.56],[6.68,6.8],[6.8,7.18],[7.52,7.62],[7.62,8.06],[8.06,8.46],[9.68,9.84],[9.84,9.98],[9.98,10.16],[10.16,10.56],[11.08,11.08],[11.08,11.4],[11.4,11.58],[11.58,11.76],[11.76,11.98],[11.98,12.24],[12.24,12.66],[13.0,13.16],[13.16,13.82],[14.94,15.24],[15.24,15.76],[15.76,16.12],[16.12,16.46],[17.6,18.0],[18.0,18.3],[18.5,18.6],[18.6,19.08],[19.32,19.54],[19.54,19.9],[19.9,20.4],[21.72,21.92],[21.92,22.5]]}};
+var AUDIO_DATA = null;
+</script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var S = STORY, N = S.scenes.length, KEY = S.storage_key || "gilbert.v1.";
+  function ls(k, v) { try { if (v === undefined) return localStorage.getItem(KEY + k); localStorage.setItem(KEY + k, v); } catch (e) { return null; } }
+  var at = Math.min(N - 1, Math.max(0, parseInt(ls("page") || "0", 10) || 0));
+  var speed = parseFloat(ls("speed") || "1") || 1;
+  var auto = ls("auto") !== "0";
+  var audioEl = new Audio(); audioEl.preload = "auto";
+  var words = [], times = [], hl = null, playing = false, paused = false, raf = 0, wantPlayOnLoad = false;
+  var big = $("bigplay"), read = $("read"), pic = $("pic");
+
+  function srcOf(sc) { var a = AUDIO[sc.id]; if (!a) return null; return AUDIO_DATA && AUDIO_DATA[a.src] ? "data:audio/mpeg;base64," + AUDIO_DATA[a.src] : a.src; }
+  function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+  // paragraph markup: *italic* and **bold**; each whitespace-separated token is one highlighted word
+  function paraHTML(p, base) {
+    var out = [], n = 0, bold = false, ital = false;
+    p.split(/(\s+)/).forEach(function (tok) {
+      if (/^\s+$/.test(tok) || tok === "") { out.push(tok); return; }
+      var html = "", t = tok;
+      while (t.length) {
+        if (t.indexOf("**") === 0) { html += bold ? "</b>" : "<b>"; bold = !bold; t = t.slice(2); }
+        else if (t[0] === "*") { html += ital ? "</em>" : "<em>"; ital = !ital; t = t.slice(1); }
+        else { var m = t.match(/^[^*]+/)[0]; html += esc(m); t = t.slice(m.length); }
+      }
+      out.push('<span class="w" data-i="' + (base + n) + '">' + html + "</span>"); n++;
+    });
+    return { html: out.join(""), n: n };
+  }
+  function render() {
+    stop(true);
+    var sc = S.scenes[at];
+    $("booktitle").style.display = at === 0 ? "block" : "none"; $("booktitle").textContent = S.title;
+    $("where").textContent = sc.place || ""; $("title").textContent = sc.title;
+    $("toptitle").textContent = "Page " + (at + 1) + " of " + N;
+    pic.classList.add("fade");
+    var im = new Image(); im.onload = im.onerror = function () { pic.src = sc.image; $("picbg").src = sc.image; pic.alt = sc.title; pic.classList.remove("fade"); }; im.src = sc.image;
+    var dots = $("pdots"); dots.innerHTML = ""; for (var k = 0; k < N; k++) { var d = document.createElement("span"); if (k === at) d.className = "on"; dots.appendChild(d); }
+    var html = "", base = 0;
+    sc.paragraphs.forEach(function (p) { var r = paraHTML(p, base); html += "<p>" + r.html + "</p>"; base += r.n; });
+    $("text").innerHTML = html;
+    words = [].slice.call(document.querySelectorAll("#text .w"));
+    var a = AUDIO[sc.id]; times = a ? a.words : [];
+    var s = srcOf(sc); audioEl.src = s || ""; audioEl.playbackRate = speed;
+    $("prevBtn").hidden = at === 0; $("backTop").disabled = at === 0;
+    $("nextBtn").hidden = at === N - 1; $("againBtn").hidden = at !== N - 1; if ($("booksBtn")) $("booksBtn").hidden = at !== N - 1;
+    $("scroller").scrollTop = 0;
+    ls("page", String(at));
+    setUI();
+  }
+  function setUI() {
+    var st = playing ? "playing" : "idle";
+    big.dataset.state = st; read.dataset.state = st;
+    big.innerHTML = playing ? "&#10074;&#10074;" : "&#9654;";
+    big.title = big.ariaLabel = playing ? "Pause" : "Play (read to me)";
+    read.innerHTML = playing ? "&#9208;&#65039; Pause" : (paused ? "&#9654; Keep reading" : "&#9654; Read to me");
+    $("speedVal").textContent = speed.toFixed(2).replace(/0$/, "") + "x";
+  }
+  function mark(i) {
+    if (hl && +hl.dataset.i === i) return;
+    if (hl) hl.classList.remove("cur");
+    hl = i >= 0 ? words[i] : null;
+    if (hl) {
+      hl.classList.add("cur");
+      var sr = $("scroller"), r = hl.getBoundingClientRect(), b = sr.getBoundingClientRect();
+      if (r.bottom > b.bottom - 40 || r.top < b.top + 10) sr.scrollTo({ top: sr.scrollTop + (r.top - b.top) - b.height * 0.3, behavior: "smooth" });
+    }
+  }
+  function tick() {
+    var t = audioEl.currentTime, idx = -1;
+    for (var i = 0; i < times.length; i++) { if (times[i][0] <= t + 0.03) idx = i; else break; }
+    mark(idx);
+    if (playing) raf = requestAnimationFrame(tick);
+  }
+  function play(fromWord) {
+    if (!audioEl.src) return;
+    if (fromWord != null && times[fromWord]) audioEl.currentTime = Math.max(0, times[fromWord][0] - 0.05);
+    audioEl.playbackRate = speed;
+    var pr = audioEl.play();
+    playing = true; paused = false; setUI(); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
+    if (pr && pr.catch) pr.catch(function () { playing = false; setUI(); });
+  }
+  function pause() { audioEl.pause(); playing = false; paused = true; cancelAnimationFrame(raf); setUI(); }
+  function stop(silent) { audioEl.pause(); playing = false; paused = false; cancelAnimationFrame(raf); mark(-1); try { audioEl.currentTime = 0; } catch (e) {} if (!silent) setUI(); }
+  function toggle() { if (playing) pause(); else if (paused) play(); else play(0); }
+  audioEl.addEventListener("ended", function () {
+    playing = false; paused = false; cancelAnimationFrame(raf); mark(-1); setUI();
+    if (auto && at < N - 1) setTimeout(function () { go(at + 1, true); }, 900);
+  });
+  audioEl.addEventListener("canplay", function () { if (wantPlayOnLoad) { wantPlayOnLoad = false; play(0); } });
+  function go(i, andPlay) { at = Math.max(0, Math.min(N - 1, i)); render(); if (andPlay) { if (audioEl.readyState >= 3) play(0); else wantPlayOnLoad = true; } }
+  big.onclick = toggle; read.onclick = toggle;
+  $("text").addEventListener("click", function (e) { var t = e.target.closest ? e.target.closest(".w") : null; if (t) play(+t.dataset.i); });
+  $("nextBtn").onclick = function () { go(at + 1, playing || auto && (playing || paused)); };
+  $("prevBtn").onclick = $("backTop").onclick = function () { go(at - 1, false); };
+  $("againBtn").onclick = function () { go(0, false); };
+  $("speed").value = speed;
+  $("speed").oninput = function () { speed = parseFloat(this.value); audioEl.playbackRate = speed; ls("speed", String(speed)); setUI(); };
+  $("auto").checked = auto; $("auto").onchange = function () { auto = this.checked; ls("auto", auto ? "1" : "0"); };
+  function openMenu() {
+    var ol = $("pageList"); ol.innerHTML = "";
+    S.scenes.forEach(function (sc, i) { var li = document.createElement("li"); li.textContent = sc.title; li.onclick = function () { $("modal").classList.remove("show"); go(i, false); }; ol.appendChild(li); });
+    $("modal").classList.add("show");
+  }
+  $("menuBtn").onclick = openMenu;
+  $("mClose").onclick = function () { $("modal").classList.remove("show"); };
+  $("mStart").onclick = function () { $("modal").classList.remove("show"); go(0, false); };
+  $("modal").onclick = function (e) { if (e.target === this) this.classList.remove("show"); };
+  document.addEventListener("keydown", function (e) {
+    if ($("modal").classList.contains("show")) return;
+    var tg = e.target && e.target.tagName; if (tg === "INPUT" || tg === "SELECT") return;
+    if (e.code === "Space" || e.key === " " || e.key === "MediaPlayPause") { e.preventDefault(); toggle(); }
+    else if (e.key === "ArrowRight") go(at + 1, false); else if (e.key === "ArrowLeft") go(at - 1, false);
+  });
+  document.addEventListener("visibilitychange", function () { if (document.hidden && playing) pause(); });
+  window.ReadAlong = { toggle: toggle, go: go, state: function () { return { at: at, playing: playing, paused: paused, t: audioEl.currentTime, src: audioEl.currentSrc, cur: hl ? +hl.dataset.i : -1, ready: audioEl.readyState }; } };
+  render();
+})();
+
+</script>
+</body>
+</html>

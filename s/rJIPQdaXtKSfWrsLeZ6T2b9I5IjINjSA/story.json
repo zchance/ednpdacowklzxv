@@ -1,0 +1,166 @@
+{
+ "title": "Pie Face",
+ "storage_key": "pieFace.v1.",
+ "scenes": [
+  {
+   "id": "p01",
+   "title": "The Pie on the Windowsill",
+   "place": "Grandma Badger's kitchen",
+   "image": "img/p01.jpg",
+   "paragraphs": [
+    "Grandma Badger baked a blueberry pie. It was round and purple and warm, and she set it on the windowsill to cool.",
+    "\"Nobody touch this pie,\" she said. \"It is for supper.\"",
+    "Then she went outside to hang up the washing."
+   ]
+  },
+  {
+   "id": "p02",
+   "title": "Just One Taste",
+   "place": "Under the kitchen window",
+   "image": "img/p02.jpg",
+   "paragraphs": [
+    "Along came Bramble the bear cub. He sniffed. He sniffed again. His tummy rumbled like a little thunderstorm.",
+    "\"Just one taste,\" said Bramble. \"One tiny taste can't hurt.\""
+   ]
+  },
+  {
+   "id": "p03",
+   "title": "Uh-Oh",
+   "place": "Grandma Badger's kitchen",
+   "image": "img/p03.jpg",
+   "paragraphs": [
+    "One tiny taste turned into one big bite. One big bite turned into two big bites. And two big bites turned into the whole entire pie.",
+    "Bramble licked the plate until it was shiny.",
+    "\"Uh-oh,\" said Bramble."
+   ]
+  },
+  {
+   "id": "p04",
+   "title": "Your Face Is Blue",
+   "place": "The kitchen door",
+   "image": "img/p04.jpg",
+   "paragraphs": [
+    "Moss the turtle came walking by. Very, very slowly.",
+    "\"Hello, Bramble,\" said Moss. \"Your face is blue.\"",
+    "\"No it isn't,\" said Bramble.",
+    "Moss looked at him for a long time. \"It is very blue.\""
+   ]
+  },
+  {
+   "id": "p05",
+   "title": "Who Ate My Pie?",
+   "place": "Grandma Badger's kitchen",
+   "image": "img/p05.jpg",
+   "paragraphs": [
+    "Then Grandma Badger came back inside. She looked at the empty plate. She looked at Bramble.",
+    "\"Bramble,\" she said, \"did you eat my pie?\"",
+    "\"No!\" said Bramble. \"Not me! A big blue cloud rained on me!\""
+   ]
+  },
+  {
+   "id": "p06",
+   "title": "The Blue Cloud",
+   "place": "The garden",
+   "image": "img/p06.jpg",
+   "paragraphs": [
+    "Grandma Badger looked up at the sky. The sun was shining. There was not one single cloud.",
+    "\"Hmm,\" said Grandma Badger. \"A blue cloud.\"",
+    "\"There is pie on your ear,\" said Moss."
+   ]
+  },
+  {
+   "id": "p07",
+   "title": "POOF!",
+   "place": "The kitchen floor",
+   "image": "img/p07.jpg",
+   "paragraphs": [
+    "Bramble covered his ear. \"That's not pie! I'm turning into a blueberry! It happens to bears sometimes!\"",
+    "He curled up into a ball to show them. He rolled across the floor. Roll, roll, roll… BUMP! Right into the flour sack.",
+    "POOF!",
+    "Now Bramble was blue AND white."
+   ]
+  },
+  {
+   "id": "p08",
+   "title": "The Pie Ate Itself",
+   "place": "Grandma Badger's kitchen",
+   "image": "img/p08.jpg",
+   "paragraphs": [
+    "\"Then who ate my pie?\" asked Grandma Badger.",
+    "Bramble thought very hard. \"The pie ate itself,\" he said. \"It was very hungry.\"",
+    "Moss blinked slowly. \"That is not how pies work.\""
+   ]
+  },
+  {
+   "id": "p09",
+   "title": "Just a Bucket",
+   "place": "Grandma Badger's kitchen",
+   "image": "img/p09.jpg",
+   "paragraphs": [
+    "Bramble needed to hide his blue face. So he grabbed the mop bucket and put it on his head.",
+    "\"Bramble isn't here,\" he said from inside the bucket. \"I am just a bucket. With legs.\""
+   ]
+  },
+  {
+   "id": "p10",
+   "title": "BONK!",
+   "place": "The kitchen door",
+   "image": "img/p10.jpg",
+   "paragraphs": [
+    "The bucket with legs walked toward the door.",
+    "BONK!",
+    "It turned around and tried again.",
+    "BONK!",
+    "It tried one more time.",
+    "BONK! *Ding-dong!* The bucket rang like a bell."
+   ]
+  },
+  {
+   "id": "p11",
+   "title": "Heavy",
+   "place": "The kitchen floor",
+   "image": "img/p11.jpg",
+   "paragraphs": [
+    "Bramble sat down on the floor. Being a bucket was hard work.",
+    "His head hurt from all the bonking. And his tummy felt heavy, and not just from the pie. It felt like he was carrying a big, heavy rock around inside him."
+   ]
+  },
+  {
+   "id": "p12",
+   "title": "I Ate the Pie",
+   "place": "Grandma Badger's kitchen",
+   "image": "img/p12.jpg",
+   "paragraphs": [
+    "Bramble took off the bucket. His face was blue. His nose was white. And there was still pie on his ear.",
+    "\"Grandma,\" he said in a small voice, \"I ate the pie. All of it. I'm sorry.\"",
+    "And just like that, the heavy rock feeling went away.",
+    "\"Oh!\" said Bramble. \"I feel as light as a feather!\""
+   ]
+  },
+  {
+   "id": "p13",
+   "title": "Ask First",
+   "place": "Grandma Badger's kitchen",
+   "image": "img/p13.jpg",
+   "paragraphs": [
+    "Grandma Badger gave him a big hug, flour and all. \"Next time,\" she said, \"ask first. Now come help me wash this plate, Pie Face.\"",
+    "So Bramble washed the plate, and dried the plate, and swept up all the flour.",
+    "Then Grandma Badger opened the oven. Inside was a second pie!",
+    "\"This one,\" she said, \"is for everybody. At supper.\""
+   ]
+  },
+  {
+   "id": "p14",
+   "title": "Pie for Everybody",
+   "place": "The supper table",
+   "image": "img/p14.jpg",
+   "paragraphs": [
+    "At supper, Bramble held up his paw. \"Grandma, may I please have some pie?\"",
+    "\"Yes, you may,\" said Grandma Badger.",
+    "When he was done, Moss looked at him for a long, long time. \"Your face is blue.\"",
+    "\"That's okay,\" said Bramble. \"I asked first.\"",
+    "**The End.**"
+   ]
+  }
+ ]
+}

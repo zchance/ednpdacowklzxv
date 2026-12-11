@@ -69,7 +69,25 @@ Nothing has regressed yet.
 - **Check:** on screen, start a day and listen: "Day one. Let's go!" in the recorded voice, then the question. In the console there is no "falling back to device TTS" warning. `tools/t-nn.js` fails if the first question starts before the day line ends.
 - status: active
 
+### QA-6: story pictures are absurd on purpose, never wrong by accident
+- flagged: 2026-12-10. "Do a careful QA checklist for realistic elements in the images. They can be absurd, but nobody should have too many limbs, and characters shouldn't be superimposed over objects and everything should be in scale."
+- rule: Every painted picture for a read-along story (`s/<id>/img/`) is checked on its own at full size before it is used. The story's jokes may be silly (a blue-faced bear, a bucket on a head), but the drawing itself must be sound:
+  1. Limbs: every animal has its right number of legs, arms, ears, eyes and tail, counted one by one and followed back to its body. No extra or missing paws, no two heads, no limb that ends in nothing, no two characters run together.
+  2. Nothing is pasted on top: a character in front of an object overlaps it the way a real thing would (feet on the floor in front of the table, not floating over it); a character behind something is hidden by it; nobody passes through a wall, door, table, window or another character. Things a character holds are gripped, not hovering by the paw.
+  3. Scale: sizes agree within the picture and across the story. The bear cub is child-sized, Grandma Badger is a little taller than the cub, the tortoise is small (about knee-high to the cub), the pie fits in two paws, the bucket fits on the cub's head, doors and windows are big enough for the characters.
+  4. Everything rests on something: feet on the ground, the pie on the sill or table, unless the text says it is moving (rolling, POOF of flour).
+  5. Same characters on every page: Bramble, Grandma Badger and Moss keep their colours, markings, clothes and size, and Grandma always wears her spectacles. Bramble's face is blue from page 3 on (never on page 2); flour shows where the text says so (covered in flour on page 7, white nose on page 12). A badger's single tail is allowed.
+  6. The picture shows what the page says, and only the characters on that page.
+  7. No letters, numbers, signature or watermark; faces friendly; nothing frightening.
+- verify: (1) choose on contact sheets only; (2) open each chosen picture on its own at full size and go down the list, zooming on paws, feet, contact points and the edges where a character meets an object; (3) then a SEPARATE checker who did not choose the pictures repeats the full list on every page with zoom crops, and its fails are fixed and re-checked before anything is shown. Every story detail the page text names (pie on the ear, looking up, white nose) is checked as its own item. Repainted patches are checked for halos, blur and mismatched edges. Record the result per page in the gate log.
+- baseline: none yet (first story checked under this rule: Pie Face).
+- category: correctness / anatomy / scale
+- regressed: 1 (2026-12-10: my own full-size pass let through 6 of 14 Pie Face pages that the separate checker failed, including p06 missing the pie on the ear and Grandma not looking up; fix: the separate checker is now a required step, and every detail named in the page text is its own check item)
+- status: active
+
 ## Gate log
+- 2026-12-10 · QA-6 · Pie Face pictures (14 pages): own full-size pass, then separate checkers in 4 rounds (6 fails, 6 fails, 1 fail, 0 fails). Final set D:/ProjectMedia/PieFace/final/. Minor notes accepted: p06 pie looks a little pasted and the spectacle is a flat gold ring; p09 bucket large with a muddled right rivet; p10 stove has no chimney pipe; p13 Bramble small beside Grandma; blue jam varies in shape page to page.
+- 2026-12-10 · QA-6 · Pie Face pictures swapped to the owner's Grok set, retouched locally (purple jam recoloured blue; pie-on-ear wedge reused from p06 on p12-p14; flour painted on p07; p12 bucket enlarged). Separate checkers: 4 rounds. 13 pages pass with minor notes; p12: owner chose the unenlarged Grok version (star covered with cloned fur, jam made blue); accepted with no pie on the ear, a small bucket and a faint mark on the bucket. Lesson: in-place retouching of a held object failed 3 times; re-roll the page instead. Set: D:/ProjectMedia/PieFace/grok/final/.
 
 | Date | Change | QA-1 | QA-2 | QA-3 |
 |---|---|---|---|---|
